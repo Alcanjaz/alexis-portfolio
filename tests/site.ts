@@ -1,0 +1,35 @@
+/** Shared fixtures for the suite: the pages every check visits and the sample content they rely on. */
+import { expect, type Page } from '@playwright/test';
+
+export const THEMES = ['light', 'dark'] as const;
+export type Theme = (typeof THEMES)[number];
+
+export const postPath = (slug: string) => `/blog/${slug}`;
+
+/** Published sample posts, newest first. */
+export const PUBLISHED_POSTS = [
+	{ slug: 'el-arco-como-firma', title: 'El arco como firma' },
+	{ slug: 'notas-sobre-astro', title: 'Notas sobre Astro' },
+	{ slug: 'hola-mundo', title: 'Hola, mundo' }
+];
+
+export const DRAFT_POST = { slug: 'borrador-sin-publicar', title: 'Borrador sin publicar' };
+
+/** Article used wherever "one article" is needed. */
+export const SAMPLE_ARTICLE = PUBLISHED_POSTS[PUBLISHED_POSTS.length - 1];
+
+export const PAGES = [
+	{ name: 'home', path: '/' },
+	{ name: 'blog', path: '/blog' },
+	{ name: 'article', path: postPath(SAMPLE_ARTICLE.slug) }
+] as const;
+
+/** Folder where page × theme × viewport screenshots land for human review (gitignored). */
+export const SCREENSHOT_DIR = 'tests/screenshots';
+
+/** Day mode is the absence of `data-theme="dark"` on <html>; night mode sets it. */
+export async function expectTheme(page: Page, theme: Theme) {
+	const html = page.locator('html');
+	if (theme === 'dark') await expect(html).toHaveAttribute('data-theme', 'dark');
+	else await expect(html).not.toHaveAttribute('data-theme', 'dark');
+}
