@@ -8,14 +8,14 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <Layout>
-	<section class="hero">
-		<div class="hero__panel glass-panel">
-			<h1 class="text-display hero__title">{SITE.title}</h1>
+	<section class="hero content-width">
+		<div class="hero__panel">
+			<h1 class="text-display">{SITE.title}</h1>
 			<p class="hero__bio">{SITE.bio}</p>
 		</div>
 	</section>
 
-	<section class="recent-posts">
+	<section class="recent-posts content-width">
 		<h2 class="text-h2">Últimos artículos</h2>
 		{
 			recentPosts.length > 0 ? (
@@ -43,19 +43,12 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 	.hero {
 		display: flex;
 		align-items: center;
-		justify-content: center;
 		min-height: 50vh;
-		padding: 3rem 1.5rem;
+		padding-block: 3rem;
 	}
 
 	.hero__panel {
-		width: fit-content;
 		max-width: 40rem;
-		padding: 2rem 2.25rem;
-	}
-
-	.hero__title {
-		color: var(--text-primary);
 	}
 
 	.hero__bio {
@@ -68,15 +61,12 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 	}
 
 	.recent-posts {
-		max-width: 68rem;
-		margin: 0 auto;
-		padding: 2rem 1.5rem 4rem;
+		padding-block: 2rem 4rem;
 	}
 
 	.recent-posts__list {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
 		list-style: none;
 		margin: 1.5rem 0 0;
 		padding: 0;

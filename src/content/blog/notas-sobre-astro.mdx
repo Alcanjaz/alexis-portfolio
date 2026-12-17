@@ -11,6 +11,10 @@ Astro arranca con cero JavaScript en el cliente y deja que cada componente decid
 
 Cada artículo vive en git, dentro de `src/content/blog`, con un esquema de Zod que valida el frontmatter en build.
 
+```ts
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+```
+
 ## Lo que sigue
 
 Más notas cortas, de a poco.

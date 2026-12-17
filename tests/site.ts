@@ -1,6 +1,9 @@
 /** Shared fixtures for the suite: the pages every check visits and the sample content they rely on. */
 import { expect, type Page } from '@playwright/test';
 
+/** The day/night toggle in the navbar. */
+export const themeToggle = (page: Page) => page.getByRole('button', { name: 'Cambiar tema' });
+
 export const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 
@@ -17,6 +20,9 @@ export const DRAFT_POST = { slug: 'borrador-sin-publicar', title: 'Borrador sin 
 
 /** Article used wherever "one article" is needed. */
 export const SAMPLE_ARTICLE = PUBLISHED_POSTS[PUBLISHED_POSTS.length - 1];
+
+/** Published post with inline code and a code block. */
+export const CODE_POST = PUBLISHED_POSTS[1];
 
 export const PAGES = [
 	{ name: 'home', path: '/' },

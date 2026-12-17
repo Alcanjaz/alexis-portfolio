@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import GrainGradient from '../../components/GrainGradient.astro';
 import { SITE } from '../../site.config';
 
 export async function getStaticPaths() {
@@ -19,13 +18,11 @@ const formattedDate = post.data.pubDate.toLocaleDateString('es-AR', { year: 'num
 ---
 
 <Layout title={`${post.data.title} — ${SITE.title}`} description={post.data.description}>
-	<article class="post">
-		<header class="post__hero">
-			<GrainGradient variant="full-bleed" grainOpacity={0.25} />
-			<div class="post__hero-content">
-				<p class="text-eyebrow post__meta">{formattedDate} · {remarkPluginFrontmatter.readingTimeMinutes} min</p>
-				<h1 class="text-h1 post__title">{post.data.title}</h1>
-			</div>
+	<article class="post content-width">
+		<header class="post__header">
+			<p class="text-label post__meta">{formattedDate} · {remarkPluginFrontmatter.readingTimeMinutes} min</p>
+			<h1 class="text-h1 post__title">{post.data.title}</h1>
+			<p class="text-lead post__description">{post.data.description}</p>
 		</header>
 
 		<div class="prose post__body">
@@ -35,39 +32,29 @@ const formattedDate = post.data.pubDate.toLocaleDateString('es-AR', { year: 'num
 </Layout>
 
 <style>
-	.post__hero {
-		position: relative;
-		overflow: hidden;
-		display: flex;
-		align-items: flex-start;
-		min-height: 32vh;
-		padding: 3rem 1.5rem;
+	.post {
+		padding-block: 3rem 4rem;
 	}
 
-	.post__hero-content {
-		position: relative;
-		z-index: 1;
+	.post__header {
 		max-width: 44rem;
-		margin: 0 auto;
-		width: 100%;
+		padding-bottom: 2rem;
+		border-bottom: 1px solid var(--line);
 	}
 
 	.post__meta {
-		color: rgba(255, 255, 255, 0.85);
-		text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+		margin: 0;
 	}
 
 	.post__title {
-		color: var(--text-on-gradient);
-		text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
-		margin-top: 0.5rem;
+		margin-top: 0.75rem;
+	}
+
+	.post__description {
+		margin-top: 1rem;
 	}
 
 	.post__body {
-		position: relative;
-		z-index: 1;
-		background: var(--surface);
-		margin: 2.5rem auto 4rem;
-		padding: 2rem 1.5rem 4rem;
+		margin-top: 2rem;
 	}
 </style>

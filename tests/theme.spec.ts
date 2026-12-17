@@ -1,7 +1,5 @@
-import { test, type Page } from '@playwright/test';
-import { expectTheme, PAGES, THEMES } from './site';
-
-const toggle = (page: Page) => page.getByRole('button', { name: 'Cambiar tema' });
+import { test } from '@playwright/test';
+import { expectTheme, PAGES, THEMES, themeToggle as toggle } from './site';
 
 test.describe('first visit follows the system setting', () => {
 	for (const { name, path } of PAGES) {

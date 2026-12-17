@@ -3,18 +3,18 @@ import { SOCIAL_LINKS } from '../site.config';
 ---
 
 <footer class="site-footer">
-	<div class="site-footer__inner">
-		<div class="site-footer__panel glass-panel">
+	<div class="site-footer__inner content-width">
+		<div class="site-footer__panel">
 			<ul class="site-footer__links">
 				{
 					SOCIAL_LINKS.map((link) => (
 						<li>
-							<a href={link.href}>{link.label}</a>
+							<a class="text-label" href={link.href}>{link.label}</a>
 						</li>
 					))
 				}
 			</ul>
-			<p class="text-eyebrow site-footer__note">© {new Date().getFullYear()}</p>
+			<p class="text-label site-footer__note">© {new Date().getFullYear()}</p>
 		</div>
 	</div>
 </footer>
@@ -24,20 +24,13 @@ import { SOCIAL_LINKS } from '../site.config';
 		margin: 2rem 0 3rem;
 	}
 
-	.site-footer__inner {
-		max-width: 68rem;
-		margin: 0 auto;
-		padding: 0 1.5rem;
-	}
-
 	.site-footer__panel {
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 		flex-wrap: wrap;
 		gap: 1.25rem;
-		width: fit-content;
-		padding: 1.25rem 1.5rem;
-		color: var(--text-secondary);
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
 	}
 
 	.site-footer__links {
@@ -49,9 +42,7 @@ import { SOCIAL_LINKS } from '../site.config';
 	}
 
 	.site-footer__links a {
-		font-size: 0.9375rem;
 		text-decoration: none;
-		color: var(--text-secondary);
 	}
 
 	.site-footer__links a:hover {

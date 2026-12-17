@@ -14,10 +14,10 @@ const { href, title, description, pubDate, readingTimeMinutes } = Astro.props;
 const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
-<a class="post-card glass-panel" href={href}>
+<a class="post-card" href={href}>
 	<GrainGradient variant="thumbnail" class="post-card__thumb" />
 	<div class="post-card__body">
-		<p class="text-eyebrow post-card__meta">{formattedDate} · {readingTimeMinutes} min</p>
+		<p class="text-label post-card__meta">{formattedDate} · {readingTimeMinutes} min</p>
 		<h3 class="text-h3 post-card__title">{title}</h3>
 		<p class="post-card__description">{description}</p>
 	</div>
@@ -30,7 +30,8 @@ const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', mon
 		align-items: flex-start;
 		text-decoration: none;
 		color: inherit;
-		padding: 1rem;
+		padding: 1.25rem 0;
+		border-top: 1px solid var(--line);
 	}
 
 	/*

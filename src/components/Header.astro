@@ -4,46 +4,33 @@ import { SITE } from '../site.config';
 ---
 
 <header class="site-header">
-	<div class="site-header__inner">
+	<div class="site-header__inner content-width">
 		<div class="site-header__group">
 			<a href="/" class="site-header__handle">{SITE.handle}</a>
-			<a href="/blog" class="site-header__link">Blog</a>
+			<a href="/blog" class="site-header__link text-label">Blog</a>
 		</div>
 		<ThemeToggle />
 	</div>
 </header>
 
 <style>
-	/*
-	 * Parte del scaffold fijo junto al fondo (no del set "glass flotante") — lleva su
-	 * propio blur liviano solo por legibilidad cuando el contenido pasa detrás al
-	 * scrollear, no por estética "glass". Ver Notes del mapa liquid-glass.
-	 */
+	/* Papel sólido con una línea de tinta abajo: el contenido que pasa detrás nunca se ve. */
 	.site-header {
 		position: fixed;
 		top: 0;
 		left: 0;
 		right: 0;
 		z-index: 2;
-		background: rgba(255, 255, 255, 0.55);
-		backdrop-filter: blur(14px) saturate(140%);
-		-webkit-backdrop-filter: blur(14px) saturate(140%);
-		border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-	}
-
-	:root[data-theme="dark"] .site-header {
-		background: rgba(21, 16, 13, 0.55);
-		border-bottom-color: rgba(255, 255, 255, 0.08);
+		background: var(--surface);
+		border-bottom: 1px solid var(--line);
 	}
 
 	.site-header__inner {
 		display: flex;
 		align-items: center;
-		justify-content: space-around;
+		justify-content: space-between;
 		gap: 1rem;
-		max-width: 68rem;
-		margin: 0 auto;
-		padding: 1.25rem 1.5rem;
+		padding-block: 1.25rem;
 	}
 
 	.site-header__group {
@@ -60,7 +47,6 @@ import { SITE } from '../site.config';
 	}
 
 	.site-header__link {
-		font-size: 0.9375rem;
 		text-decoration: none;
 		color: var(--text-primary);
 	}

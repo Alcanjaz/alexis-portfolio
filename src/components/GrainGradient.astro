@@ -1,13 +1,14 @@
 ---
 interface Props {
-	/** `full-bleed` para hero/OG images, `thumbnail` para miniaturas de acento (cards), `fixed-background` para el fondo fijo de pantalla completa. */
-	variant?: 'full-bleed' | 'thumbnail' | 'fixed-background';
-	/** Opacidad de la capa de grano. Default 0.42; usar ~0.25 en páginas de lectura larga. */
-	grainOpacity?: number;
+	/** `thumbnail` para miniaturas de acento (cards). Lo reemplaza el componente arco (Paper & Arches 04). */
+	variant?: 'thumbnail';
 	class?: string;
 }
 
-const { variant = 'full-bleed', grainOpacity = 0.42, class: className } = Astro.props;
+const { variant = 'thumbnail', class: className } = Astro.props;
+
+/** El grano vive solo dentro del arte, con opacidad fija. */
+const grainOpacity = 0.42;
 
 const filterId = `grain-${Math.random().toString(36).slice(2)}`;
 ---
@@ -35,34 +36,8 @@ const filterId = `grain-${Math.random().toString(36).slice(2)}`;
 			var(--g1);
 	}
 
-	/*
-	 * full-bleed asume que su padre es `position: relative` (o similar) y se estira para
-	 * cubrirlo por su cuenta — el consumidor no debería tener que ganarle la especificidad
-	 * a `.grain-gradient` desde afuera para reposicionarlo.
-	 */
-	.grain-gradient--full-bleed {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		z-index: 0;
-	}
-
 	.grain-gradient--thumbnail {
 		border-radius: 0.75rem;
-	}
-
-	/*
-	 * fondo fijo de pantalla completa detrás de todo — no scrollea. z-index:0 explícito
-	 * (nunca negativo) para que el resto del contenido se apile por encima con z-index
-	 * propio en vez de depender del truco frágil de z-index negativo.
-	 */
-	.grain-gradient--fixed-background {
-		position: fixed;
-		inset: 0;
-		width: 100vw;
-		height: 100vh;
-		z-index: 0;
 	}
 
 	.grain-gradient__noise {

@@ -18,7 +18,9 @@
 		justify-content: center;
 		width: 2rem;
 		height: 2rem;
-		border-radius: 9999px;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
 		background: transparent;
 		color: var(--text-primary);
 		cursor: pointer;
@@ -39,11 +41,23 @@
 
 <script>
 	const STORAGE_KEY = 'theme';
+	/** Tiene que durar más que `--theme-fade` (global.css) para que el fade termine antes de sacar el atributo. */
+	const FADE_MS = 300;
+
+	let fadeTimer: number | undefined;
+
+	/** Marca <html> como "en fade" durante un cambio de tema; global.css solo transiciona colores mientras está puesto. */
+	function fadeColours(root: HTMLElement) {
+		root.setAttribute('data-theme-fading', '');
+		window.clearTimeout(fadeTimer);
+		fadeTimer = window.setTimeout(() => root.removeAttribute('data-theme-fading'), FADE_MS);
+	}
 
 	document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
 		toggle.addEventListener('click', () => {
 			const root = document.documentElement;
 			const isDark = root.getAttribute('data-theme') === 'dark';
+			fadeColours(root);
 
 			if (isDark) {
 				root.removeAttribute('data-theme');
