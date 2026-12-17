@@ -14,13 +14,17 @@ import { SITE } from '../site.config';
 </header>
 
 <style>
-	/* Papel sólido con una línea de tinta abajo: el contenido que pasa detrás nunca se ve. */
+	/*
+	 * Pegado arriba en todas las páginas. Papel sólido con una línea de tinta abajo: el contenido
+	 * que pasa detrás nunca se ve. Alto fijo (--header-height) para que el hero y los anclajes
+	 * sepan exactamente cuánto ocupa.
+	 */
 	.site-header {
-		position: fixed;
+		position: sticky;
 		top: 0;
-		left: 0;
-		right: 0;
 		z-index: 2;
+		height: var(--header-height);
+		box-sizing: border-box;
 		background: var(--surface);
 		border-bottom: 1px solid var(--line);
 	}
@@ -30,13 +34,16 @@ import { SITE } from '../site.config';
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding-block: 1.25rem;
+		height: 100%;
 	}
 
 	.site-header__group {
 		display: flex;
 		align-items: center;
 		gap: 1.5rem;
+		min-width: 0;
+		/* Una sola línea: el navbar tiene alto fijo y el texto no puede desbordar la línea de tinta */
+		white-space: nowrap;
 	}
 
 	.site-header__handle {

@@ -45,15 +45,16 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 <style>
 	/*
 	 * El hero es el cielo a todo el ancho y ocupa la primera pantalla: arranca bajo el navbar
-	 * (sube sobre el espacio que <main> le reserva) y termina donde empieza el papel. El texto va
+	 * (sube detrás del navbar sticky, que ocupa su alto en el flujo) y termina donde empieza
+	 * el papel. El texto va
 	 * centrado en vertical, un poco por encima del medio, sobre la parte profunda; el amanecer
 	 * queda abajo y libre. El color de fondo es el cenit, por si no hay degradé.
 	 */
 	.hero {
 		position: relative;
 		isolation: isolate;
-		margin-top: calc(-1 * var(--header-offset));
-		padding-top: var(--header-offset);
+		margin-top: calc(-1 * var(--header-height));
+		padding-top: var(--header-height);
 		min-height: 100vh;
 		min-height: 100svh;
 		box-sizing: border-box;

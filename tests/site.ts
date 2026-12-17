@@ -1,6 +1,9 @@
 /** Shared fixtures for the suite: the pages every check visits and the sample content they rely on. */
 import { expect, type Page } from '@playwright/test';
 
+/** The sticky navbar at the top of every page. */
+export const navbar = (page: Page) => page.getByRole('banner');
+
 /** The day/night toggle in the navbar. */
 export const themeToggle = (page: Page) => page.getByRole('button', { name: 'Cambiar tema' });
 
@@ -18,7 +21,7 @@ export const PUBLISHED_POSTS = [
 
 export const DRAFT_POST = { slug: 'borrador-sin-publicar', title: 'Borrador sin publicar' };
 
-/** Article used wherever "one article" is needed. */
+/** Article used wherever "one article" is needed. Long, with several h2 sections, so anchor jumps have to scroll. */
 export const SAMPLE_ARTICLE = PUBLISHED_POSTS[PUBLISHED_POSTS.length - 1];
 
 /** Published post with inline code and a code block. */

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../src/site.config';
-import { expectTheme } from './site';
+import { expectTheme, navbar } from './site';
 
 /** The home hero (who the author is, over a full-width sky) and the arches that carry the same art. */
 
@@ -72,7 +72,7 @@ test.describe('hero', () => {
 		expect(Math.abs(sky.height - viewportHeight)).toBeLessThanOrEqual(1);
 
 		// The text block (name to bio) sits around the middle of the sky below the navbar.
-		const header = (await page.getByRole('banner').boundingBox())!;
+		const header = (await navbar(page).boundingBox())!;
 		const name = (await hero(page).getByRole('heading', { level: 1 }).boundingBox())!;
 		const bio = (await hero(page).getByText(SITE.bio).boundingBox())!;
 		const visibleSkyTop = header.y + header.height;

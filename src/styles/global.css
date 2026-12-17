@@ -39,8 +39,8 @@
 	/* Ancho compartido al que se alinean navbar, secciones y footer */
 	--content-width: 68rem;
 	--gutter: 1.5rem;
-	/* Alto reservado arriba de <main> para el navbar fijo */
-	--header-offset: 5rem;
+	/* Alto del navbar sticky (línea incluida): el hero sube detrás de él y los anclajes lo esquivan */
+	--header-height: 4.5rem;
 	--theme-fade: 250ms ease;
 }
 
@@ -63,6 +63,8 @@
 
 html {
 	background: var(--surface);
+	/* Saltar a un ancla deja el título entero debajo del navbar, con aire */
+	scroll-padding-top: calc(var(--header-height) + 1.5rem);
 }
 
 body {
