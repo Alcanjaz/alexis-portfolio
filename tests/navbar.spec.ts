@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../src/site.config';
 import { PAGES, SAMPLE_ARTICLE, THEMES, navbar, postPath, themeToggle } from './site';
 
@@ -6,6 +6,32 @@ import { PAGES, SAMPLE_ARTICLE, THEMES, navbar, postPath, themeToggle } from './
 
 /** "Close by" for layout checks: next to, not pushed across the screen. */
 const NEAR = 64;
+
+/** What the bar paints: its background and bottom line, next to the paper's colour. */
+function navbarLook(page: Page) {
+	return navbar(page).evaluate((el) => {
+		const style = getComputedStyle(el);
+		return {
+			background: style.backgroundColor,
+			paper: getComputedStyle(document.body).backgroundColor,
+			borderStyle: style.borderBottomStyle,
+			borderWidth: parseFloat(style.borderBottomWidth),
+			borderColor: style.borderBottomColor
+		};
+	});
+}
+
+/** Fully transparent, whatever the colour notation. */
+const isClear = (color: string) => color === 'transparent' || /rgba\(.*,\s*0\)$/.test(color);
+
+function expectSolidPaper(look: Awaited<ReturnType<typeof navbarLook>>) {
+	expect(look.background).toBe(look.paper);
+	expect(look.borderStyle).toBe('solid');
+	expect(look.borderWidth).toBeGreaterThanOrEqual(1);
+	expect(look.borderWidth).toBeLessThanOrEqual(2);
+	expect(look.borderColor).not.toBe(look.paper);
+	expect(isClear(look.borderColor)).toBe(false);
+}
 
 /** Pages long enough to scroll on every viewport (the /blog index is short with three sample posts). */
 const LONG_PAGES = PAGES.filter(({ name }) => name !== 'blog');
@@ -29,22 +55,27 @@ for (const theme of THEMES) {
 		await page.emulateMedia({ colorScheme: theme });
 		await page.goto(postPath(SAMPLE_ARTICLE.slug));
 
-		const look = await navbar(page).evaluate((el) => {
-			const style = getComputedStyle(el);
-			return {
-				background: style.backgroundColor,
-				paper: getComputedStyle(document.body).backgroundColor,
-				borderStyle: style.borderBottomStyle,
-				borderWidth: parseFloat(style.borderBottomWidth),
-				borderColor: style.borderBottomColor
-			};
-		});
+		expectSolidPaper(await navbarLook(page));
+	});
 
-		expect(look.background).toBe(look.paper);
-		expect(look.borderStyle).toBe('solid');
-		expect(look.borderWidth).toBeGreaterThanOrEqual(1);
-		expect(look.borderWidth).toBeLessThanOrEqual(2);
-		expect(look.borderColor).not.toBe(look.paper);
+	test(`(${theme}) on home the navbar lets the sky show through until you scroll`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+		await page.goto('/');
+
+		// At the top it sits on the sky: no paper, no ink line.
+		const atTop = await navbarLook(page);
+		expect(isClear(atTop.background)).toBe(true);
+		expect(isClear(atTop.borderColor)).toBe(true);
+
+		// Once you scroll, it is the solid paper bar again.
+		await page.mouse.wheel(0, 200);
+		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+		await expect.poll(async () => (await navbarLook(page)).background).toBe(atTop.paper);
+		expectSolidPaper(await navbarLook(page));
+
+		// And back to the top, clear again.
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await expect.poll(async () => isClear((await navbarLook(page)).background)).toBe(true);
 	});
 }
 

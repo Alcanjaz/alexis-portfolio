@@ -7,9 +7,11 @@ import { SITE } from '../site.config';
 interface Props {
 	title?: string;
 	description?: string;
+	/** La página abre con el cielo del hero debajo del navbar (el home). */
+	overSky?: boolean;
 }
 
-const { title = SITE.title, description = SITE.description } = Astro.props;
+const { title = SITE.title, description = SITE.description, overSky = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -35,7 +37,7 @@ const { title = SITE.title, description = SITE.description } = Astro.props;
 		</script>
 	</head>
 	<body>
-		<Header />
+		<Header overSky={overSky} />
 		<main>
 			<slot />
 		</main>

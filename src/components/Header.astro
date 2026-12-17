@@ -1,9 +1,16 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
 import { SITE } from '../site.config';
+
+interface Props {
+	/** La página arranca con el cielo del hero debajo del navbar: arriba de todo, el navbar se vuelve transparente. */
+	overSky?: boolean;
+}
+
+const { overSky = false } = Astro.props;
 ---
 
-<header class="site-header">
+<header class="site-header" data-over-sky={overSky || undefined}>
 	<div class="site-header__inner content-width">
 		<div class="site-header__group">
 			<a href="/" class="site-header__handle">{SITE.handle}</a>
@@ -12,6 +19,22 @@ import { SITE } from '../site.config';
 		<ThemeToggle />
 	</div>
 </header>
+{
+	overSky && (
+		<script is:inline>
+			// Inline y justo después del header: marca el estado antes del primer pintado, sin parpadeo.
+			// Sin JS nunca se marca, y el navbar queda sólido (legible sobre el papel).
+			(function () {
+				var header = document.currentScript.previousElementSibling;
+				var update = function () {
+					header.toggleAttribute('data-at-top', window.scrollY < 1);
+				};
+				update();
+				window.addEventListener('scroll', update, { passive: true });
+			})();
+		</script>
+	)
+}
 
 <style>
 	/*
@@ -27,6 +50,27 @@ import { SITE } from '../site.config';
 		box-sizing: border-box;
 		background: var(--surface);
 		border-bottom: 1px solid var(--line);
+	}
+
+	/*
+	 * En el home, arriba de todo, el navbar es parte del cielo: sin papel ni línea, y la tinta pasa a
+	 * ser la crema del cielo (el toggle y el anillo de foco la heredan). Al scrollear vuelve el papel.
+	 */
+	.site-header[data-over-sky][data-at-top] {
+		--text-primary: var(--on-sky);
+		--text-secondary: var(--on-sky-secondary);
+		background-color: transparent;
+		border-bottom-color: transparent;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.site-header[data-over-sky],
+		.site-header[data-over-sky] :global(*) {
+			transition:
+				background-color 200ms ease,
+				border-color 200ms ease,
+				color 200ms ease;
+		}
 	}
 
 	.site-header__inner {
