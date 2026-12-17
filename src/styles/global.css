@@ -17,13 +17,18 @@
 :root {
 	color-scheme: light;
 
-	/* Día · amanecer — paleta del arte (solo vive dentro de los arcos) */
-	--g1: #5f8dff;
-	--g2: #a65cff;
-	--g3: #ff5f9e;
-	--g4: #ff8a45;
-	--g5: #ffc53d;
-	--g-deep: #2b2380;
+	/* Día · amanecer — paleta del arte (solo vive en el cielo del hero y los arcos).
+	   Del cenit al sol: --g-deep arriba, --g5 el sol sobre el horizonte. */
+	--g-deep: #1e2266;
+	--g1: #54398f;
+	--g2: #b2548a;
+	--g3: #ef8a68;
+	--g4: #f8b77a;
+	--g5: #ffe08a;
+
+	/* Tinta sobre el cielo: crema, en los dos temas (el texto vive en la parte profunda) */
+	--on-sky: #fbf3e6;
+	--on-sky-secondary: #dcd3ea;
 
 	/* Papel: superficie plana y sólida, tinta encima */
 	--surface: #fbf6ee;
@@ -34,6 +39,8 @@
 	/* Ancho compartido al que se alinean navbar, secciones y footer */
 	--content-width: 68rem;
 	--gutter: 1.5rem;
+	/* Alto reservado arriba de <main> para el navbar fijo */
+	--header-offset: 5rem;
 	--theme-fade: 250ms ease;
 }
 
@@ -41,12 +48,12 @@
 	color-scheme: dark;
 
 	/* Noche · atardecer */
-	--g1: #1c2486;
-	--g2: #3b6fe0;
-	--g3: #d94f8a;
-	--g4: #ff6b52;
-	--g5: #ffb45e;
-	--g-deep: #0d0b2e;
+	--g-deep: #07081f;
+	--g1: #2c1d55;
+	--g2: #6a2a5e;
+	--g3: #b8414c;
+	--g4: #e0603f;
+	--g5: #ff9a4a;
 
 	--surface: #15100d;
 	--text-primary: #f3ede4;

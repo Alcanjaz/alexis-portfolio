@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Arch from '../components/Arch.astro';
+import Sky from '../components/Sky.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { SITE } from '../site.config';
@@ -9,14 +9,12 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <Layout>
-	<section class="hero content-width" aria-labelledby="hero-name">
-		<div class="hero__text">
+	<section class="hero" aria-labelledby="hero-name">
+		<Sky />
+		<div class="hero__text content-width">
 			<h1 id="hero-name" class="text-hero">{SITE.title}</h1>
 			<p class="text-label hero__role">{SITE.role}</p>
 			<p class="hero__bio">{SITE.bio}</p>
-		</div>
-		<div class="hero__art">
-			<Arch variant="hero" />
 		</div>
 	</section>
 
@@ -45,51 +43,43 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 </Layout>
 
 <style>
-	/* Split desparejo: ~60% nombre + rol + bio, ~40% el arco firma. En mobile se apilan. */
+	/*
+	 * El hero es el cielo a todo el ancho: arranca bajo el navbar (sube sobre el espacio que
+	 * <main> le reserva) y termina donde empieza el papel. El texto queda arriba, sobre la parte
+	 * profunda; el amanecer, abajo y libre. El color de fondo es el cenit, por si no hay degradé.
+	 */
 	.hero {
-		display: grid;
-		gap: 2.5rem;
-		padding-block: 3rem 4rem;
+		position: relative;
+		isolation: isolate;
+		margin-top: calc(-1 * var(--header-offset));
+		padding-top: var(--header-offset);
+		min-height: min(82vh, 52rem);
+		display: flex;
+		flex-direction: column;
+		background-color: var(--g-deep);
+		color: var(--on-sky);
 	}
 
 	.hero__text {
-		min-width: 0;
+		padding-block: clamp(3.5rem, 10vh, 7rem) 12rem;
 	}
 
 	.hero__role {
 		margin: 1.5rem 0 0;
+		color: var(--on-sky-secondary);
 	}
 
 	.hero__bio {
 		font-family: var(--font-body);
 		font-size: 20px;
 		line-height: 1.6;
-		color: var(--text-secondary);
+		color: var(--on-sky-secondary);
 		max-width: 34rem;
 		margin: 1rem 0 0;
 	}
 
-	.hero__art {
-		display: flex;
-		justify-content: center;
-	}
-
-	/* Mismo corte que el tamaño mobile del arco hero (Arch.astro). */
-	@media (min-width: 48rem) {
-		.hero {
-			grid-template-columns: 3fr 2fr;
-			align-items: center;
-			gap: 3rem;
-			padding-block: 4rem 5rem;
-		}
-
-		.hero__art {
-			justify-content: flex-end;
-		}
-	}
-
 	.recent-posts {
-		padding-block: 2rem 4rem;
+		padding-block: 3rem 4rem;
 	}
 
 	.recent-posts__list {

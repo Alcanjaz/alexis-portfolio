@@ -1,0 +1,23 @@
+---
+/**
+ * El cielo del hero: el arte a todo el ancho, como capa de fondo. Decorativo y Astro plano.
+ * Cubre a su padre (que debe estar posicionado); el contenido va encima.
+ */
+import Grain from './Grain.astro';
+import { HERO_SKY, toBackground } from '../lib/arch-art';
+
+const background = toBackground(HERO_SKY);
+---
+
+<div class="sky" style={{ background }} aria-hidden="true" data-testid="sky">
+	<Grain />
+</div>
+
+<style>
+	.sky {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		overflow: hidden;
+	}
+</style>

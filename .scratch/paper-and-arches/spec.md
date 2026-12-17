@@ -109,6 +109,8 @@ A "paper & arches" redesign. The **content** reads calm and editorial with a tec
 
 ## Implementation decisions
 
+> **Revised 2026-12-17 (ticket 04 review):** the art is a **sky** (dawn by day, dusk by night: a vertical gradient from the top of the sky to the horizon, with a low sun), not a mesh gradient. The **home hero is a full-width sky band** with cream text on its deep upper part, instead of a split with a large arch. **Arches stay** for posts, the article header and the footer, as windows onto the same sky. Grain is stronger (`overlay` 0.75) and lives only in the art (the hero sky and arches). See [ticket 04](issues/04-arch-art-and-home-hero.md#revision--sky-hero-after-review).
+
 ### Rollout order
 1. **Home page first**: tokens and stronger palette, Plex Mono, the arch component with per-post art, sticky navbar, split hero, featured post + rows, big closing footer. Then **the user reviews it** in both themes and on mobile before anything else.
 2. **`/blog` and the article page**: row index, article header, one-line footer, arch morph with view transitions.

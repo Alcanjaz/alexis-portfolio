@@ -1,67 +1,81 @@
 /**
- * El arte dentro de un arco: una pila de gradientes radiales sobre un color base, todos
- * tomados de las variables CSS de la paleta, así el mismo arte sigue al día (amanecer) y a la
- * noche (atardecer).
+ * El arte del sitio es un cielo: amanecer de día, atardecer de noche. Un degradé vertical del
+ * cenit al horizonte, con un sol bajo que brilla sobre la base. Todo sale de las variables CSS
+ * de la paleta, así el mismo arte sigue al tema.
  *
- * `artFor(seed)` es la única entrada. Sin seed devuelve el arte firma fijo (el del hero). El
- * arte por post (Paper & Arches 05) se enchufa acá: el slug es la seed y un hash puro elige
- * posiciones, ángulo y orden de la paleta — misma seed, mismo arte.
+ * Lo usan el cielo del hero (a todo el ancho) y los arcos (ventanas al mismo cielo).
+ * `artFor(seed)` es la entrada de los arcos: sin seed, el arte firma. El arte por post
+ * (Paper & Arches 05) se enchufa acá: un hash puro del slug mueve el sol y el horizonte y
+ * elige la mezcla — misma seed, mismo arte.
  */
 
-/** Paradas de la paleta definidas en global.css, por tema. */
-export type PaletteVar = '--g1' | '--g2' | '--g3' | '--g4' | '--g5' | '--g-deep';
+/** Paradas de la paleta en global.css, del cenit (`--g-deep`) al sol (`--g5`). */
+export type PaletteVar = '--g-deep' | '--g1' | '--g2' | '--g3' | '--g4' | '--g5';
 
-export interface ArtLayer {
-	/** Tamaño de la elipse, en % de la caja del arco. */
+/** Un resplandor radial sobre el cielo (el sol y su halo). */
+export interface Glow {
+	/** Tamaño de la elipse, en % de la caja. */
 	size: [number, number];
-	/** Centro de la elipse, en % de la caja del arco. */
+	/** Centro de la elipse, en % de la caja. */
 	at: [number, number];
 	color: PaletteVar;
 	/** Dónde el color se funde a transparente, en %. */
 	fade: number;
 }
 
-export interface ArchArt {
-	/** Las primeras se pintan arriba. */
-	layers: ArtLayer[];
-	base: PaletteVar;
+export interface SkyArt {
+	/** Resplandores; los primeros se pintan arriba. */
+	glows: Glow[];
+	/** El cielo de arriba hacia abajo: cada parada con su altura en %. */
+	sky: { color: PaletteVar; at: number }[];
 }
 
-/** El arte del hero: la receta original del grain gradient, más una parada profunda abajo. */
-export const SIGNATURE_ART: ArchArt = {
-	layers: [
-		{ size: [130, 120], at: [12, 10], color: '--g1', fade: 58 },
-		{ size: [120, 120], at: [85, 14], color: '--g2', fade: 54 },
-		{ size: [140, 130], at: [80, 60], color: '--g3', fade: 55 },
-		{ size: [150, 150], at: [26, 108], color: '--g4', fade: 58 },
-		{ size: [175, 155], at: [58, 122], color: '--g5', fade: 60 },
-		{ size: [120, 60], at: [10, 112], color: '--g-deep', fade: 62 }
+/** El arte de los arcos sin seed: un amanecer en una ventana angosta y alta. */
+export const SIGNATURE_ART: SkyArt = {
+	glows: [
+		{ size: [70, 38], at: [50, 104], color: '--g5', fade: 70 },
+		{ size: [120, 45], at: [50, 100], color: '--g3', fade: 72 }
 	],
-	base: '--g1'
+	sky: [
+		{ color: '--g-deep', at: 0 },
+		{ color: '--g1', at: 32 },
+		{ color: '--g2', at: 62 },
+		{ color: '--g3', at: 86 },
+		{ color: '--g4', at: 100 }
+	]
 };
 
-export function artFor(seed?: string): ArchArt {
+/**
+ * El cielo del hero: ancho y bajo. La parte profunda dura más (el texto crema vive ahí) y el
+ * amanecer queda pegado al borde inferior.
+ */
+export const HERO_SKY: SkyArt = {
+	glows: [
+		{ size: [45, 30], at: [50, 108], color: '--g5', fade: 72 },
+		{ size: [110, 38], at: [50, 104], color: '--g3', fade: 72 }
+	],
+	sky: [
+		{ color: '--g-deep', at: 0 },
+		{ color: '--g-deep', at: 30 },
+		{ color: '--g1', at: 58 },
+		{ color: '--g2', at: 80 },
+		{ color: '--g3', at: 93 },
+		{ color: '--g4', at: 100 }
+	]
+};
+
+export function artFor(seed?: string): SkyArt {
 	// El arte por post llega en el ticket 05; hasta entonces todos los arcos dibujan la firma.
 	void seed;
 	return SIGNATURE_ART;
 }
 
 /** El arte como valor de `background` CSS. */
-export function toBackground({ layers, base }: ArchArt): string {
-	const gradients = layers.map(
+export function toBackground({ glows, sky }: SkyArt): string {
+	const radials = glows.map(
 		({ size: [w, h], at: [x, y], color, fade }) =>
 			`radial-gradient(${w}% ${h}% at ${x}% ${y}%, var(${color}), transparent ${fade}%)`
 	);
-	return [...gradients, `var(${base})`].join(', ');
-}
-
-let grainFilterCount = 0;
-
-/**
- * Id único por arco para su filtro de grano. Es un contador, no algo aleatorio: así el HTML
- * sale igual en cada build.
- */
-export function nextGrainFilterId(): string {
-	grainFilterCount += 1;
-	return `arch-grain-${grainFilterCount}`;
+	const vertical = `linear-gradient(to bottom, ${sky.map(({ color, at }) => `var(${color}) ${at}%`).join(', ')})`;
+	return [...radials, vertical].join(', ');
 }
