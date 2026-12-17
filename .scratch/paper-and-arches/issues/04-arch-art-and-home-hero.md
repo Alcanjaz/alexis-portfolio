@@ -1,6 +1,6 @@
 Type: task
 Labels: ready-for-agent
-Status: ready
+Status: resolved
 Spec: [Paper & Arches](../spec.md)
 
 ## What to build
@@ -24,15 +24,25 @@ Add the role line to the central site config as a placeholder, next to name, han
 
 ## Acceptance criteria
 
-- [ ] The home hero shows the name, the mono role line, the bio and a large arch, side by side on desktop and stacked on mobile
-- [ ] The arch has a round top and flat bottom, with grain visible inside it and none on the paper around it
-- [ ] The arch's colours change between day and night
-- [ ] The arch is hidden from assistive tech
-- [ ] The role line comes from the central site config
-- [ ] The arch ships no client-side JS
-- [ ] Test: the hero shows the site name, the bio and an arch
-- [ ] No sideways scrolling on mobile
+- [x] The home hero shows the name, the mono role line, the bio and a large arch, side by side on desktop and stacked on mobile
+- [x] The arch has a round top and flat bottom, with grain visible inside it and none on the paper around it
+- [x] The arch's colours change between day and night
+- [x] The arch is hidden from assistive tech
+- [x] The role line comes from the central site config
+- [x] The arch ships no client-side JS
+- [x] Test: the hero shows the site name, the bio and an arch
+- [x] No sideways scrolling on mobile
 
 ## Blocked by
 
 - [02 — Warm paper base](02-warm-paper-base.md)
+
+## Answer
+
+- **Arch**: `src/components/Arch.astro` replaces `GrainGradient` (deleted). Plain Astro, no `<script>`. Props: `seed?`, `variant` (`hero | featured | row | article | footer`), `transitionName?` (inline `view-transition-name`). Each variant's size and aspect ratio lives inside the component (no `class` prop), which avoids the scoped-styles gotcha. Shape: `border-radius: 9999px 9999px 0 0`, which collapses to a half-circle top at any width. Default aspect ratio is 3/4; the hero uses 5/7. Grain is the same SVG recipe at a fixed 0.42 opacity. The root has `aria-hidden="true"`, plus `data-testid="arch"` because a decorative element has no role or text to select it by.
+- **Art**: `src/lib/arch-art.ts`. `artFor(seed)` returns an `ArchArt` (radial layers + base, all as palette `var(--g*)`), and `toBackground()` turns it into a CSS `background`. With no seed it returns `SIGNATURE_ART`: the old recipe plus a `--g-deep` layer at the foot. The seed is accepted but ignored until 05 plugs the slug hash in here. Filter ids come from a counter (`nextGrainFilterId`), not `Math.random`, so the HTML is the same on every build.
+- **Hero**: `index.astro` is a `section` labelled by the `h1`. From 48rem up it is a `3fr 2fr` grid; below that it stacks with the arch **below** the text, at `min(72%, 18rem)` (position to confirm at the 07 review). Name uses `.text-hero` (Trocchi, `clamp(3.25rem, 1.5rem + 7vw, 7.5rem)`). The role line is `.text-label`. The bio is upright Lora at 20px (it was italic at 21px).
+- **Config**: `SITE.role` placeholder added in `site.config.ts`.
+- **Stopgap**: `PostCard` now draws `<Arch variant="row" />` (signature art on every row) until 05 replaces rows and gives each post its own art.
+- `.text-display` was removed (unused now).
+- **Tests** (`tests/hero.spec.ts`): the hero shows the name, role, bio and arch. The arch is absent from the accessibility tree (`ariaSnapshot` is empty). Round top and flat bottom are checked with hit testing at the corners. Grain is measured from pixels: texture inside the arch, none on the paper beside it. Day/night colours are compared on the arch's middle. Side by side on desktop, stacked on mobile. The grain and assistive-tech tests were checked to go red by breaking the behaviour. "No client JS" holds by construction (no `<script>` in the component) and has no dedicated test.

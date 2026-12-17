@@ -1,0 +1,98 @@
+---
+/**
+ * La forma firma del sitio: arte de gradiente con grano recortado en un arco (tope en medio
+ * círculo, base plana). Puramente decorativo y Astro plano — sin JS en el cliente.
+ *
+ * Los tamaños viven acá, por variante, y no en clases que pase el padre: Astro scopea los
+ * estilos del padre al padre, así que nunca llegarían a esta raíz (ver notas de site-foundation).
+ */
+import { artFor, nextGrainFilterId, toBackground } from '../lib/arch-art';
+
+export type ArchVariant = 'hero' | 'featured' | 'row' | 'article' | 'footer';
+
+interface Props {
+	/** Slug del post para su arte propio. Sin seed, el arte firma. */
+	seed?: string;
+	variant: ArchVariant;
+	/** Nombre de view transition, para que el mismo arco se transforme entre páginas. */
+	transitionName?: string;
+}
+
+const { seed, variant, transitionName } = Astro.props;
+
+/** El grano solo vive dentro de los arcos, siempre con esta opacidad. */
+const grainOpacity = 0.42;
+
+const background = toBackground(artFor(seed));
+const filterId = nextGrainFilterId();
+---
+
+<div
+	class:list={['arch', `arch--${variant}`]}
+	style={{ background, viewTransitionName: transitionName }}
+	aria-hidden="true"
+	data-testid="arch"
+>
+	<svg class="arch__grain" focusable="false" preserveAspectRatio="none">
+		<filter id={filterId}>
+			<feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" />
+			<feColorMatrix type="saturate" values="0.2" />
+		</filter>
+		<rect width="100%" height="100%" filter={`url(#${filterId})`} />
+	</svg>
+</div>
+
+<style define:vars={{ grainOpacity }}>
+	.arch {
+		position: relative;
+		overflow: hidden;
+		flex-shrink: 0;
+		box-sizing: border-box;
+		/* Radios enormes arriba se reducen a width/2: medio círculo exacto a cualquier tamaño. */
+		border-radius: 9999px 9999px 0 0;
+		aspect-ratio: 3 / 4;
+	}
+
+	.arch__grain {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		mix-blend-mode: soft-light;
+		opacity: var(--grainOpacity);
+		pointer-events: none;
+	}
+
+	.arch--hero {
+		width: min(100%, 26rem);
+		aspect-ratio: 5 / 7;
+	}
+
+	.arch--featured {
+		width: min(100%, 22rem);
+		aspect-ratio: 4 / 5;
+	}
+
+	.arch--row {
+		width: 4.5rem;
+	}
+
+	.arch--article {
+		width: min(100%, 20rem);
+	}
+
+	.arch--footer {
+		width: min(100%, 36rem);
+	}
+
+	/* Mismo corte que el split del hero (index.astro, min-width: 48rem). */
+	@media (max-width: 47.99rem) {
+		.arch--hero {
+			width: min(72%, 18rem);
+		}
+
+		.arch--article {
+			width: min(60%, 14rem);
+		}
+	}
+</style>

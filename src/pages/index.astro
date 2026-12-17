@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Arch from '../components/Arch.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { SITE } from '../site.config';
@@ -8,10 +9,14 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <Layout>
-	<section class="hero content-width">
-		<div class="hero__panel">
-			<h1 class="text-display">{SITE.title}</h1>
+	<section class="hero content-width" aria-labelledby="hero-name">
+		<div class="hero__text">
+			<h1 id="hero-name" class="text-hero">{SITE.title}</h1>
+			<p class="text-label hero__role">{SITE.role}</p>
 			<p class="hero__bio">{SITE.bio}</p>
+		</div>
+		<div class="hero__art">
+			<Arch variant="hero" />
 		</div>
 	</section>
 
@@ -40,24 +45,47 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 </Layout>
 
 <style>
+	/* Split desparejo: ~60% nombre + rol + bio, ~40% el arco firma. En mobile se apilan. */
 	.hero {
-		display: flex;
-		align-items: center;
-		min-height: 50vh;
-		padding-block: 3rem;
+		display: grid;
+		gap: 2.5rem;
+		padding-block: 3rem 4rem;
 	}
 
-	.hero__panel {
-		max-width: 40rem;
+	.hero__text {
+		min-width: 0;
+	}
+
+	.hero__role {
+		margin: 1.5rem 0 0;
 	}
 
 	.hero__bio {
 		font-family: var(--font-body);
-		font-style: italic;
-		font-size: 21px;
-		line-height: 1.5;
+		font-size: 20px;
+		line-height: 1.6;
 		color: var(--text-secondary);
-		margin-top: 1rem;
+		max-width: 34rem;
+		margin: 1rem 0 0;
+	}
+
+	.hero__art {
+		display: flex;
+		justify-content: center;
+	}
+
+	/* Mismo corte que el tamaño mobile del arco hero (Arch.astro). */
+	@media (min-width: 48rem) {
+		.hero {
+			grid-template-columns: 3fr 2fr;
+			align-items: center;
+			gap: 3rem;
+			padding-block: 4rem 5rem;
+		}
+
+		.hero__art {
+			justify-content: flex-end;
+		}
 	}
 
 	.recent-posts {

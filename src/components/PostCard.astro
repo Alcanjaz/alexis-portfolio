@@ -1,5 +1,5 @@
 ---
-import GrainGradient from './GrainGradient.astro';
+import Arch from './Arch.astro';
 
 interface Props {
 	href: string;
@@ -15,7 +15,7 @@ const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', mon
 ---
 
 <a class="post-card" href={href}>
-	<GrainGradient variant="thumbnail" class="post-card__thumb" />
+	<Arch variant="row" />
 	<div class="post-card__body">
 		<p class="text-label post-card__meta">{formattedDate} · {readingTimeMinutes} min</p>
 		<h3 class="text-h3 post-card__title">{title}</h3>
@@ -32,16 +32,6 @@ const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', mon
 		color: inherit;
 		padding: 1.25rem 0;
 		border-top: 1px solid var(--line);
-	}
-
-	/*
-	 * :global() a propósito: el div real vive dentro de GrainGradient, así que solo lleva
-	 * el data-astro-cid de GrainGradient — un selector scoped de PostCard nunca lo matchea.
-	 */
-	:global(.post-card__thumb) {
-		width: 6rem;
-		height: 6rem;
-		flex-shrink: 0;
 	}
 
 	.post-card__body {
