@@ -1,0 +1,85 @@
+---
+interface Props {
+	/** `full-bleed` para hero/OG images, `thumbnail` para miniaturas de acento (cards), `fixed-background` para el fondo fijo de pantalla completa. */
+	variant?: 'full-bleed' | 'thumbnail' | 'fixed-background';
+	/** Opacidad de la capa de grano. Default 0.42; usar ~0.25 en páginas de lectura larga. */
+	grainOpacity?: number;
+	class?: string;
+}
+
+const { variant = 'full-bleed', grainOpacity = 0.42, class: className } = Astro.props;
+
+const filterId = `grain-${Math.random().toString(36).slice(2)}`;
+---
+
+<div class:list={['grain-gradient', `grain-gradient--${variant}`, className]}>
+	<svg class="grain-gradient__noise" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+		<filter id={filterId}>
+			<feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" />
+			<feColorMatrix type="saturate" values="0.2" />
+		</filter>
+		<rect width="100%" height="100%" filter={`url(#${filterId})`} />
+	</svg>
+</div>
+
+<style define:vars={{ grainOpacity }}>
+	.grain-gradient {
+		position: relative;
+		overflow: hidden;
+		background:
+			radial-gradient(130% 120% at 12% 10%, var(--g1), transparent 58%),
+			radial-gradient(120% 120% at 85% 14%, var(--g2), transparent 54%),
+			radial-gradient(140% 130% at 80% 60%, var(--g3), transparent 55%),
+			radial-gradient(150% 150% at 26% 108%, var(--g4), transparent 58%),
+			radial-gradient(175% 155% at 58% 122%, var(--g5), transparent 60%),
+			var(--g1);
+	}
+
+	/*
+	 * full-bleed asume que su padre es `position: relative` (o similar) y se estira para
+	 * cubrirlo por su cuenta — el consumidor no debería tener que ganarle la especificidad
+	 * a `.grain-gradient` desde afuera para reposicionarlo.
+	 */
+	.grain-gradient--full-bleed {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		z-index: 0;
+	}
+
+	.grain-gradient--thumbnail {
+		border-radius: 0.75rem;
+	}
+
+	/*
+	 * fondo fijo de pantalla completa detrás de todo — no scrollea. z-index:0 explícito
+	 * (nunca negativo) para que el resto del contenido se apile por encima con z-index
+	 * propio en vez de depender del truco frágil de z-index negativo.
+	 */
+	.grain-gradient--fixed-background {
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		z-index: 0;
+	}
+
+	.grain-gradient__noise {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		mix-blend-mode: soft-light;
+		opacity: var(--grainOpacity);
+		pointer-events: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.grain-gradient,
+		.grain-gradient__noise {
+			transition: none !important;
+			animation: none !important;
+		}
+	}
+</style>

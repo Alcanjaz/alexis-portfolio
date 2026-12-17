@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@import "@fontsource/trocchi/400.css";
+@import "@fontsource/lora/400.css";
+@import "@fontsource/lora/400-italic.css";
+@import "@fontsource/lora/600.css";
+@import "@fontsource/lora/600-italic.css";
+
+@theme {
+	--font-display: "Trocchi", serif;
+	--font-body: "Lora", serif;
+}
+
+:root {
+	color-scheme: light;
+
+	/* Día · amanecer */
+	--g1: #8fb2ff;
+	--g2: #c88bff;
+	--g3: #ff8fb8;
+	--g4: #ffb07a;
+	--g5: #ffd86b;
+
+	/* Superficies de lectura */
+	--surface: #fbf6ee;
+	--surface-elevated: #ffffff;
+	--text-primary: #1a1410;
+	--text-secondary: #6b5f52;
+	--text-on-gradient: #ffffff;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+
+	/* Noche · atardecer */
+	--g1: #2e3aa0;
+	--g2: #5488ec;
+	--g3: #e274a0;
+	--g4: #ff8a72;
+	--g5: #ffc87c;
+
+	/* Superficies de lectura */
+	--surface: #15100d;
+	--surface-elevated: #211a15;
+	--text-primary: #f3ede4;
+	--text-secondary: #b7aa9c;
+	--text-on-gradient: #ffffff;
+}
+
+html {
+	background: var(--surface);
+}
+
+body {
+	background: var(--surface);
+	color: var(--text-primary);
+	font-family: var(--font-body);
+	font-size: 18px;
+	line-height: 1.7;
+}
+
+/* Escala tipográfica — base 18px, razón ~1.4 */
+
+.text-display {
+	font-family: var(--font-display);
+	font-size: 52px;
+	line-height: 1.05;
+	letter-spacing: -0.01em;
+	color: var(--text-on-gradient);
+}
+
+.text-h1 {
+	font-family: var(--font-display);
+	font-size: 40px;
+	line-height: 1.1;
+	letter-spacing: -0.01em;
+}
+
+.text-h2 {
+	font-family: var(--font-display);
+	font-size: 28px;
+	line-height: 1.2;
+	margin-top: 2.5rem;
+}
+
+.text-h3 {
+	font-family: var(--font-body);
+	font-weight: 600;
+	font-size: 21px;
+	line-height: 1.3;
+}
+
+.text-lead {
+	font-family: var(--font-body);
+	font-style: italic;
+	font-size: 21px;
+	line-height: 1.5;
+	color: var(--text-secondary);
+}
+
+.text-body {
+	font-family: var(--font-body);
+	font-weight: 400;
+	font-size: 18px;
+	line-height: 1.7;
+	max-width: 68ch;
+}
+
+.text-quote {
+	font-family: var(--font-body);
+	font-style: italic;
+	font-size: 22px;
+	line-height: 1.4;
+}
+
+.text-eyebrow {
+	font-family: var(--font-body);
+	font-size: 13px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--text-secondary);
+}
+
+/* Cuerpo de artículo renderizado desde Markdown/MDX — mapea tags crudos a la escala */
+
+.prose {
+	max-width: 68ch;
+}
+
+.prose h2 {
+	font-family: var(--font-display);
+	font-size: 28px;
+	line-height: 1.2;
+	margin-top: 2.5rem;
+}
+
+.prose h3 {
+	font-family: var(--font-body);
+	font-weight: 600;
+	font-size: 21px;
+	line-height: 1.3;
+	margin-top: 2rem;
+}
+
+.prose p {
+	margin-top: 1.25rem;
+}
+
+.prose blockquote {
+	font-family: var(--font-body);
+	font-style: italic;
+	font-size: 22px;
+	line-height: 1.4;
+	margin: 1.75rem 0;
+	padding-left: 1.25rem;
+	border-left: 3px solid var(--text-secondary);
+	color: var(--text-secondary);
+}
+
+/*
+ * Liquid glass — paneles translúcidos que flotan sobre el fondo fijo (hero, cards,
+ * footer). Estilo Apple Liquid Glass (iOS 18 / visionOS): blur fuerte + saturate(),
+ * borde translúcido con highlight superior, sombra suave. Sin esquinas redondeadas
+ * a propósito (desvío consciente de la convención habitual de "glassmorphism").
+ */
+.glass-panel {
+	position: relative;
+	z-index: 1;
+	border-radius: 0;
+	background: rgba(255, 255, 255, 0.55);
+	backdrop-filter: blur(28px) saturate(160%);
+	-webkit-backdrop-filter: blur(28px) saturate(160%);
+	border: 1px solid rgba(255, 255, 255, 0.4);
+	border-top-color: rgba(255, 255, 255, 0.7);
+	box-shadow:
+		0 8px 32px rgba(0, 0, 0, 0.18),
+		inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+:root[data-theme="dark"] .glass-panel {
+	background: rgba(21, 16, 13, 0.45);
+	border-color: rgba(255, 255, 255, 0.12);
+	border-top-color: rgba(255, 255, 255, 0.3);
+	box-shadow:
+		0 8px 32px rgba(0, 0, 0, 0.5),
+		inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
