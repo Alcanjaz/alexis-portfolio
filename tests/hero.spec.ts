@@ -12,8 +12,10 @@ const anArch = (page: Page) => page.getByRole('main').getByTestId('arch').first(
 type Box = { x: number; y: number; width: number; height: number };
 
 /** Average brightness jump between neighbouring pixels: ~0 on flat paper or a smooth gradient, clearly higher with grain. */
-async function texture(page: Page, clip: Box): Promise<number> {
-	const png = await page.screenshot({ clip, animations: 'disabled' });
+async function texture(page: Page, box: Box): Promise<number> {
+	// Boxes come from boundingBox() (viewport coordinates); shoot the full page so they may reach below the fold.
+	const scrollY = await page.evaluate(() => window.scrollY);
+	const png = await page.screenshot({ clip: { ...box, y: box.y + scrollY }, fullPage: true, animations: 'disabled' });
 	return page.evaluate(async (src) => {
 		const img = new Image();
 		img.src = src;
@@ -60,6 +62,23 @@ test.describe('hero', () => {
 
 		expect(sky.x).toBe(0);
 		expect(sky.width).toBe(pageWidth);
+	});
+
+	test('the sky fills the first screen, with the text vertically centred on it', async ({ page }) => {
+		await page.goto('/');
+		const sky = (await heroSky(page).boundingBox())!;
+		const viewportHeight = page.viewportSize()!.height;
+		expect(Math.abs(sky.y)).toBeLessThanOrEqual(1);
+		expect(Math.abs(sky.height - viewportHeight)).toBeLessThanOrEqual(1);
+
+		// The text block (name to bio) sits around the middle of the sky below the navbar.
+		const header = (await page.getByRole('banner').boundingBox())!;
+		const name = (await hero(page).getByRole('heading', { level: 1 }).boundingBox())!;
+		const bio = (await hero(page).getByText(SITE.bio).boundingBox())!;
+		const visibleSkyTop = header.y + header.height;
+		const textMiddle = (name.y + bio.y + bio.height) / 2;
+		const skyMiddle = (visibleSkyTop + sky.y + sky.height) / 2;
+		expect(Math.abs(textMiddle - skyMiddle)).toBeLessThan(viewportHeight * 0.12);
 	});
 
 	test('the sky is hidden from assistive tech', async ({ page }) => {
