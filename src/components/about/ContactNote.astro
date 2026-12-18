@@ -35,7 +35,6 @@ const sky = toBackground(HERO_SKY);
 	.postcard {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		height: 100%;
 		box-sizing: border-box;
 		padding: 2rem 2.5rem 3.5rem;
 	}
@@ -120,30 +119,53 @@ const sky = toBackground(HERO_SKY);
 		outline-color: var(--ink);
 	}
 
+	/* Still a landscape card at phone width: the message beside the stamp, then one address line, with
+	   the extra lines dropped. */
 	@media (max-width: 47.999rem) {
-		/* Message on top, address lines at the foot of the card, however tall the pile makes it. */
 		.postcard {
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-rows: auto 1fr;
-			padding: 1.5rem 1.5rem 3.5rem;
+			padding: 1.25rem 1.25rem 2.75rem;
 		}
 
 		.message {
-			padding: 0 0 1.5rem;
+			padding: 0 4.5rem 0.75rem 0;
 			border-right: 0;
-			border-bottom: 1px solid var(--rule-strong);
+		}
+
+		.heading {
+			font-size: 24px;
+		}
+
+		.line {
+			margin-top: 0.4rem;
+			font-size: 15px;
+			line-height: 1.45;
 		}
 
 		.address {
-			padding: 1.5rem 0 0;
+			padding: 0;
 		}
 
 		.stamp {
 			position: absolute;
-			top: 1.5rem;
-			right: 1.5rem;
-			width: 3.5rem;
-			height: 4.25rem;
+			top: 1.25rem;
+			right: 1.25rem;
+			width: 3.25rem;
+			height: 4rem;
+		}
+
+		.stamp + .address__line {
+			min-height: 0;
+			padding-bottom: 0.3rem;
+		}
+
+		span.address__line {
+			display: none;
+		}
+
+		.email {
+			font-size: 14px;
 		}
 	}
 </style>

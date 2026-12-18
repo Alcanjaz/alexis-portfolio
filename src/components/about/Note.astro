@@ -48,8 +48,11 @@ const receiptClip = `polygon(${[
 
 <style>
 	.note {
-		/* Every note shares the deck's one grid cell, so the pile is as tall as its tallest note. */
+		/* Every note shares the deck's one grid cell, so the pile is as tall as its tallest note. Each
+		   keeps its own size: under the pile it sits against the pile's bottom, so its edge tab peeks out
+		   below the notes above whatever their length; on top it moves up to be read. */
 		grid-area: 1 / 1;
+		align-self: end;
 		position: relative;
 		isolation: isolate;
 		min-width: 0;
@@ -64,6 +67,7 @@ const receiptClip = `polygon(${[
 
 	/* Poses. Depth 0 is the top of the pile; 3 and deeper sit exactly under each other, and only 0–3 show. */
 	.note[data-depth="0"] {
+		align-self: start;
 		z-index: 6;
 		transform: rotate(var(--tilt));
 	}
@@ -111,8 +115,22 @@ const receiptClip = `polygon(${[
 		opacity: 0.22;
 	}
 
+	/* Fills a paper with a fixed shape (sticky note, postcard) and makes it grow if the content is longer,
+	   so the content never spills over the paper's edge. */
 	.note__body {
-		height: 100%;
+		display: grid;
+		min-height: 100%;
+	}
+
+	/* Under the pile, a note's writing steps back so the one on top is clearly the one to read. */
+	.note:not([data-depth="0"]) .note__body {
+		opacity: 0.45;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.note__body {
+			transition: opacity 350ms ease-out;
+		}
 	}
 
 	/* The label that peeks out from under the pile. Hidden on the top note, where the heading says it. */
@@ -197,7 +215,8 @@ const receiptClip = `polygon(${[
 		--rule-strong: var(--sticky-rule);
 		--tilt: 1.2deg;
 		--tab-x: 1.25rem;
-		width: min(100%, 30rem);
+		width: min(100%, 24rem);
+		aspect-ratio: 1;
 		justify-self: center;
 		/* Its corner curls up: the shadow is deeper under the bottom-right corner. */
 		border-bottom-right-radius: 2.5rem 0.6rem;
@@ -208,6 +227,9 @@ const receiptClip = `polygon(${[
 
 	.note--postcard {
 		--paper: var(--postcard);
+		width: min(100%, 44rem);
+		aspect-ratio: 3 / 2;
+		justify-self: center;
 		--tilt: -0.6deg;
 		--tab-x: 64%;
 	}

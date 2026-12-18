@@ -41,7 +41,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 	<noscript>
 		<style is:inline>
 			[data-pile] { row-gap: 3rem; }
-			[data-pile] > [data-note] { grid-area: auto !important; transform: rotate(var(--tilt)) !important; opacity: 1 !important; pointer-events: auto !important; }
+			[data-pile] > [data-note] { grid-area: auto !important; align-self: start !important; transform: rotate(var(--tilt)) !important; opacity: 1 !important; pointer-events: auto !important; }
 			[data-note-tab] { display: none; }
 			[data-deck-controls] { display: none !important; }
 		</style>
@@ -161,6 +161,8 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 	// The deck: which note is on top. Each note gets `data-depth` (0 on top) and CSS maps depth to a pose.
 	// The shuffle is animated with WAAPI between the poses CSS gives before and after the change, so a
 	// fast click can finish() the running shuffle and start the next one from a clean, at-rest pile.
+	// A note also changes its place in the pile (on top it sits at the top, underneath at the bottom),
+	// so each animation starts offset by how far its place moved.
 	const DURATION = 350; // ms
 	const EASE_OUT = 'cubic-bezier(0.2, 0.7, 0.3, 1)';
 	// Where the moving note is when it changes layer: slid off to the right, clear of the pile.
@@ -179,15 +181,22 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		const style = getComputedStyle(note);
 		return { transform: style.transform, opacity: style.opacity };
 	};
+	// A pose moved down by `dy` px (in the pile's coordinates, before the note's own tilt).
+	const shifted = (pose: Pose, dy: number): Pose => ({
+		...pose,
+		transform: `translateY(${dy}px) ${pose.transform === 'none' ? '' : pose.transform}`
+	});
 
 	// The moving note: off the pile to one side, it swaps layer (to the bottom on "next", to the top on
 	// "previous") and slides back into its new pose.
-	function tuckKeyframes(from: Pose, to: Pose, toBottom: boolean): Keyframe[] {
+	// `dy` is how far its place moved; it's halfway there while off the pile.
+	function tuckKeyframes(from: Pose, to: Pose, toBottom: boolean, dy: number): Keyframe[] {
 		const [before, after] = toBottom ? [10, 0] : [0, 10];
+		const offPile = `translateY(${dy / 2}px) ${OFF_PILE}`;
 		return [
 			{ ...from, zIndex: before, easing: 'ease-in' },
-			{ transform: OFF_PILE, opacity: 1, zIndex: before, offset: OFF_PILE_AT },
-			{ transform: OFF_PILE, opacity: 1, zIndex: after, offset: OFF_PILE_AT, easing: EASE_OUT },
+			{ transform: offPile, opacity: 1, zIndex: before, offset: OFF_PILE_AT },
+			{ transform: offPile, opacity: 1, zIndex: after, offset: OFF_PILE_AT, easing: EASE_OUT },
 			{ ...to, zIndex: after }
 		];
 	}
@@ -223,6 +232,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 
 			const moving = step === 1 ? notes[topIndex] : notes[(topIndex - 1 + count) % count];
 			const from = notes.map(poseOf);
+			const placeBefore = notes.map((note) => note.offsetTop);
 			topIndex = (topIndex + step + count) % count;
 			render();
 
@@ -233,7 +243,9 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 			if (reducedMotion.matches) return;
 			running = notes.map((note, i) => {
 				const to = poseOf(note);
-				const keyframes = note === moving ? tuckKeyframes(from[i], to, step === 1) : [from[i], { ...to }];
+				const dy = placeBefore[i] - note.offsetTop;
+				const start = shifted(from[i], dy);
+				const keyframes = note === moving ? tuckKeyframes(start, to, step === 1, dy) : [start, { ...to }];
 				return note.animate(keyframes, { duration: DURATION, easing: note === moving ? 'linear' : EASE_OUT });
 			});
 		}

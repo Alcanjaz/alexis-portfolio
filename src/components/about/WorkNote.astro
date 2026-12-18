@@ -43,6 +43,20 @@ interface Props {
 		padding-left: 0.6rem;
 	}
 
+	@media (max-width: 47.999rem) {
+		.work {
+			padding: 1.75rem 1.75rem 3rem;
+		}
+
+		.lines {
+			font-size: 17px;
+		}
+
+		.lines li + li {
+			margin-top: 0.6rem;
+		}
+	}
+
 	.lines li::before {
 		content: "— ";
 		color: var(--muted);

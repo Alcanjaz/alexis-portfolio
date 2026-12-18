@@ -7,16 +7,16 @@ const nextButton = (page: Page) => about(page).getByRole('button', { name: 'Sigu
 const prevButton = (page: Page) => about(page).getByRole('button', { name: 'Nota anterior' });
 const counter = (page: Page) => about(page).getByTestId('counter');
 
-// The note a visitor sees on top: whatever is painted at the middle of the pile.
+// The note a visitor sees on top: whatever is painted near the top of the pile, where every note
+// starts reading once it's on top (notes keep their own size, so the middle may be past a short one).
 const topNote = (page: Page): Promise<string> =>
 	about(page)
 		.getByRole('article')
 		.first()
 		.evaluate((first) => {
-			const box = first.getBoundingClientRect();
-			const y = box.top + box.height / 2;
-			window.scrollBy(0, y - window.innerHeight / 2);
-			const article = document.elementFromPoint(box.left + box.width / 2, window.innerHeight / 2)?.closest('article');
+			const pile = first.parentElement!.getBoundingClientRect();
+			window.scrollBy(0, pile.top + 120 - window.innerHeight / 2);
+			const article = document.elementFromPoint(pile.left + pile.width / 2, window.innerHeight / 2)?.closest('article');
 			return article ? document.getElementById(article.getAttribute('aria-labelledby')!)!.textContent!.trim() : '';
 		});
 
@@ -186,6 +186,19 @@ test.describe('the pile of notes', () => {
 		await expectOnTop(page, 6);
 		await tabBackFromControls();
 		await expect(email).toBeFocused();
+	});
+
+	test('each paper keeps its own shape: a square sticky note and a landscape postcard', async ({ page }) => {
+		await page.goto('/');
+		const size = async (heading: string) => {
+			const { width, height } = (await note(page, heading).evaluate((el: HTMLElement) => ({ width: el.offsetWidth, height: el.offsetHeight })));
+			return { width, height };
+		};
+		const sticky = await size('Cómo trabajo');
+		expect(sticky.height / sticky.width).toBeGreaterThan(0.85);
+		expect(sticky.height / sticky.width).toBeLessThan(1.2);
+		const postcard = await size('Hablemos');
+		expect(postcard.width).toBeGreaterThan(postcard.height);
 	});
 
 	test('a shuffle takes about a third of a second', async ({ page }) => {
