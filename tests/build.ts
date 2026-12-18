@@ -15,7 +15,17 @@ function astroBuild(root: string, outDir: string) {
 	execFileSync(process.execPath, [ASTRO, 'build', '--outDir', outDir], { cwd: root, stdio: 'pipe' });
 }
 
-const tempDir = (prefix: string) => mkdtempSync(join(realpathSync(tmpdir()), prefix));
+const tempDir = (prefix: string, parent = realpathSync(tmpdir())) => {
+	mkdirSync(parent, { recursive: true });
+	return mkdtempSync(join(parent, prefix));
+};
+
+/**
+ * Where copies of the site go: inside the project, not the system temp folder. Their dependencies
+ * resolve to this project's node_modules, and Astro only finds the compiled `.astro` files from
+ * there (e.g. its ClientRouter) when they share a folder with the copy's root.
+ */
+const COPY_PARENT = join(ROOT, 'node_modules', '.cache', 'site-copies');
 
 /** The HTML of one page (`/` → index.html) from a folder of built output. */
 const pageIn = (outDir: string, path: string) => readFileSync(join(outDir, path, 'index.html'), 'utf8');
@@ -36,7 +46,7 @@ export function buildPage(path: string): string {
  * The copy is removed afterwards. Returns one page's HTML.
  */
 export function buildPageWithoutPublishedPosts(path: string, draft: string): string {
-	const root = tempDir('site-copy-');
+	const root = tempDir('site-copy-', COPY_PARENT);
 	try {
 		return buildCopy(root, path, draft);
 	} finally {

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { ClientRouter } from 'astro:transitions';
 import { SITE } from '../site.config';
 
 interface Props {
@@ -15,7 +16,7 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" data-over-sky={overSky || undefined}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,33 +25,40 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		<ClientRouter fallback="none" />
 		<script is:inline>
+			// En el <head>, antes de que exista el body, para que la primera pintada ya salga bien:
+			// - El tema: el guardado, o el del sistema en la primera visita. Sin flash.
+			// - En el home, arriba de todo, el navbar es transparente sobre el cielo (`data-at-top`,
+			//   ver Header); al scrollear vuelve el papel. Lo pide `data-over-sky` en <html>.
+			// Con el ClientRouter este script corre una sola vez (el router no vuelve a correr un script
+			// inline con el mismo texto, y este es igual en todas las páginas, así que los listeners no
+			// se duplican). En cada navegación el <html> trae los
+			// atributos de la página nueva (sin tema ni `data-at-top`), así que se reaplican en
+			// `astro:after-swap`, antes de que se pinte la página nueva.
 			(function () {
-				try {
-					var stored = localStorage.getItem('theme');
-					var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-					if (theme === 'dark') {
-						document.documentElement.setAttribute('data-theme', 'dark');
-					}
-				} catch (e) {}
+				var root = document.documentElement;
+				var applyTheme = function () {
+					try {
+						var stored = localStorage.getItem('theme');
+						var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+						if (theme === 'dark') {
+							root.setAttribute('data-theme', 'dark');
+						}
+					} catch (e) {}
+				};
+				var updateAtTop = function () {
+					root.toggleAttribute('data-at-top', root.hasAttribute('data-over-sky') && window.scrollY < 1);
+				};
+				applyTheme();
+				updateAtTop();
+				window.addEventListener('scroll', updateAtTop, { passive: true });
+				document.addEventListener('astro:after-swap', function () {
+					applyTheme();
+					updateAtTop();
+				});
 			})();
 		</script>
-		{
-			overSky && (
-				<script is:inline>
-					// En el <head>, antes de que exista el body: el navbar ya arranca transparente sobre el
-					// cielo, sin transición al cargar. Al scrollear vuelve el papel (ver Header).
-					(function () {
-						var root = document.documentElement;
-						var update = function () {
-							root.toggleAttribute('data-at-top', window.scrollY < 1);
-						};
-						update();
-						window.addEventListener('scroll', update, { passive: true });
-					})();
-				</script>
-			)
-		}
 	</head>
 	<body>
 		<Header overSky={overSky} />

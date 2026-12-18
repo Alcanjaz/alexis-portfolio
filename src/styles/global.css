@@ -358,4 +358,11 @@ body {
 		transition: none !important;
 		scroll-behavior: auto !important;
 	}
+
+	/* Navegar entre páginas también: sin morph de arcos ni fundido, la página nueva aparece y listo. */
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
 }

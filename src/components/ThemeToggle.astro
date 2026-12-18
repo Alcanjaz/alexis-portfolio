@@ -53,19 +53,21 @@
 		fadeTimer = window.setTimeout(() => root.removeAttribute('data-theme-fading'), FADE_MS);
 	}
 
-	document.querySelectorAll('[data-theme-toggle]').forEach((toggle) => {
-		toggle.addEventListener('click', () => {
-			const root = document.documentElement;
-			const isDark = root.getAttribute('data-theme') === 'dark';
-			fadeColours(root);
+	// Un solo listener en el document: con el ClientRouter el botón se reemplaza en cada navegación
+	// y este script no vuelve a correr, así que no se puede atar al botón.
+	document.addEventListener('click', (event) => {
+		if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
 
-			if (isDark) {
-				root.removeAttribute('data-theme');
-				localStorage.setItem(STORAGE_KEY, 'light');
-			} else {
-				root.setAttribute('data-theme', 'dark');
-				localStorage.setItem(STORAGE_KEY, 'dark');
-			}
-		});
+		const root = document.documentElement;
+		const isDark = root.getAttribute('data-theme') === 'dark';
+		fadeColours(root);
+
+		if (isDark) {
+			root.removeAttribute('data-theme');
+			localStorage.setItem(STORAGE_KEY, 'light');
+		} else {
+			root.setAttribute('data-theme', 'dark');
+			localStorage.setItem(STORAGE_KEY, 'dark');
+		}
 	});
 </script>

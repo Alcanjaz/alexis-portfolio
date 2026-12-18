@@ -145,3 +145,13 @@ export function toBackground({ angle, glows, sky }: SkyArt): string {
 	const vertical = `linear-gradient(${angle}deg, ${sky.map(({ color, at }) => `var(${color}) ${at}%`).join(', ')})`;
 	return [...radials, vertical].join(', ');
 }
+
+/**
+ * Nombre de view transition del arco de un post: el mismo en las listas y en el header del
+ * artículo, así el arco se transforma de una página a la otra. Como es por slug, cada página
+ * puede tener a lo sumo un arco por post. Lo que no entra en un identificador CSS (y el `_`, que
+ * hace de escape) pasa a `_<código hex>_`, así dos slugs distintos nunca dan el mismo nombre.
+ */
+export function archTransitionName(slug: string): string {
+	return `arch-${slug.replace(/[^a-zA-Z0-9-]/gu, (char) => `_${char.codePointAt(0)!.toString(16)}_`)}`;
+}

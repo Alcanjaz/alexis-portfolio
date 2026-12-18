@@ -11,6 +11,7 @@
  * arco se aviva (ver `data-arch-host` en Arch).
  */
 import Arch from './Arch.astro';
+import { archTransitionName } from '../lib/arch-art';
 import type { CollectionEntry } from 'astro:content';
 import { isoDay, longDate, shortDate } from '../lib/dates';
 
@@ -30,7 +31,7 @@ const titleId = `post-${post.id}`;
 ---
 
 <article class:list={['entry', `entry--${variant}`]} aria-labelledby={titleId} data-arch-host>
-	<Arch seed={post.id} variant={variant} />
+	<Arch seed={post.id} variant={variant} transitionName={archTransitionName(post.id)} />
 	<div class="entry__body">
 		<Heading id={titleId} class:list={['entry__title', variant === 'featured' ? 'text-featured-title' : 'text-row-title']}>
 			<a class="entry__link" href={`/blog/${post.id}`}>{title}</a>

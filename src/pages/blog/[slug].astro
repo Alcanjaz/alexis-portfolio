@@ -10,6 +10,7 @@
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Arch from '../../components/Arch.astro';
+import { archTransitionName } from '../../lib/arch-art';
 import { SITE } from '../../site.config';
 import { isoDay, longDate } from '../../lib/dates';
 
@@ -46,7 +47,7 @@ const titleId = 'post-title';
 				<p class="text-lead post__description">{description}</p>
 			</div>
 			<div class="post__art">
-				<Arch seed={post.id} variant="article" />
+				<Arch seed={post.id} variant="article" transitionName={archTransitionName(post.id)} />
 			</div>
 		</header>
 
