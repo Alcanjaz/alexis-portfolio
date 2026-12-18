@@ -78,7 +78,7 @@ test.describe('across builds', () => {
 		await page.setContent(buildPageWithoutPublishedPosts('/', DRAFT_POST.slug));
 		const section = latestPosts(page);
 
-		await expect(section.getByText('Todavía no hay artículos publicados.')).toBeVisible();
+		await expect(section.getByText('No posts yet.')).toBeVisible();
 		await expect(section.getByRole('article')).toHaveCount(0);
 		await expect(page.getByText(DRAFT_POST.title)).toHaveCount(0);
 	});

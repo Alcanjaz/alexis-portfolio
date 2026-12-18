@@ -3,7 +3,7 @@ import { BLOG_ENABLED } from '../src/site.config';
 
 export const navbar = (page: Page) => page.getByRole('banner');
 
-export const themeToggle = (page: Page) => page.getByRole('button', { name: 'Cambiar tema' });
+export const themeToggle = (page: Page) => page.getByRole('button', { name: 'Switch theme' });
 
 export const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -36,9 +36,9 @@ export const HOME_POSTS = PUBLISHED_POSTS.slice(0, 3);
 
 export const ROW_POST = PUBLISHED_POSTS[1];
 
-export const aboutSection = (page: Page) => page.getByRole('region', { name: 'Sobre mí' });
+export const aboutSection = (page: Page) => page.getByRole('region', { name: 'About me' });
 
-export const latestPosts = (page: Page) => page.getByRole('region', { name: 'Últimos artículos' });
+export const latestPosts = (page: Page) => page.getByRole('region', { name: 'Latest posts' });
 
 export const postEntry = (scope: Page | Locator, title: string) => scope.getByRole('article', { name: title, exact: true });
 

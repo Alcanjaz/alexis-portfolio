@@ -7,7 +7,7 @@ for (const { name, path } of PAGES) {
 			await page.emulateMedia({ colorScheme: theme });
 			await page.goto(path);
 
-			// Links on notes under the "Sobre mí" pile are taken out of Tab order (tabindex -1) on purpose.
+			// Links on notes under the "About me" pile are taken out of Tab order (tabindex -1) on purpose.
 			const focusables = await page.locator('a[href]:not([tabindex="-1"]), button:not([tabindex="-1"])').count();
 			const seen: string[] = [];
 			const missingRing: string[] = [];
@@ -25,7 +25,7 @@ for (const { name, path } of PAGES) {
 				if (!focused.ring || !focused.visible) missingRing.push(focused.label);
 			}
 
-			expect(seen).toContain('Cambiar tema');
+			expect(seen).toContain('Switch theme');
 			expect(missingRing).toEqual([]);
 		});
 	}

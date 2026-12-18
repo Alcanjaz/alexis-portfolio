@@ -35,6 +35,10 @@
 	--content-width: 68rem;
 	--gutter: 1.5rem;
 	--header-height: 4.5rem;
+	/* Home: how much of the note pile shows on the first screen, below the sky, and how far its top
+	   note reaches up over the sky's horizon. */
+	--pile-peek: 5rem;
+	--pile-overlap: 3rem;
 	--theme-fade: 250ms ease;
 }
 

@@ -11,7 +11,7 @@ test('the navbar has no Blog link', async ({ page }) => {
 
 test('home lists no posts', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.getByRole('region', { name: 'Últimos artículos' })).toHaveCount(0);
+	await expect(page.getByRole('region', { name: 'Latest posts' })).toHaveCount(0);
 	for (const { title } of PUBLISHED_POSTS) {
 		await expect(page.getByRole('article', { name: title })).toHaveCount(0);
 	}

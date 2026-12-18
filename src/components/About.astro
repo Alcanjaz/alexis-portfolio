@@ -1,5 +1,5 @@
 ---
-// "Sobre mí": a pile of six notes, the portrait sheet on top. The visitor shuffles through them like
+// "About me": a pile of six notes, the portrait sheet on top. The visitor shuffles through them like
 // a deck. All notes stay in the HTML and the accessibility tree in content order; the deck script
 // only changes which one is on top (`data-depth`), and CSS maps depth to a pose.
 import IntroNote from './about/IntroNote.astro';
@@ -13,7 +13,7 @@ import { ABOUT_INTRO } from '../site.config';
 const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote];
 ---
 
-<section class="about content-width" aria-label="Sobre mí">
+<section class="about content-width" aria-label="About me">
 	<svg class="about__defs" width="0" height="0" aria-hidden="true" focusable="false">
 		<!-- Long, thin streaks of warm brown: paper fibres, multiplied over the print and every note. -->
 		<filter id="about-fibres" color-interpolation-filters="sRGB">
@@ -28,12 +28,12 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		</div>
 
 		<div class="about__controls" data-deck-controls>
-			<button type="button" class="about__button" data-deck-prev aria-label="Nota anterior">← anterior</button>
+			<button type="button" class="about__button" data-deck-prev aria-label="Previous note">← prev</button>
 			<p class="text-label about__counter" aria-live="polite" data-testid="counter" data-deck-counter>
 				<span aria-hidden="true">1 / {NOTES.length}</span>
-				<span class="sr-only">Nota 1 de {NOTES.length}: {ABOUT_INTRO.edgeLabel}</span>
+				<span class="sr-only">Note 1 of {NOTES.length}: {ABOUT_INTRO.edgeLabel}</span>
 			</p>
-			<button type="button" class="about__button" data-deck-next aria-label="Siguiente nota">siguiente →</button>
+			<button type="button" class="about__button" data-deck-next aria-label="Next note">next →</button>
 		</div>
 	</div>
 
@@ -72,7 +72,11 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		--sticky-rule: rgba(26, 20, 16, 0.35);
 		--postcard: #efe4cf;
 
-		padding-block: 6rem 5rem;
+		/* The pile sits on the sky's horizon: pulled up over the hero's bottom edge, above it in the stack. */
+		position: relative;
+		z-index: 1;
+		margin-top: calc(-1 * var(--pile-overlap));
+		padding-block: 0 5rem;
 		/* The tilts, the overhanging print and a note sliding off must never widen the page. */
 		overflow-x: clip;
 	}
@@ -154,7 +158,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 
 	@media (max-width: 47.999rem) {
 		.about {
-			padding-block: 3rem 4rem;
+			padding-block: 0 4rem;
 		}
 	}
 </style>
@@ -224,7 +228,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 			});
 			const [visible, spoken] = counter.children;
 			visible.textContent = `${topIndex + 1} / ${count}`;
-			spoken.textContent = `Nota ${topIndex + 1} de ${count}: ${notes[topIndex].dataset.edgeLabel}`;
+			spoken.textContent = `Note ${topIndex + 1} of ${count}: ${notes[topIndex].dataset.edgeLabel}`;
 		}
 
 		function shuffle(step: 1 | -1) {

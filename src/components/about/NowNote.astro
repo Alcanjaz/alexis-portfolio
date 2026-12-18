@@ -15,7 +15,6 @@ interface Props {
 		<ul class="items">
 			{ABOUT_NOW.items.map((item) => <li class="text-body">{item}</li>)}
 		</ul>
-		<p class="text-label footer">{ABOUT_NOW.footer}</p>
 	</div>
 </Note>
 
@@ -48,13 +47,6 @@ interface Props {
 
 	.items li::marker {
 		color: var(--muted);
-	}
-
-	.footer {
-		margin: 1.5rem 0 0;
-		color: var(--muted);
-		letter-spacing: 0.06em;
-		text-transform: none;
 	}
 
 	@media (max-width: 47.999rem) {

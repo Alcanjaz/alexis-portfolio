@@ -9,7 +9,7 @@ if (!BLOG_ENABLED) return Astro.redirect('/');
 const posts = await getPublishedPosts();
 ---
 
-<Layout title={`Blog — ${SITE.title}`} description="Artículos cortos, publicados de a poco.">
+<Layout title={`Blog — ${SITE.title}`} description="Short posts, published a little at a time.">
 	<section class="blog-index content-width">
 		<h1 class="text-h1">Blog</h1>
 		{
@@ -22,7 +22,7 @@ const posts = await getPublishedPosts();
 					))}
 				</ul>
 			) : (
-				<p class="text-body">Todavía no hay artículos publicados.</p>
+				<p class="text-body">No posts yet.</p>
 			)
 		}
 	</section>

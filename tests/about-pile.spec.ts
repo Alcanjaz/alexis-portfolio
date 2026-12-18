@@ -3,8 +3,8 @@ import { ABOUT_CONTACT, ABOUT_INTRO, ABOUT_NOW, ABOUT_WORK, CONTACT } from '../s
 import { aboutSection as about } from './site';
 
 const note = (page: Page, heading: string) => about(page).getByRole('article', { name: heading, exact: true });
-const nextButton = (page: Page) => about(page).getByRole('button', { name: 'Siguiente nota' });
-const prevButton = (page: Page) => about(page).getByRole('button', { name: 'Nota anterior' });
+const nextButton = (page: Page) => about(page).getByRole('button', { name: 'Next note' });
+const prevButton = (page: Page) => about(page).getByRole('button', { name: 'Previous note' });
 const counter = (page: Page) => about(page).getByTestId('counter');
 
 // The note a visitor sees on top: whatever is painted near the top of the pile, where every note
@@ -32,10 +32,10 @@ async function expectOnTop(page: Page, position: number) {
 const sectionHeight = async (page: Page) => (await about(page).boundingBox())!.height;
 
 // Content order, from the spec.
-const HEADINGS = ['Hola, soy Alexis.', 'Sr. UI Engineer en Forté Group', 'Recorrido', 'Herramientas', 'Cómo trabajo', 'Hablemos'];
-const EDGE_LABELS = ['Sobre mí', 'Ahora', 'Recorrido', 'Herramientas', 'Cómo trabajo', 'Hablemos'];
+const HEADINGS = ['Hi, I’m Alexis.', 'Senior UI Engineer at Forté Group', 'Career', 'Tools', 'How I work', 'Drop me a line'];
+const EDGE_LABELS = ['About me', 'Now', 'Career', 'Tools', 'How I work', 'Drop me a line'];
 const DAILY_TOOLS = ['Next.js', 'TypeScript', 'Vitest', 'Playwright', 'GitLab CI', 'Claude Code'];
-const CLIENTS = ['Forté Group', 'Darwoft', 'Globant · aerolínea', 'Globant · Sportian', 'Globant · Telecom', 'Globant · Disney / Marvel / NatGeo', 'Globant · LATAM', 'Globant · Southwest'];
+const CLIENTS = ['Forté Group', 'Darwoft', 'Globant · airline', 'Globant · Sportian', 'Globant · Telecom', 'Globant · Disney / Marvel / NatGeo', 'Globant · LATAM', 'Globant · Southwest'];
 
 test.describe('the pile of notes', () => {
 	test('holds six notes in content order, each named by its heading', async ({ page }) => {
@@ -51,35 +51,34 @@ test.describe('the pile of notes', () => {
 		const card = note(page, ABOUT_NOW.heading);
 		await expect(card.getByText(ABOUT_NOW.label)).toBeAttached();
 		for (const item of ABOUT_NOW.items) await expect(card.getByRole('listitem').filter({ hasText: item })).toHaveCount(1);
-		await expect(card.getByText(ABOUT_NOW.footer)).toBeAttached();
 	});
 
 	test('the receipt lists all eight jobs and the total', async ({ page }) => {
 		await page.goto('/');
-		const receipt = note(page, 'Recorrido');
+		const receipt = note(page, 'Career');
 		const jobs = receipt.getByRole('listitem');
 		await expect(jobs).toHaveCount(CLIENTS.length);
 		for (const [i, client] of CLIENTS.entries()) await expect(jobs.nth(i)).toContainText(client);
-		await expect(jobs.first()).toContainText('oct 2025 — hoy');
-		await expect(receipt).toContainText('7+ años');
+		await expect(jobs.first()).toContainText('Oct 2025 – now');
+		await expect(receipt).toContainText('7+ years');
 	});
 
 	test('the tools note marks six tools as used daily, in words', async ({ page }) => {
 		await page.goto('/');
-		const daily = note(page, 'Herramientas').getByRole('listitem').filter({ hasText: 'de uso diario' });
+		const daily = note(page, 'Tools').getByRole('listitem').filter({ hasText: 'used daily' });
 		const names = await daily.evaluateAll((items) => items.map((li) => li.firstChild!.textContent!.trim()));
 		expect(names).toEqual(DAILY_TOOLS);
 	});
 
 	test('the sticky note says how the author works', async ({ page }) => {
 		await page.goto('/');
-		const sticky = note(page, 'Cómo trabajo');
+		const sticky = note(page, 'How I work');
 		for (const line of ABOUT_WORK.lines) await expect(sticky.getByText(line)).toBeAttached();
 	});
 
 	test('the postcard has the email as a mailto link and no phone number', async ({ page }) => {
 		await page.goto('/');
-		const postcard = note(page, 'Hablemos');
+		const postcard = note(page, 'Drop me a line');
 		for (const line of ABOUT_CONTACT.lines) await expect(postcard.getByText(line)).toBeAttached();
 		await expect(postcard.getByRole('link', { name: CONTACT.email })).toHaveAttribute('href', `mailto:${CONTACT.email}`);
 		await expect(postcard.locator('a[href^="tel:"]')).toHaveCount(0);
@@ -90,24 +89,24 @@ test.describe('the pile of notes', () => {
 		await page.goto('/');
 		await expectOnTop(page, 1);
 		await expect(counter(page)).toHaveAttribute('aria-live', 'polite');
-		await expect(counter(page)).toContainText('Nota 1 de 6: Sobre mí');
+		await expect(counter(page)).toContainText('Note 1 of 6: About me');
 	});
 
-	test('"Siguiente nota" deals through the pile and wraps around', async ({ page }) => {
+	test('"Next note" deals through the pile and wraps around', async ({ page }) => {
 		await page.goto('/');
 		await about(page).scrollIntoViewIfNeeded();
 		for (const position of [2, 3, 4, 5, 6, 1]) {
 			await nextButton(page).click();
 			await expectOnTop(page, position);
 		}
-		await expect(counter(page)).toContainText('Nota 1 de 6: Sobre mí');
+		await expect(counter(page)).toContainText('Note 1 of 6: About me');
 	});
 
-	test('"Nota anterior" goes back, wrapping from the first note to the last', async ({ page }) => {
+	test('"Previous note" goes back, wrapping from the first note to the last', async ({ page }) => {
 		await page.goto('/');
 		await prevButton(page).click();
 		await expectOnTop(page, 6);
-		await expect(counter(page)).toContainText('Nota 6 de 6: Hablemos');
+		await expect(counter(page)).toContainText('Note 6 of 6: Drop me a line');
 		await prevButton(page).click();
 		await expectOnTop(page, 5);
 	});
@@ -131,7 +130,7 @@ test.describe('the pile of notes', () => {
 		await prevButton(page).click();
 		await prevButton(page).click();
 		await expectOnTop(page, 6);
-		const email = note(page, 'Hablemos').getByRole('link', { name: CONTACT.email });
+		const email = note(page, 'Drop me a line').getByRole('link', { name: CONTACT.email });
 		await email.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault()));
 		await email.click();
 		await page.waitForTimeout(500);
@@ -172,7 +171,7 @@ test.describe('the pile of notes', () => {
 
 	test('only the top note\'s links can be reached with Tab', async ({ page }) => {
 		await page.goto('/');
-		const email = note(page, 'Hablemos').getByRole('link', { name: CONTACT.email });
+		const email = note(page, 'Drop me a line').getByRole('link', { name: CONTACT.email });
 		// The postcard comes just before the controls in the page, so Shift+Tab from them would reach its link.
 		const tabBackFromControls = async () => {
 			await prevButton(page).focus();
@@ -194,10 +193,10 @@ test.describe('the pile of notes', () => {
 			const { width, height } = (await note(page, heading).evaluate((el: HTMLElement) => ({ width: el.offsetWidth, height: el.offsetHeight })));
 			return { width, height };
 		};
-		const sticky = await size('Cómo trabajo');
+		const sticky = await size('How I work');
 		expect(sticky.height / sticky.width).toBeGreaterThan(0.85);
 		expect(sticky.height / sticky.width).toBeLessThan(1.2);
-		const postcard = await size('Hablemos');
+		const postcard = await size('Drop me a line');
 		expect(postcard.width).toBeGreaterThan(postcard.height);
 	});
 
@@ -319,7 +318,7 @@ test.describe('the pile without JavaScript', () => {
 		for (const heading of HEADINGS) await expect(note(page, heading)).toBeVisible();
 
 		// The postcard's email works: nothing (like a pile pose) leaves it untouchable.
-		const email = note(page, 'Hablemos').getByRole('link', { name: CONTACT.email });
+		const email = note(page, 'Drop me a line').getByRole('link', { name: CONTACT.email });
 		await email.scrollIntoViewIfNeeded();
 		const hit = await email.evaluate((link) => {
 			const rect = link.getBoundingClientRect();

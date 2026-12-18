@@ -10,12 +10,35 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 ---
 
 <Layout overSky>
-	<section class="hero" aria-labelledby="hero-name">
+	<section class="hero" aria-labelledby="hero-headline">
 		<Sky />
+		<!-- The words' grain dissolve: noise, thresholded into a mask. The script sweeps each `feFuncA`'s
+		     intercept, so the grains switch on (or off) a few at a time. -->
+		<svg class="hero__defs" width="0" height="0" aria-hidden="true" focusable="false">
+			{['in', 'out'].map((way, i) => (
+				<filter id={`hero-grain-${way}`} x="-5%" y="-20%" width="110%" height="140%">
+					<feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed={i + 4} result="noise" />
+					<feComponentTransfer in="noise" result="mask">
+						<feFuncA type="linear" slope="20" intercept="1" data-grain={way} />
+					</feComponentTransfer>
+					<feComposite in="SourceGraphic" in2="mask" operator="in" />
+				</filter>
+			))}
+		</svg>
 		<div class="hero__text content-width">
-			<h1 id="hero-name" class="text-hero">{SITE.title}</h1>
-			<p class="text-label hero__role">{SITE.role}</p>
-			<p class="hero__bio">{SITE.bio}</p>
+			<p class="text-label hero__role">
+				{SITE.role.split(' · ').map((part, i) => <>{i > 0 && ' · '}<span class="hero__role-part">{part}</span></>)}
+			</p>
+			<h1 id="hero-headline" class="text-hero hero__headline">{SITE.headline}</h1>
+			<p class="hero__line" data-rotator>
+				<span class="sr-only">{SITE.lead} {SITE.words.slice(0, -1).join(', ')} and {SITE.words.at(-1)}.</span>
+				<span aria-hidden="true">
+					{SITE.lead}{' '}
+					<span class="hero__words">
+						{SITE.words.map((word, i) => <span class="hero__word" data-word data-active={i === 0 || undefined}>{word}</span>)}
+					</span>
+				</span>
+			</p>
 		</div>
 	</section>
 
@@ -24,7 +47,7 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 	{
 		BLOG_ENABLED && (
 		<section class="recent-posts content-width" aria-labelledby="recent-posts-title">
-			<h2 id="recent-posts-title" class="text-h2 recent-posts__title">Últimos artículos</h2>
+			<h2 id="recent-posts-title" class="text-h2 recent-posts__title">Latest posts</h2>
 			{
 				featured ? (
 					<>
@@ -40,7 +63,7 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 						)}
 					</>
 				) : (
-					<p class="text-body">Todavía no hay artículos publicados.</p>
+					<p class="text-body">No posts yet.</p>
 				)
 			}
 		</section>
@@ -54,8 +77,9 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		isolation: isolate;
 		margin-top: calc(-1 * var(--header-height));
 		padding-top: var(--header-height);
-		min-height: 100vh;
-		min-height: 100svh;
+		/* Stops short of the first screen's bottom so the note pile peeks in on the horizon. */
+		min-height: calc(100vh - var(--pile-peek));
+		min-height: calc(100svh - var(--pile-peek));
 		box-sizing: border-box;
 		display: flex;
 		flex-direction: column;
@@ -65,21 +89,57 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 	}
 
 	.hero__text {
-		padding-block: 3rem clamp(5rem, 14vh, 9rem);
+		padding-block: 3rem calc(var(--pile-overlap) + clamp(2rem, 8vh, 5rem));
 	}
 
 	.hero__role {
-		margin: 1.5rem 0 0;
+		margin: 0;
 		color: var(--on-sky-secondary);
 	}
 
-	.hero__bio {
-		font-family: var(--font-body);
-		font-size: 20px;
-		line-height: 1.6;
+	/* On a phone the line wraps between its parts, never inside one. */
+	.hero__role-part {
+		white-space: nowrap;
+	}
+
+	/* A sentence, not a name: smaller than the display size, and wrapped into even lines. */
+	.hero__headline {
+		margin-top: 1.25rem;
+		max-width: 18ch;
+		font-size: clamp(2.5rem, 1.25rem + 4.5vw, 5rem);
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	.hero__line {
+		margin: 2rem 0 0;
+		font-family: var(--font-display);
+		font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+		line-height: 1.2;
 		color: var(--on-sky-secondary);
-		max-width: 34rem;
-		margin: 1rem 0 0;
+	}
+
+	/* Every word sits in the same grid cell, so the line never changes size as they take turns. */
+	.hero__words {
+		display: inline-grid;
+	}
+
+	.hero__word {
+		grid-area: 1 / 1;
+		color: var(--on-sky);
+		visibility: hidden;
+	}
+
+	.hero__word[data-active],
+	.hero__word[data-leaving] {
+		visibility: visible;
+	}
+
+	.hero__defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
 	}
 
 	.recent-posts {
@@ -96,3 +156,70 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		padding: 0;
 	}
 </style>
+
+<script>
+	// The hero's words take turns, each one dissolving into the next grain by grain. With reduced motion
+	// the first word just stays. Paused while the tab is hidden.
+	const HOLD = 2600; // ms a word stays whole
+	const DISSOLVE = 900; // ms: the old word dissolves out in the first half, the new one in during the second
+	// The noise's alpha sits roughly between 0.2 and 0.8; with slope 20 these intercepts take the mask
+	// from no grains to every grain.
+	const NONE = -16;
+	const ALL = 1;
+
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.addEventListener('astro:page-load', () => {
+		const rotator = document.querySelector<HTMLElement>('[data-rotator]');
+		if (!rotator || reducedMotion.matches) return;
+		const words = [...rotator.querySelectorAll<HTMLElement>('[data-word]')];
+		const grainIn = document.querySelector('[data-grain="in"]')!;
+		const grainOut = document.querySelector('[data-grain="out"]')!;
+		let index = 0;
+		let frame = 0;
+		let timer = 0;
+
+		const setGrain = (fn: Element, shown: number) => fn.setAttribute('intercept', String(NONE + (ALL - NONE) * shown));
+
+		function swap() {
+			if (!rotator!.isConnected) return;
+			if (document.hidden) return void (timer = window.setTimeout(swap, HOLD));
+			const leaving = words[index];
+			index = (index + 1) % words.length;
+			const entering = words[index];
+			leaving.removeAttribute('data-active');
+			leaving.setAttribute('data-leaving', '');
+			entering.setAttribute('data-active', '');
+			// Reset both masks first, or the new word flashes whole for a frame.
+			setGrain(grainIn, 0);
+			setGrain(grainOut, 1);
+			leaving.style.filter = 'url(#hero-grain-out)';
+			entering.style.filter = 'url(#hero-grain-in)';
+			const start = performance.now();
+
+			const step = (now: number) => {
+				const t = Math.min(1, (now - start) / DISSOLVE);
+				// One word at a time, so the two never mix. Ease out: most grains go (or land) early and the
+				// last few trickle.
+				const half = (from: number) => 1 - (1 - Math.min(1, Math.max(0, (t - from) * 2))) ** 2;
+				setGrain(grainOut, 1 - half(0));
+				setGrain(grainIn, half(0.5));
+				if (t < 1) return void (frame = requestAnimationFrame(step));
+				leaving.removeAttribute('data-leaving');
+				leaving.style.filter = entering.style.filter = '';
+				timer = window.setTimeout(swap, HOLD);
+			};
+			frame = requestAnimationFrame(step);
+		}
+
+		timer = window.setTimeout(swap, HOLD);
+		document.addEventListener(
+			'astro:before-swap',
+			() => {
+				clearTimeout(timer);
+				cancelAnimationFrame(frame);
+			},
+			{ once: true }
+		);
+	});
+</script>
