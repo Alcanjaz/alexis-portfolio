@@ -12,6 +12,7 @@
  */
 import Arch from './Arch.astro';
 import type { CollectionEntry } from 'astro:content';
+import { isoDay, longDate, shortDate } from '../lib/dates';
 
 interface Props {
 	post: CollectionEntry<'blog'>;
@@ -26,10 +27,6 @@ const { title, description, pubDate } = post.data;
 
 const Heading = `h${headingLevel}` as const;
 const titleId = `post-${post.id}`;
-// pubDate es medianoche UTC: formatear en UTC para no mostrar el día anterior en zonas al oeste.
-const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-// Fecha corta para filas en mobile ("14 sep 2026"). es-AR abrevia "sept.": el slice deja tres letras sin punto.
-const shortDate = `${pubDate.getUTCDate()} ${pubDate.toLocaleDateString('es-AR', { month: 'short', timeZone: 'UTC' }).slice(0, 3)} ${pubDate.getUTCFullYear()}`;
 ---
 
 <article class:list={['entry', `entry--${variant}`]} aria-labelledby={titleId} data-arch-host>
@@ -40,7 +37,7 @@ const shortDate = `${pubDate.getUTCDate()} ${pubDate.toLocaleDateString('es-AR',
 		</Heading>
 		<p class="entry__description">{description}</p>
 		<p class="text-label entry__meta">
-			<time datetime={pubDate.toISOString().slice(0, 10)}><span class="entry__date-long">{formattedDate}</span> <span class="entry__date-short">{shortDate}</span></time> · <span class="entry__minutes">{readingTimeMinutes} min</span>
+			<time datetime={isoDay(pubDate)}><span class="entry__date-long">{longDate(pubDate)}</span> <span class="entry__date-short">{shortDate(pubDate)}</span></time> · <span class="entry__minutes">{readingTimeMinutes} min</span>
 		</p>
 	</div>
 </article>

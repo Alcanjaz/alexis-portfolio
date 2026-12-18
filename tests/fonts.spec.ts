@@ -1,9 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
-import { CODE_POST, PAGES, postPath, SAMPLE_ARTICLE } from './site';
-
-/** First family in the element's font stack: the one it asks for before any fallback. */
-const primaryFontOf = (locator: Locator) =>
-	locator.evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"', '').trim());
+import { expect, test } from '@playwright/test';
+import { CODE_POST, primaryFontOf, PAGES, postPath, SAMPLE_ARTICLE } from './site';
 
 test('dates and reading time are set in uppercase IBM Plex Mono', async ({ page }) => {
 	await page.goto(postPath(SAMPLE_ARTICLE.slug));

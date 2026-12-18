@@ -1,7 +1,17 @@
 ---
+/**
+ * Un artículo: abre fuerte y después se corre del medio.
+ * - Header: línea mono (fecha · minutos · tags), título Trocchi grande, descripción en Lora
+ *   itálica, y el arco propio del post (el mismo arte que en las listas, desde el slug): al lado
+ *   del título en desktop, arriba en mobile.
+ * - Cuerpo: texto tranquilo en una columna angosta sobre papel, con los estilos `.prose`.
+ * Termina con el footer de línea; el bloque de newsletter, cuando exista, va al final del artículo.
+ */
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import Arch from '../../components/Arch.astro';
 import { SITE } from '../../site.config';
+import { isoDay, longDate } from '../../lib/dates';
 
 export async function getStaticPaths() {
 	const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -12,17 +22,32 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
+const { title, description, pubDate, tags = [] } = post.data;
 const { Content, remarkPluginFrontmatter } = await render(post);
 
-const formattedDate = post.data.pubDate.toLocaleDateString('es-AR', { year: 'numeric', month: 'long', day: 'numeric' });
+const titleId = 'post-title';
 ---
 
-<Layout title={`${post.data.title} — ${SITE.title}`} description={post.data.description}>
-	<article class="post content-width">
+<Layout title={`${title} — ${SITE.title}`} description={description}>
+	<article class="post content-width" aria-labelledby={titleId}>
 		<header class="post__header">
-			<p class="text-label post__meta">{formattedDate} · {remarkPluginFrontmatter.readingTimeMinutes} min</p>
-			<h1 class="text-h1 post__title">{post.data.title}</h1>
-			<p class="text-lead post__description">{post.data.description}</p>
+			<div class="post__heading">
+				<p class="text-label post__meta">
+					<time datetime={isoDay(pubDate)}>{longDate(pubDate)}</time> · <span>{remarkPluginFrontmatter.readingTimeMinutes} min</span>{
+						tags.map((tag) => (
+							<>
+								{' · '}
+								<span>{tag}</span>
+							</>
+						))
+					}
+				</p>
+				<h1 id={titleId} class="text-article-title post__title">{title}</h1>
+				<p class="text-lead post__description">{description}</p>
+			</div>
+			<div class="post__art">
+				<Arch seed={post.id} variant="article" />
+			</div>
 		</header>
 
 		<div class="prose post__body">
@@ -33,13 +58,22 @@ const formattedDate = post.data.pubDate.toLocaleDateString('es-AR', { year: 'num
 
 <style>
 	.post {
-		padding-block: 3rem 4rem;
+		padding-block: 3rem 5rem;
 	}
 
+	/* Texto a la izquierda, arco a la derecha; en mobile el arco sube arriba del título. */
 	.post__header {
-		max-width: 44rem;
-		padding-bottom: 2rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+		align-items: end;
+		gap: 3rem;
+		padding-bottom: 2.5rem;
 		border-bottom: 1px solid var(--line);
+	}
+
+	.post__heading {
+		min-width: 0;
+		max-width: 46rem;
 	}
 
 	.post__meta {
@@ -47,14 +81,34 @@ const formattedDate = post.data.pubDate.toLocaleDateString('es-AR', { year: 'num
 	}
 
 	.post__title {
-		margin-top: 0.75rem;
+		margin: 1rem 0 0;
 	}
 
 	.post__description {
-		margin-top: 1rem;
+		margin: 1.25rem 0 0;
+		max-width: 36rem;
 	}
 
 	.post__body {
-		margin-top: 2rem;
+		margin-top: 2.5rem;
+	}
+
+	@media (max-width: 47.99rem) {
+		.post {
+			padding-top: 2rem;
+		}
+
+		.post__header {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.75rem;
+		}
+
+		.post__art {
+			order: -1;
+		}
+
+		.post__description {
+			font-size: 19px;
+		}
 	}
 </style>
