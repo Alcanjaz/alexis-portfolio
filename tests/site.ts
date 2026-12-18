@@ -14,9 +14,21 @@ export const postPath = (slug: string) => `/blog/${slug}`;
 
 /** Published sample posts, newest first. */
 export const PUBLISHED_POSTS = [
-	{ slug: 'el-arco-como-firma', title: 'El arco como firma' },
-	{ slug: 'notas-sobre-astro', title: 'Notas sobre Astro' },
-	{ slug: 'hola-mundo', title: 'Hola, mundo' }
+	{
+		slug: 'el-arco-como-firma',
+		title: 'El arco como firma',
+		description: 'Por qué una sola forma repetida puede funcionar como identidad visual de un sitio personal.'
+	},
+	{
+		slug: 'notas-sobre-astro',
+		title: 'Notas sobre Astro',
+		description: 'Lo que aprendí armando este sitio con Astro, content collections y un poco de MDX.'
+	},
+	{
+		slug: 'hola-mundo',
+		title: 'Hola, mundo',
+		description: 'El primer artículo de este blog — un lugar para escribir cosas cortas de a poco.'
+	}
 ];
 
 export const DRAFT_POST = { slug: 'borrador-sin-publicar', title: 'Borrador sin publicar' };

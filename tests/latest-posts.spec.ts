@@ -137,3 +137,37 @@ test.describe('row hover', () => {
 		await expect(page).toHaveURL(postPath(slug));
 	});
 });
+
+/** The featured arch may take at most this share of a phone screen, so its title follows soon after. */
+const MAX_FEATURED_ARCH_SHARE = 0.3;
+
+test.describe('on a phone', () => {
+	test.skip(({ isMobile }) => !isMobile, 'Phone layout only.');
+
+	test('row descriptions wrap instead of being cut off', async ({ page }) => {
+		await page.goto('/');
+		for (const { title, description: text } of HOME_POSTS.slice(1)) {
+			const description = postEntry(latestPosts(page), title).getByText(text);
+			const clipped = await description.evaluate((el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
+			expect(clipped, `${title}: description is cut off`).toBe(false);
+		}
+	});
+
+	test("each post's date and reading time fit on one line", async ({ page }) => {
+		await page.goto('/');
+		for (const { title } of HOME_POSTS) {
+			// The whole meta line (date · minutes), not just the minutes.
+			const meta = postEntry(latestPosts(page), title).locator('p').filter({ hasText: /\d+ min/ });
+			// Under 1.5 line-heights = a single line.
+			const lines = await meta.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+			expect(lines, `${title}: meta wraps`).toBeLessThan(1.5);
+		}
+	});
+
+	test('the featured arch is short enough that its title follows soon after', async ({ page }) => {
+		await page.goto('/');
+		const arch = (await archOf(latestPosts(page), HOME_POSTS[0].title).boundingBox())!;
+		const viewport = page.viewportSize()!;
+		expect(arch.height).toBeLessThanOrEqual(viewport.height * MAX_FEATURED_ARCH_SHARE);
+	});
+});

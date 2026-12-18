@@ -109,6 +109,8 @@ A "paper & arches" redesign. The **content** reads calm and editorial with a tec
 
 ## Implementation decisions
 
+> **Revised 2026-12-18 (ticket 07 review):** the home page is approved. The night `--g-deep` is lifted to `#0e1138`; the other palette values are final (see [ticket 07](issues/07-home-review-checkpoint.md)). The "arch above or below the name" question no longer applies, because the hero has no arch. On phones, rows (home and `/blog`) wrap their description in full and use a short date; the one-line description of story 29 applies from tablet width up.
+
 > **Revised 2026-12-18 (ticket 06 review):** there is **one footer, the strip**, on every page, home included. The big "sign-off" footer (story 42) and the footer arch are dropped. Stories 43–44 still apply.
 
 > **Revised 2026-12-17 (ticket 04 review):** the art is a **sky** (dawn by day, dusk by night: a vertical gradient from the top of the sky to the horizon, with a low sun), not a mesh gradient. The **home hero is a full-width sky band** with cream text on its deep upper part, instead of a split with a large arch. **Arches stay** for posts, the article header and the footer, as windows onto the same sky. Grain is stronger (`overlay` 0.75) and lives only in the art (the hero sky and arches). See [ticket 04](issues/04-arch-art-and-home-hero.md#revision--sky-hero-after-review).

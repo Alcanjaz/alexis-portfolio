@@ -3,7 +3,8 @@
  * Un post en una lista, con su arco propio (arte desde el slug). Dos variantes:
  * - `featured`: el más nuevo del home — arco grande, título grande, descripción completa.
  * - `row`: fila compacta de tabla de contenidos — arco chico, descripción en una línea,
- *   separada de la anterior por una línea fina de tinta.
+ *   separada de la anterior por una línea fina de tinta. En mobile la descripción envuelve
+ *   entera y la fecha va corta, para que fecha y minutos entren en una línea.
  *
  * El link va solo en el título (su nombre accesible es el título) y se estira sobre toda la
  * entrada, así se clickea en cualquier parte. Al apuntar o enfocar, el título se subraya y el
@@ -27,6 +28,8 @@ const Heading = `h${headingLevel}` as const;
 const titleId = `post-${post.id}`;
 // pubDate es medianoche UTC: formatear en UTC para no mostrar el día anterior en zonas al oeste.
 const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+// Fecha corta para filas en mobile ("14 sep 2026"). es-AR abrevia "sept.": el slice deja tres letras sin punto.
+const shortDate = `${pubDate.getUTCDate()} ${pubDate.toLocaleDateString('es-AR', { month: 'short', timeZone: 'UTC' }).slice(0, 3)} ${pubDate.getUTCFullYear()}`;
 ---
 
 <article class:list={['entry', `entry--${variant}`]} aria-labelledby={titleId} data-arch-host>
@@ -37,7 +40,7 @@ const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', mon
 		</Heading>
 		<p class="entry__description">{description}</p>
 		<p class="text-label entry__meta">
-			<time datetime={pubDate.toISOString().slice(0, 10)}>{formattedDate}</time> · <span class="entry__minutes">{readingTimeMinutes} min</span>
+			<time datetime={pubDate.toISOString().slice(0, 10)}><span class="entry__date-long">{formattedDate}</span> <span class="entry__date-short">{shortDate}</span></time> · <span class="entry__minutes">{readingTimeMinutes} min</span>
 		</p>
 	</div>
 </article>
@@ -95,6 +98,10 @@ const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', mon
 		white-space: nowrap;
 	}
 
+	.entry__date-short {
+		display: none;
+	}
+
 	/* Destacado: arco grande al lado del texto; en mobile, arriba. */
 	.entry--featured {
 		grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
@@ -131,5 +138,21 @@ const formattedDate = pubDate.toLocaleDateString('es-AR', { year: 'numeric', mon
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	/* Filas en mobile: la descripción envuelve entera y la fecha va corta, en una línea con los minutos. */
+	@media (max-width: 47.99rem) {
+		.entry--row .entry__description {
+			white-space: normal;
+			overflow: visible;
+		}
+
+		.entry--row .entry__date-long {
+			display: none;
+		}
+
+		.entry--row .entry__date-short {
+			display: inline;
+		}
 	}
 </style>
