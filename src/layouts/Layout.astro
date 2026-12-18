@@ -35,6 +35,22 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 				} catch (e) {}
 			})();
 		</script>
+		{
+			overSky && (
+				<script is:inline>
+					// En el <head>, antes de que exista el body: el navbar ya arranca transparente sobre el
+					// cielo, sin transición al cargar. Al scrollear vuelve el papel (ver Header).
+					(function () {
+						var root = document.documentElement;
+						var update = function () {
+							root.toggleAttribute('data-at-top', window.scrollY < 1);
+						};
+						update();
+						window.addEventListener('scroll', update, { passive: true });
+					})();
+				</script>
+			)
+		}
 	</head>
 	<body>
 		<Header overSky={overSky} />

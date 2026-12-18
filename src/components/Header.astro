@@ -19,22 +19,6 @@ const { overSky = false } = Astro.props;
 		<ThemeToggle />
 	</div>
 </header>
-{
-	overSky && (
-		<script is:inline>
-			// Inline y justo después del header: marca el estado antes del primer pintado, sin parpadeo.
-			// Sin JS nunca se marca, y el navbar queda sólido (legible sobre el papel).
-			(function () {
-				var header = document.currentScript.previousElementSibling;
-				var update = function () {
-					header.toggleAttribute('data-at-top', window.scrollY < 1);
-				};
-				update();
-				window.addEventListener('scroll', update, { passive: true });
-			})();
-		</script>
-	)
-}
 
 <style>
 	/*
@@ -55,8 +39,10 @@ const { overSky = false } = Astro.props;
 	/*
 	 * En el home, arriba de todo, el navbar es parte del cielo: sin papel ni línea, y la tinta pasa a
 	 * ser la crema del cielo (el toggle y el anillo de foco la heredan). Al scrollear vuelve el papel.
+	 * `data-at-top` lo marca en <html> un script del <head> de Layout, antes de que se estile el body:
+	 * así la primera pintada ya sale transparente y no hay fade al cargar. Sin JS, papel sólido.
 	 */
-	.site-header[data-over-sky][data-at-top] {
+	:global(:root[data-at-top]) .site-header[data-over-sky] {
 		--text-primary: var(--on-sky);
 		--text-secondary: var(--on-sky-secondary);
 		background-color: transparent;
