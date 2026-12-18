@@ -1,11 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Sky from '../components/Sky.astro';
-import PostCard from '../components/PostCard.astro';
+import PostEntry from '../components/PostEntry.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { SITE } from '../site.config';
 
-const recentPosts = (await getPublishedPosts()).slice(0, 3);
+// El más nuevo va destacado; los siguientes, como filas (hasta 3 en total).
+const [featured, ...rows] = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <Layout overSky>
@@ -18,23 +19,22 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 		</div>
 	</section>
 
-	<section class="recent-posts content-width">
-		<h2 class="text-h2">Últimos artículos</h2>
+	<section class="recent-posts content-width" aria-labelledby="recent-posts-title">
+		<h2 id="recent-posts-title" class="text-h2 recent-posts__title">Últimos artículos</h2>
 		{
-			recentPosts.length > 0 ? (
-				<ul class="recent-posts__list">
-					{recentPosts.map(({ post, readingTimeMinutes }) => (
-						<li>
-							<PostCard
-								href={`/blog/${post.id}`}
-								title={post.data.title}
-								description={post.data.description}
-								pubDate={post.data.pubDate}
-								readingTimeMinutes={readingTimeMinutes}
-							/>
-						</li>
-					))}
-				</ul>
+			featured ? (
+				<>
+					<PostEntry {...featured} variant="featured" />
+					{rows.length > 0 && (
+						<ul class="recent-posts__rows">
+							{rows.map((entry) => (
+								<li>
+									<PostEntry {...entry} variant="row" />
+								</li>
+							))}
+						</ul>
+					)}
+				</>
 			) : (
 				<p class="text-body">Todavía no hay artículos publicados.</p>
 			)
@@ -87,11 +87,13 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 		padding-block: 3rem 4rem;
 	}
 
-	.recent-posts__list {
-		display: flex;
-		flex-direction: column;
+	.recent-posts__title {
+		margin: 0 0 1.5rem;
+	}
+
+	.recent-posts__rows {
 		list-style: none;
-		margin: 1.5rem 0 0;
+		margin: 0;
 		padding: 0;
 	}
 </style>

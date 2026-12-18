@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PostCard from '../../components/PostCard.astro';
+import PostEntry from '../../components/PostEntry.astro';
 import { getPublishedPosts } from '../../lib/posts';
 import { SITE } from '../../site.config';
 
@@ -13,15 +13,9 @@ const posts = await getPublishedPosts();
 		{
 			posts.length > 0 ? (
 				<ul class="blog-index__list">
-					{posts.map(({ post, readingTimeMinutes }) => (
+					{posts.map((entry) => (
 						<li>
-							<PostCard
-								href={`/blog/${post.id}`}
-								title={post.data.title}
-								description={post.data.description}
-								pubDate={post.data.pubDate}
-								readingTimeMinutes={readingTimeMinutes}
-							/>
+							<PostEntry {...entry} variant="row" headingLevel={2} />
 						</li>
 					))}
 				</ul>
@@ -38,8 +32,6 @@ const posts = await getPublishedPosts();
 	}
 
 	.blog-index__list {
-		display: flex;
-		flex-direction: column;
 		list-style: none;
 		margin: 1.5rem 0 0;
 		padding: 0;

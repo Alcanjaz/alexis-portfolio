@@ -5,6 +5,9 @@
  *
  * Los tamaños viven acá, por variante, y no en clases que pase el padre: Astro scopea los
  * estilos del padre al padre, así que nunca llegarían a esta raíz (ver notas de site-foundation).
+ *
+ * Lo mismo para el hover: un padre clickeable se marca con `data-arch-host` y, cuando lo
+ * apuntan o enfocan con teclado, el arco se aviva un poco. La regla vive acá, no en el padre.
  */
 import Grain from './Grain.astro';
 import { artFor, toBackground } from '../lib/arch-art';
@@ -44,6 +47,17 @@ const background = toBackground(artFor(seed));
 		aspect-ratio: 3 / 4;
 	}
 
+	/* Hover del padre: el cielo se satura y aclara apenas. Sin animación con reduced motion. */
+	:global([data-arch-host]:is(:hover, :has(:focus-visible))) .arch {
+		filter: saturate(1.35) brightness(1.06);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.arch {
+			transition: filter 200ms ease;
+		}
+	}
+
 	.arch--featured {
 		width: min(100%, 22rem);
 		aspect-ratio: 4 / 5;
@@ -62,6 +76,10 @@ const background = toBackground(artFor(seed));
 	}
 
 	@media (max-width: 47.99rem) {
+		.arch--featured {
+			width: min(80%, 18rem);
+		}
+
 		.arch--article {
 			width: min(60%, 14rem);
 		}

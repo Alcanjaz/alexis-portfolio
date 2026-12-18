@@ -133,8 +133,9 @@ test.describe('arch', () => {
 		expect(box.height).toBeGreaterThan(box.width);
 
 		// Hit testing follows the clip: outside the round top, a point lands on the paper, not the arch.
+		// (The post's link is stretched over its arch, so look through every layer at the point.)
 		const pointIsOnArch = (x: number, y: number) =>
-			arch.evaluate((el, [px, py]) => el.contains(document.elementFromPoint(px, py)), [x, y]);
+			arch.evaluate((el, [px, py]) => document.elementsFromPoint(px, py).some((hit) => el.contains(hit)), [x, y]);
 		const inset = 3;
 		const [left, right, top, bottom] = [box.x + inset, box.x + box.width - inset, box.y + inset, box.y + box.height - inset];
 

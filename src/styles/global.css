@@ -168,6 +168,23 @@ body {
 	line-height: 1.4;
 }
 
+/* Título del post destacado del home */
+.text-featured-title {
+	font-family: var(--font-display);
+	font-weight: 400;
+	font-size: clamp(2rem, 1.25rem + 2.6vw, 3.25rem);
+	line-height: 1.05;
+	letter-spacing: -0.015em;
+}
+
+/* Título de una fila de la lista de posts */
+.text-row-title {
+	font-family: var(--font-display);
+	font-weight: 400;
+	font-size: 24px;
+	line-height: 1.2;
+}
+
 /* Label mono: fechas, tiempo de lectura, tags, links del navbar */
 .text-label {
 	font-family: var(--font-mono);
