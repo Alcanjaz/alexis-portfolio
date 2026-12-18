@@ -34,6 +34,18 @@ export const PUBLISHED_POSTS = [
 	}
 ];
 
+/** Posts on home's "Latest posts": the newest featured, the next two as rows. */
+export const HOME_POSTS = PUBLISHED_POSTS.slice(0, 3);
+
+/** A post shown as a row on both home and `/blog` (home features only the newest). */
+export const ROW_POST = PUBLISHED_POSTS[1];
+
+/** Home's "Latest posts" section. */
+export const latestPosts = (page: Page) => page.getByRole('region', { name: 'Últimos artículos' });
+
+/** One post in a list (featured or row), found by its title. */
+export const postEntry = (scope: Page | Locator, title: string) => scope.getByRole('article', { name: title, exact: true });
+
 export const DRAFT_POST = { slug: 'borrador-sin-publicar', title: 'Borrador sin publicar' };
 
 /**

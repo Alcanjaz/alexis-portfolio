@@ -1,13 +1,9 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { buildPage, buildPageWithoutPublishedPosts } from './build';
-import { DRAFT_POST, postPath, PUBLISHED_POSTS } from './site';
+import { DRAFT_POST, HOME_POSTS, latestPosts, postEntry, postPath } from './site';
 
 /** "Latest posts" on home: the newest post featured large, the next ones as compact rows, each with its own art. */
 
-const HOME_POSTS = PUBLISHED_POSTS.slice(0, 3);
-
-const latestPosts = (page: Page) => page.getByRole('region', { name: 'Últimos artículos' });
-const postEntry = (scope: Page | Locator, title: string) => scope.getByRole('article', { name: title, exact: true });
 const archOf = (scope: Page | Locator, title: string) => postEntry(scope, title).getByTestId('arch');
 
 /**
