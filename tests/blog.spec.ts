@@ -1,23 +1,18 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { DRAFT_POST, HOME_POSTS, latestPosts, postEntry, postPath, PUBLISHED_POSTS, ROW_POST } from './site';
+import { DRAFT_POST, HOME_POSTS, latestPosts, postEntry, postPath, PUBLISHED_POSTS, ROW_POST, skipWithoutBlog } from './site';
 
-/** `/blog`: a magazine table of contents — every published post as a row, newest first, like the rows on home. */
+skipWithoutBlog();
 
 const blogMain = (page: Page) => page.getByRole('main');
 
 type Post = (typeof PUBLISHED_POSTS)[number];
 
-/** Styles a visitor can see, read off one element. */
 const looks = (locator: Locator, ...props: string[]) =>
 	locator.evaluate((el, names) => {
 		const style = getComputedStyle(el);
 		return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
 	}, props);
 
-/**
- * How a post's row looks: the arch's size and art, the type of its title, description and meta line, and
- * the divider above it. Two rows drawn by the same shared piece give the same answer.
- */
 async function rowLook(scope: Page | Locator, { title, description }: Post) {
 	const row = postEntry(scope, title);
 	const arch = row.getByTestId('arch');
@@ -43,7 +38,6 @@ test('lists every published post as a row, newest first, each linking to its art
 	}
 	expect(tops).toEqual([...tops].sort((a, b) => a - b));
 
-	// Newest first by the dates the rows show, too (each date is a machine-readable <time>).
 	const dates = await main.getByRole('time').evaluateAll((els) => els.map((el) => el.getAttribute('datetime')!));
 	expect(dates).toHaveLength(PUBLISHED_POSTS.length);
 	expect(dates).toEqual([...dates].sort().reverse());

@@ -2,11 +2,6 @@ import { expect, test, type Page } from '@playwright/test';
 import { CONTACT, SITE, SOCIAL_LINKS } from '../src/site.config';
 import { navbar, PAGES } from './site';
 
-/**
- * One footer on every page, home included: a single thin mono line (© year · email · social links)
- * that doesn't compete with what's above it. (Decided at the ticket 06 review: no big "sign-off".)
- */
-
 const footer = (page: Page) => page.getByRole('contentinfo');
 const EMAIL_HREF = `mailto:${CONTACT.email}`;
 const COPYRIGHT = `© ${new Date().getFullYear()}`;
@@ -25,11 +20,9 @@ for (const { name, path } of PAGES) {
 			await expect(footer(page)).toContainText(COPYRIGHT);
 			await expectContactLinks(page);
 
-			// Nothing big: no closing line, no arch.
 			await expect(footer(page).getByRole('heading')).toHaveCount(0);
 			await expect(footer(page).getByTestId('arch')).toHaveCount(0);
 
-			// One line: the year, the email and the links share a baseline row.
 			const items = [
 				footer(page).getByText(COPYRIGHT),
 				footer(page).getByRole('link', { name: CONTACT.email }),
@@ -45,7 +38,6 @@ for (const { name, path } of PAGES) {
 			const year = (await footer(page).getByText(COPYRIGHT).boundingBox())!;
 			expect(Math.abs(year.x - handle.x)).toBeLessThanOrEqual(1);
 
-			// Even when the page is shorter than the screen, the footer ends where the page ends.
 			const { bottom, pageBottom } = await footer(page).evaluate((el) => ({
 				bottom: el.getBoundingClientRect().bottom + window.scrollY,
 				pageBottom: Math.max(document.documentElement.scrollHeight, window.innerHeight)

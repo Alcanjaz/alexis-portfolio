@@ -8,7 +8,6 @@ import { SITE } from '../site.config';
 interface Props {
 	title?: string;
 	description?: string;
-	/** La página abre con el cielo del hero debajo del navbar (el home). */
 	overSky?: boolean;
 }
 
@@ -27,15 +26,9 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 		<title>{title}</title>
 		<ClientRouter fallback="none" />
 		<script is:inline>
-			// En el <head>, antes de que exista el body, para que la primera pintada ya salga bien:
-			// - El tema: el guardado, o el del sistema en la primera visita. Sin flash.
-			// - En el home, arriba de todo, el navbar es transparente sobre el cielo (`data-at-top`,
-			//   ver Header); al scrollear vuelve el papel. Lo pide `data-over-sky` en <html>.
-			// Con el ClientRouter este script corre una sola vez (el router no vuelve a correr un script
-			// inline con el mismo texto, y este es igual en todas las páginas, así que los listeners no
-			// se duplican). En cada navegación el <html> trae los
-			// atributos de la página nueva (sin tema ni `data-at-top`), así que se reaplican en
-			// `astro:after-swap`, antes de que se pinte la página nueva.
+			// Runs in <head> so the first paint already has the right theme and navbar state.
+			// ClientRouter runs this script only once, and each swap brings the new page's <html>
+			// attributes (no theme, no `data-at-top`), so both are reapplied on `astro:after-swap`.
 			(function () {
 				var root = document.documentElement;
 				var applyTheme = function () {
@@ -77,7 +70,6 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 		min-height: 100%;
 	}
 
-	/* Al menos una pantalla: en páginas cortas el footer queda abajo de todo, no a media altura. */
 	body {
 		min-height: 100vh;
 		min-height: 100svh;

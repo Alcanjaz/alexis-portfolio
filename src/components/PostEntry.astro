@@ -1,15 +1,4 @@
 ---
-/**
- * Un post en una lista, con su arco propio (arte desde el slug). Dos variantes:
- * - `featured`: el más nuevo del home — arco grande, título grande, descripción completa.
- * - `row`: fila compacta de tabla de contenidos — arco chico, descripción en una línea,
- *   separada de la anterior por una línea fina de tinta. En mobile la descripción envuelve
- *   entera y la fecha va corta, para que fecha y minutos entren en una línea.
- *
- * El link va solo en el título (su nombre accesible es el título) y se estira sobre toda la
- * entrada, así se clickea en cualquier parte. Al apuntar o enfocar, el título se subraya y el
- * arco se aviva (ver `data-arch-host` en Arch).
- */
 import Arch from './Arch.astro';
 import { archTransitionName } from '../lib/arch-art';
 import type { CollectionEntry } from 'astro:content';
@@ -19,7 +8,6 @@ interface Props {
 	post: CollectionEntry<'blog'>;
 	readingTimeMinutes: number;
 	variant: 'featured' | 'row';
-	/** Nivel del título según la página: h3 bajo una sección, h2 bajo el h1 de la página. */
 	headingLevel?: 2 | 3;
 }
 
@@ -66,7 +54,7 @@ const titleId = `post-${post.id}`;
 		text-decoration-color: transparent;
 	}
 
-	/* El link cubre toda la entrada: arco, descripción y meta también llevan al artículo. */
+	/* Stretched link: the whole entry is clickable. */
 	.entry__link::after {
 		content: '';
 		position: absolute;
@@ -100,7 +88,6 @@ const titleId = `post-${post.id}`;
 		display: none;
 	}
 
-	/* Destacado: arco grande al lado del texto; en mobile, arriba. */
 	.entry--featured {
 		grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
 		gap: 3rem;
@@ -121,7 +108,6 @@ const titleId = `post-${post.id}`;
 		}
 	}
 
-	/* Fila: arco chico, todo en poco alto, línea fina arriba. */
 	.entry--row {
 		grid-template-columns: 4.5rem minmax(0, 1fr);
 		gap: 1.25rem;
@@ -138,7 +124,6 @@ const titleId = `post-${post.id}`;
 		text-overflow: ellipsis;
 	}
 
-	/* Filas en mobile: la descripción envuelve entera y la fecha va corta, en una línea con los minutos. */
 	@media (max-width: 47.99rem) {
 		.entry--row .entry__description {
 			white-space: normal;

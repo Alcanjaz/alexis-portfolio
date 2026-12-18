@@ -17,7 +17,6 @@ for (const { name, path } of PAGES) {
 					const el = document.activeElement as HTMLElement;
 					const style = getComputedStyle(el);
 					const ring = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 1;
-					// The ring must be visible against the paper, not just present.
 					const paper = getComputedStyle(document.body).backgroundColor;
 					return { label: el.getAttribute('aria-label') || el.textContent!.trim().slice(0, 30), ring, visible: style.outlineColor !== paper };
 				});

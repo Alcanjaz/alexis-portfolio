@@ -3,10 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import Sky from '../components/Sky.astro';
 import PostEntry from '../components/PostEntry.astro';
 import { getPublishedPosts } from '../lib/posts';
-import { SITE } from '../site.config';
+import { BLOG_ENABLED, SITE } from '../site.config';
 
-// El más nuevo va destacado; los siguientes, como filas (hasta 3 en total).
-const [featured, ...rows] = (await getPublishedPosts()).slice(0, 3);
+const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 3) : [];
 ---
 
 <Layout overSky>
@@ -19,37 +18,34 @@ const [featured, ...rows] = (await getPublishedPosts()).slice(0, 3);
 		</div>
 	</section>
 
-	<section class="recent-posts content-width" aria-labelledby="recent-posts-title">
-		<h2 id="recent-posts-title" class="text-h2 recent-posts__title">Últimos artículos</h2>
-		{
-			featured ? (
-				<>
-					<PostEntry {...featured} variant="featured" />
-					{rows.length > 0 && (
-						<ul class="recent-posts__rows">
-							{rows.map((entry) => (
-								<li>
-									<PostEntry {...entry} variant="row" />
-								</li>
-							))}
-						</ul>
-					)}
-				</>
-			) : (
-				<p class="text-body">Todavía no hay artículos publicados.</p>
-			)
-		}
-	</section>
+	{
+		BLOG_ENABLED && (
+		<section class="recent-posts content-width" aria-labelledby="recent-posts-title">
+			<h2 id="recent-posts-title" class="text-h2 recent-posts__title">Últimos artículos</h2>
+			{
+				featured ? (
+					<>
+						<PostEntry {...featured} variant="featured" />
+						{rows.length > 0 && (
+							<ul class="recent-posts__rows">
+								{rows.map((entry) => (
+									<li>
+										<PostEntry {...entry} variant="row" />
+									</li>
+								))}
+							</ul>
+						)}
+					</>
+				) : (
+					<p class="text-body">Todavía no hay artículos publicados.</p>
+				)
+			}
+		</section>
+		)
+	}
 </Layout>
 
 <style>
-	/*
-	 * El hero es el cielo a todo el ancho y ocupa la primera pantalla: arranca bajo el navbar
-	 * (sube detrás del navbar sticky, que ocupa su alto en el flujo) y termina donde empieza
-	 * el papel. El texto va
-	 * centrado en vertical, un poco por encima del medio, sobre la parte profunda; el amanecer
-	 * queda abajo y libre. El color de fondo es el cenit, por si no hay degradé.
-	 */
 	.hero {
 		position: relative;
 		isolation: isolate;

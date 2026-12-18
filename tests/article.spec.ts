@@ -1,13 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { CODE_POST, primaryFontOf, postPath, PUBLISHED_POSTS, SAMPLE_ARTICLE } from './site';
+import { CODE_POST, primaryFontOf, postPath, PUBLISHED_POSTS, SAMPLE_ARTICLE, skipWithoutBlog } from './site';
 
-/** The article page: a strong header (mono meta, big title, italic description, the post's arch), then calm text. */
+skipWithoutBlog();
 
 const article = (page: Page, title: string) => page.getByRole('article', { name: title, exact: true });
 const title = (page: Page, text: string) => page.getByRole('heading', { level: 1, name: text, exact: true });
 const archOf = (scope: Locator) => scope.getByTestId('arch');
 
-/** The ink colour: the page's main text colour. */
 const inkOf = (page: Page) => page.locator('body').evaluate((el) => getComputedStyle(el).color);
 
 test('opens with the mono meta line, a large title, the italic description and the post’s arch', async ({ page }) => {
@@ -15,7 +14,6 @@ test('opens with the mono meta line, a large title, the italic description and t
 	await page.goto(postPath(slug));
 	const post = article(page, text);
 
-	// "9 de julio de 2026 · 3 min · meta": date, reading time and tags on one mono line.
 	const meta = post.getByText(new RegExp(`2026 · \\d+ min · ${tags.join(' · ')}`, 'i'));
 	await expect(meta).toBeVisible();
 	expect(await primaryFontOf(meta)).toBe('IBM Plex Mono');
@@ -23,7 +21,6 @@ test('opens with the mono meta line, a large title, the italic description and t
 	const heading = title(page, text);
 	await expect(heading).toBeVisible();
 	expect(await primaryFontOf(heading)).toBe('Trocchi');
-	// Large: well above the body text size.
 	const titleSize = await heading.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 	expect(titleSize).toBeGreaterThanOrEqual(40);
 
@@ -67,7 +64,6 @@ test.describe('on desktop', () => {
 		await page.evaluate(() => document.fonts.ready);
 		const paragraph = article(page, SAMPLE_ARTICLE.title).locator('p').filter({ hasText: 'escribir seguido y corto' });
 
-		// Line width divided by the average width of a character of this very text, in its own font.
 		const perLine = await paragraph.evaluate((el) => {
 			const style = getComputedStyle(el);
 			const context = document.createElement('canvas').getContext('2d')!;
@@ -97,7 +93,7 @@ test.describe('on a phone', () => {
 		test(`${text}: no sideways scrolling`, async ({ page }) => {
 			await page.goto(postPath(slug));
 			await page.evaluate(() => document.fonts.ready);
-			// Against the device width: a phone zooms out to fit wide content, growing innerWidth with it.
+			// Not innerWidth: a phone zooms out to fit wide content, growing innerWidth and hiding the overflow.
 			const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
 			expect(pageWidth).toBeLessThanOrEqual(page.viewportSize()!.width);
 		});

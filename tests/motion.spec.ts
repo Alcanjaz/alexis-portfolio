@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { expectTheme, PAGES, themeToggle as toggle } from './site';
 
-/** Transitions/animations the browser is running right now, anywhere in the document. */
 const runningAnimations = (page: Page) => page.evaluate(() => document.getAnimations().length);
 
 test('switching themes fades colours instead of jumping', async ({ page }) => {
@@ -12,7 +11,6 @@ test('switching themes fades colours instead of jumping', async ({ page }) => {
 	await expectTheme(page, 'dark');
 	expect(await runningAnimations(page)).toBeGreaterThan(0);
 
-	// The fade settles: nothing keeps animating once the switch is done.
 	await expect.poll(() => runningAnimations(page)).toBe(0);
 });
 

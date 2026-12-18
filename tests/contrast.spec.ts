@@ -1,11 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { BLOG_ENABLED } from '../src/site.config';
 import { CODE_POST, expectTheme, PAGES, postPath, THEMES } from './site';
 
-/**
- * WCAG AA: 4.5:1 for normal text, 3:1 for large text (≥ 24px, or ≥ 18.66px bold).
- * Each piece of visible text is measured against the solid background it actually sits on.
- */
-const PAGES_WITH_CODE = [...PAGES, { name: 'article with code', path: postPath(CODE_POST.slug) }];
+const PAGES_WITH_CODE = BLOG_ENABLED ? [...PAGES, { name: 'article with code', path: postPath(CODE_POST.slug) }] : PAGES;
 
 for (const { name, path } of PAGES_WITH_CODE) {
 	for (const theme of THEMES) {
@@ -30,8 +27,7 @@ for (const { name, path } of PAGES_WITH_CODE) {
 					for (; el; el = el.parentElement) if (parse(getComputedStyle(el).backgroundColor).a === 1) return el;
 				};
 				const rgbOf = (el: Element) => parse(getComputedStyle(el).backgroundColor).rgb;
-				// Text whose only solid ancestor is the page itself may sit in a see-through layer (the
-				// navbar over the home sky): measure it against whatever is painted right beneath it.
+				// Text in a see-through layer (the navbar over the home sky) is measured against what is painted beneath it.
 				const backgroundOf = (el: Element): number[] => {
 					const own = opaqueAncestor(el) ?? document.documentElement;
 					if (own !== document.body && own !== document.documentElement) return rgbOf(own);

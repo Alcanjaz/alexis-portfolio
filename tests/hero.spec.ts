@@ -1,17 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../src/site.config';
-import { expectTheme, navbar } from './site';
-
-/** The home hero (who the author is, over a full-width sky) and the arches that carry the same art. */
+import { expectTheme, navbar, skipWithoutBlog } from './site';
 
 const hero = (page: Page) => page.getByRole('region', { name: SITE.title });
 const heroSky = (page: Page) => hero(page).getByTestId('sky');
-/** Post rows on home carry arches. */
 const anArch = (page: Page) => page.getByRole('main').getByTestId('arch').first();
 
 type Box = { x: number; y: number; width: number; height: number };
 
-/** Average brightness jump between neighbouring pixels: ~0 on flat paper or a smooth gradient, clearly higher with grain. */
+// Average brightness jump between neighbouring pixels: ~0 on flat paper or a smooth gradient, clearly higher with grain.
 async function texture(page: Page, box: Box): Promise<number> {
 	// Boxes come from boundingBox() (viewport coordinates); shoot the full page so they may reach below the fold.
 	const scrollY = await page.evaluate(() => window.scrollY);
@@ -48,7 +45,6 @@ test.describe('hero', () => {
 		await expect(hero(page).getByText(SITE.bio)).toBeVisible();
 		await expect(heroSky(page)).toBeVisible();
 
-		// The text sits on the sky, not beside it.
 		const sky = (await heroSky(page).boundingBox())!;
 		const name = (await hero(page).getByRole('heading', { level: 1 }).boundingBox())!;
 		expect(name.y).toBeGreaterThan(sky.y);
@@ -71,7 +67,6 @@ test.describe('hero', () => {
 		expect(Math.abs(sky.y)).toBeLessThanOrEqual(1);
 		expect(Math.abs(sky.height - viewportHeight)).toBeLessThanOrEqual(1);
 
-		// The text block (name to bio) sits around the middle of the sky below the navbar.
 		const header = (await navbar(page).boundingBox())!;
 		const name = (await hero(page).getByRole('heading', { level: 1 }).boundingBox())!;
 		const bio = (await hero(page).getByText(SITE.bio).boundingBox())!;
@@ -93,7 +88,6 @@ test.describe('hero', () => {
 			await page.goto('/');
 			await expectTheme(page, theme);
 			const box = (await heroSky(page).boundingBox())!;
-			// The lower sky, below the text: only art, no type.
 			return page.screenshot({
 				clip: { x: box.x, y: box.y + box.height * 0.8, width: box.width, height: box.height * 0.15 },
 				animations: 'disabled'
@@ -104,6 +98,7 @@ test.describe('hero', () => {
 	});
 
 	test('grain shows on the sky and not on the paper below it', async ({ page }) => {
+		skipWithoutBlog();
 		await page.goto('/');
 		await page.evaluate(() => document.fonts.ready);
 		const sky = (await heroSky(page).boundingBox())!;
@@ -119,6 +114,8 @@ test.describe('hero', () => {
 });
 
 test.describe('arch', () => {
+	skipWithoutBlog();
+
 	test('is hidden from assistive tech', async ({ page }) => {
 		await page.goto('/');
 		await expect(anArch(page)).toBeVisible();
@@ -132,8 +129,7 @@ test.describe('arch', () => {
 		const box = (await arch.boundingBox())!;
 		expect(box.height).toBeGreaterThan(box.width);
 
-		// Hit testing follows the clip: outside the round top, a point lands on the paper, not the arch.
-		// (The post's link is stretched over its arch, so look through every layer at the point.)
+		// Hit testing follows the clip. The post's link is stretched over the arch, so check every layer at the point.
 		const pointIsOnArch = (x: number, y: number) =>
 			arch.evaluate((el, [px, py]) => document.elementsFromPoint(px, py).some((hit) => el.contains(hit)), [x, y]);
 		const inset = 3;
@@ -152,7 +148,6 @@ test.describe('arch', () => {
 		await arch.scrollIntoViewIfNeeded();
 		const box = (await arch.boundingBox())!;
 
-		// Below the round top the arch is full width.
 		const inside = { x: box.x + 4, y: box.y + box.height * 0.6, width: box.width - 8, height: box.height * 0.35 };
 		expect(await texture(page, inside)).toBeGreaterThan(1);
 	});

@@ -2,10 +2,6 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4322;
 
-/**
- * The only test boundary for the site: build it, preview the real output, drive it in a browser.
- * `pnpm test` runs everything — the webServer below builds and previews before the suite starts.
- */
 export default defineConfig({
 	testDir: './tests',
 	fullyParallel: true,

@@ -2,7 +2,9 @@
 import Layout from '../../layouts/Layout.astro';
 import PostEntry from '../../components/PostEntry.astro';
 import { getPublishedPosts } from '../../lib/posts';
-import { SITE } from '../../site.config';
+import { BLOG_ENABLED, SITE } from '../../site.config';
+
+if (!BLOG_ENABLED) return Astro.redirect('/');
 
 const posts = await getPublishedPosts();
 ---

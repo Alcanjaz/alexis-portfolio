@@ -1,20 +1,13 @@
 ---
-/**
- * Un artículo: abre fuerte y después se corre del medio.
- * - Header: línea mono (fecha · minutos · tags), título Trocchi grande, descripción en Lora
- *   itálica, y el arco propio del post (el mismo arte que en las listas, desde el slug): al lado
- *   del título en desktop, arriba en mobile.
- * - Cuerpo: texto tranquilo en una columna angosta sobre papel, con los estilos `.prose`.
- * Termina con el footer de línea; el bloque de newsletter, cuando exista, va al final del artículo.
- */
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import Arch from '../../components/Arch.astro';
 import { archTransitionName } from '../../lib/arch-art';
-import { SITE } from '../../site.config';
+import { BLOG_ENABLED, SITE } from '../../site.config';
 import { isoDay, longDate } from '../../lib/dates';
 
 export async function getStaticPaths() {
+	if (!BLOG_ENABLED) return [];
 	const posts = await getCollection('blog', ({ data }) => !data.draft);
 	return posts.map((post) => ({
 		params: { slug: post.id },
@@ -62,7 +55,6 @@ const titleId = 'post-title';
 		padding-block: 3rem 5rem;
 	}
 
-	/* Texto a la izquierda, arco a la derecha; en mobile el arco sube arriba del título. */
 	.post__header {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);

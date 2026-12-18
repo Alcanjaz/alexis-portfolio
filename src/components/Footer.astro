@@ -1,12 +1,4 @@
 ---
-/**
- * El footer del sitio, igual en todas las páginas: una sola línea fina en mono (© año · email ·
- * redes) que no compite con lo que se acaba de leer. En los artículos, arriba de esta línea va a ir
- * un bloque de newsletter (todavía no existe): la línea no depende de nada encima, así entra sin
- * rediseño.
- *
- * Links y textos salen de `site.config`.
- */
 import { CONTACT, SOCIAL_LINKS } from '../site.config';
 
 const year = new Date().getFullYear();
@@ -65,7 +57,6 @@ const emailHref = `mailto:${CONTACT.email}`;
 		}
 	}
 
-	/* Un email en mayúsculas se lee mal: la dirección va tal cual. */
 	.site-footer__email {
 		text-transform: none;
 		letter-spacing: 0.04em;

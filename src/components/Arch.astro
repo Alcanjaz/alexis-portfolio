@@ -1,24 +1,14 @@
 ---
-/**
- * La forma firma del sitio: una ventana en arco (tope en medio círculo, base plana) al mismo
- * cielo con grano del hero. Puramente decorativo y Astro plano — sin JS en el cliente.
- *
- * Los tamaños viven acá, por variante, y no en clases que pase el padre: Astro scopea los
- * estilos del padre al padre, así que nunca llegarían a esta raíz (ver notas de site-foundation).
- *
- * Lo mismo para el hover: un padre clickeable se marca con `data-arch-host` y, cuando lo
- * apuntan o enfocan con teclado, el arco se aviva un poco. La regla vive acá, no en el padre.
- */
+// Sizes and the hover rule live here rather than in parent classes: Astro scopes a parent's styles
+// to the parent, so they would never reach this root. A clickable parent opts in with `data-arch-host`.
 import Grain from './Grain.astro';
 import { artFor, toBackground } from '../lib/arch-art';
 
 export type ArchVariant = 'featured' | 'row' | 'article';
 
 interface Props {
-	/** Slug del post para su arte propio. Sin seed, el arte firma. */
 	seed?: string;
 	variant: ArchVariant;
-	/** Nombre de view transition, para que el mismo arco se transforme entre páginas. */
 	transitionName?: string;
 }
 
@@ -42,12 +32,11 @@ const background = toBackground(artFor(seed));
 		overflow: hidden;
 		flex-shrink: 0;
 		box-sizing: border-box;
-		/* Radios enormes arriba se reducen a width/2: medio círculo exacto a cualquier tamaño. */
+		/* Oversized radii clamp to width/2: an exact semicircle at any size. */
 		border-radius: 9999px 9999px 0 0;
 		aspect-ratio: 3 / 4;
 	}
 
-	/* Hover del padre: el cielo se satura y aclara apenas. Sin animación con reduced motion. */
 	:global([data-arch-host]:is(:hover, :has(:focus-visible))) .arch {
 		filter: saturate(1.35) brightness(1.06);
 	}
@@ -72,12 +61,10 @@ const background = toBackground(artFor(seed));
 	}
 
 	@media (max-width: 47.99rem) {
-		/* Más bajo en mobile, así el título del destacado aparece enseguida. */
 		.arch--featured {
 			width: min(100%, 12rem);
 		}
 
-		/* Como el destacado: corto, así el título del artículo entra en la primera pantalla. */
 		.arch--article {
 			width: min(60%, 12rem);
 		}

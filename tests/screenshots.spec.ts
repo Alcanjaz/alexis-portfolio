@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectTheme, PAGES, SCREENSHOT_DIR, THEMES } from './site';
 
-/**
- * Not a visual regression test: it just saves every page × theme × viewport
- * to tests/screenshots/<viewport>/<page>-<theme>.png for a human to review.
- */
+// Not a visual regression test: saves every page × theme × viewport for human review.
 for (const { name, path } of PAGES) {
 	for (const theme of THEMES) {
 		test(`screenshot: ${name} (${theme})`, async ({ page }, testInfo) => {

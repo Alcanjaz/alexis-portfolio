@@ -1,30 +1,33 @@
 import { expect, test } from '@playwright/test';
-import { CODE_POST, primaryFontOf, PAGES, postPath, SAMPLE_ARTICLE } from './site';
+import { CODE_POST, primaryFontOf, PAGES, postPath, SAMPLE_ARTICLE, skipWithoutBlog } from './site';
 
-test('dates and reading time are set in uppercase IBM Plex Mono', async ({ page }) => {
-	await page.goto(postPath(SAMPLE_ARTICLE.slug));
-	await page.evaluate(() => document.fonts.ready);
+test.describe('post meta and code', () => {
+	skipWithoutBlog();
 
-	// "9 de julio de 2026 · 1 min", shown in capitals.
-	const meta = page.getByRole('main').getByText(/2026 · \d+ min/i);
-	await expect(meta).toHaveText(/^[^a-z]+$/, { useInnerText: true });
-	expect(await primaryFontOf(meta)).toBe('IBM Plex Mono');
-	expect(await page.evaluate(() => document.fonts.check('12px "IBM Plex Mono"'))).toBe(true);
-});
+	test('dates and reading time are set in uppercase IBM Plex Mono', async ({ page }) => {
+		await page.goto(postPath(SAMPLE_ARTICLE.slug));
+		await page.evaluate(() => document.fonts.ready);
 
-test('post lists show dates in IBM Plex Mono too', async ({ page }) => {
-	await page.goto('/blog');
-	const meta = page.getByRole('main').getByText(/2026 · \d+ min/i).first();
-	await expect(meta).toHaveText(/^[^a-z]+$/, { useInnerText: true });
-	expect(await primaryFontOf(meta)).toBe('IBM Plex Mono');
-});
+		const meta = page.getByRole('main').getByText(/2026 · \d+ min/i);
+		await expect(meta).toHaveText(/^[^a-z]+$/, { useInnerText: true });
+		expect(await primaryFontOf(meta)).toBe('IBM Plex Mono');
+		expect(await page.evaluate(() => document.fonts.check('12px "IBM Plex Mono"'))).toBe(true);
+	});
 
-test('inline code and code blocks are set in IBM Plex Mono', async ({ page }) => {
-	await page.goto(postPath(CODE_POST.slug));
-	const main = page.getByRole('main');
+	test('post lists show dates in IBM Plex Mono too', async ({ page }) => {
+		await page.goto('/blog');
+		const meta = page.getByRole('main').getByText(/2026 · \d+ min/i).first();
+		await expect(meta).toHaveText(/^[^a-z]+$/, { useInnerText: true });
+		expect(await primaryFontOf(meta)).toBe('IBM Plex Mono');
+	});
 
-	expect(await primaryFontOf(main.getByRole('code').filter({ hasText: 'src/content/blog' }))).toBe('IBM Plex Mono');
-	expect(await primaryFontOf(main.getByRole('code').filter({ hasText: 'getCollection' }))).toBe('IBM Plex Mono');
+	test('inline code and code blocks are set in IBM Plex Mono', async ({ page }) => {
+		await page.goto(postPath(CODE_POST.slug));
+		const main = page.getByRole('main');
+
+		expect(await primaryFontOf(main.getByRole('code').filter({ hasText: 'src/content/blog' }))).toBe('IBM Plex Mono');
+		expect(await primaryFontOf(main.getByRole('code').filter({ hasText: 'getCollection' }))).toBe('IBM Plex Mono');
+	});
 });
 
 for (const { name, path } of PAGES) {

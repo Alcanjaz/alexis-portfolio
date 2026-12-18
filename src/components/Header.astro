@@ -1,9 +1,8 @@
 ---
 import ThemeToggle from './ThemeToggle.astro';
-import { SITE } from '../site.config';
+import { BLOG_ENABLED, SITE } from '../site.config';
 
 interface Props {
-	/** La página arranca con el cielo del hero debajo del navbar: arriba de todo, el navbar se vuelve transparente. */
 	overSky?: boolean;
 }
 
@@ -14,18 +13,13 @@ const { overSky = false } = Astro.props;
 	<div class="site-header__inner content-width">
 		<div class="site-header__group">
 			<a href="/" class="site-header__handle">{SITE.handle}</a>
-			<a href="/blog" class="site-header__link text-label">Blog</a>
+			{BLOG_ENABLED && <a href="/blog" class="site-header__link text-label">Blog</a>}
 		</div>
 		<ThemeToggle />
 	</div>
 </header>
 
 <style>
-	/*
-	 * Pegado arriba en todas las páginas. Papel sólido con una línea de tinta abajo: el contenido
-	 * que pasa detrás nunca se ve. Alto fijo (--header-height) para que el hero y los anclajes
-	 * sepan exactamente cuánto ocupa.
-	 */
 	.site-header {
 		position: sticky;
 		top: 0;
@@ -37,10 +31,8 @@ const { overSky = false } = Astro.props;
 	}
 
 	/*
-	 * En el home, arriba de todo, el navbar es parte del cielo: sin papel ni línea, y la tinta pasa a
-	 * ser la crema del cielo (el toggle y el anillo de foco la heredan). Al scrollear vuelve el papel.
-	 * `data-at-top` lo marca en <html> un script del <head> de Layout, antes de que se estile el body:
-	 * así la primera pintada ya sale transparente y no hay fade al cargar. Sin JS, papel sólido.
+	 * `data-at-top` is set on <html> by the inline script in Layout's <head>, before first paint, so the
+	 * bar starts out transparent with no fade on load. Without JS it stays solid.
 	 */
 	:global(:root[data-at-top]) .site-header[data-over-sky] {
 		--text-primary: var(--on-sky);
@@ -72,7 +64,6 @@ const { overSky = false } = Astro.props;
 		align-items: center;
 		gap: 1.5rem;
 		min-width: 0;
-		/* Una sola línea: el navbar tiene alto fijo y el texto no puede desbordar la línea de tinta */
 		white-space: nowrap;
 	}
 

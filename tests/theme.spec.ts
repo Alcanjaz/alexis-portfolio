@@ -34,7 +34,6 @@ test('the chosen theme survives a reload and wins over the system setting', asyn
 	await page.reload();
 	await expectTheme(page, 'dark');
 
-	// Choosing day while the system prefers dark must also stick.
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await toggle(page).click();
 	await expectTheme(page, 'light');

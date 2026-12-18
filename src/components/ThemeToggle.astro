@@ -41,20 +41,19 @@
 
 <script>
 	const STORAGE_KEY = 'theme';
-	/** Tiene que durar más que `--theme-fade` (global.css) para que el fade termine antes de sacar el atributo. */
+	// Must outlast `--theme-fade` in global.css so the fade finishes before the attribute is removed.
 	const FADE_MS = 300;
 
 	let fadeTimer: number | undefined;
 
-	/** Marca <html> como "en fade" durante un cambio de tema; global.css solo transiciona colores mientras está puesto. */
 	function fadeColours(root: HTMLElement) {
 		root.setAttribute('data-theme-fading', '');
 		window.clearTimeout(fadeTimer);
 		fadeTimer = window.setTimeout(() => root.removeAttribute('data-theme-fading'), FADE_MS);
 	}
 
-	// Un solo listener en el document: con el ClientRouter el botón se reemplaza en cada navegación
-	// y este script no vuelve a correr, así que no se puede atar al botón.
+	// Delegated on document: ClientRouter replaces the button on every navigation and this script
+	// doesn't run again, so a listener on the button itself would be lost.
 	document.addEventListener('click', (event) => {
 		if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
 

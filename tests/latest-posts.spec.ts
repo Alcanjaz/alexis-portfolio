@@ -1,15 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { buildPage, buildPageWithoutPublishedPosts } from './build';
-import { DRAFT_POST, HOME_POSTS, latestPosts, postEntry, postPath } from './site';
+import { DRAFT_POST, HOME_POSTS, latestPosts, postEntry, postPath, skipWithoutBlog } from './site';
 
-/** "Latest posts" on home: the newest post featured large, the next ones as compact rows, each with its own art. */
+skipWithoutBlog();
 
 const archOf = (scope: Page | Locator, title: string) => postEntry(scope, title).getByTestId('arch');
 
-/**
- * Each post's art as written in the page (the arch's inline style), by title. A page loaded with
- * setContent has no stylesheet, so the art is compared as written rather than as painted.
- */
+// Pages loaded with setContent have no stylesheet, so art is compared as written (inline style), not as painted.
 async function artByTitle(page: Page): Promise<Record<string, string | null>> {
 	const art: Record<string, string | null> = {};
 	for (const { title } of HOME_POSTS) art[title] = await archOf(page, title).getAttribute('style');
@@ -34,12 +31,10 @@ test('exactly one post is featured, and it is the newest', async ({ page }) => {
 	const section = latestPosts(page);
 	const widths = await Promise.all(HOME_POSTS.map(async ({ title }) => (await archOf(section, title).boundingBox())!.width));
 
-	// Featured = a big arch; rows carry small ones. Only the newest post gets the big one.
 	const [newest, ...rest] = widths;
 	for (const row of rest) expect(newest).toBeGreaterThan(row * 2);
 	expect(widths.filter((w) => w > Math.min(...widths) * 2)).toHaveLength(1);
 
-	// The featured post shows its description and mono meta; so does every row.
 	for (const { title } of HOME_POSTS) {
 		const entry = postEntry(section, title);
 		await expect(entry.getByRole('heading', { name: title })).toBeVisible();
@@ -113,7 +108,6 @@ test.describe('row hover', () => {
 			expect(duration).toBeLessThanOrEqual(250);
 		}
 
-		// Hover the row anywhere — its meta line, not just the title.
 		const meta = (await row.getByText(/\d+ min/).boundingBox())!;
 		await page.mouse.move(meta.x + meta.width / 2, meta.y + meta.height / 2);
 		await expect.poll(underline).toBe(ink);
@@ -134,7 +128,6 @@ test.describe('row hover', () => {
 	});
 });
 
-/** The featured arch may take at most this share of a phone screen, so its title follows soon after. */
 const MAX_FEATURED_ARCH_SHARE = 0.3;
 
 test.describe('on a phone', () => {
@@ -152,9 +145,7 @@ test.describe('on a phone', () => {
 	test("each post's date and reading time fit on one line", async ({ page }) => {
 		await page.goto('/');
 		for (const { title } of HOME_POSTS) {
-			// The whole meta line (date · minutes), not just the minutes.
 			const meta = postEntry(latestPosts(page), title).locator('p').filter({ hasText: /\d+ min/ });
-			// Under 1.5 line-heights = a single line.
 			const lines = await meta.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
 			expect(lines, `${title}: meta wraps`).toBeLessThan(1.5);
 		}
