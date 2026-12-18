@@ -1,0 +1,139 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ABOUT_INTRO, SITE } from '../src/site.config';
+import { expectTheme, texture, themeToggle as toggle } from './site';
+
+const about = (page: Page) => page.getByRole('region', { name: 'Sobre mí' });
+const introNote = (page: Page) => about(page).getByRole('article', { name: ABOUT_INTRO.heading });
+const print = (page: Page) => about(page).getByTestId('print');
+const nightPrint = (page: Page) => about(page).getByTestId('print-night');
+
+// rAF-driven, so it never shows up in getAnimations(): the print flags itself while it runs.
+async function watchReprints(page: Page) {
+	await page.evaluate(() => {
+		const w = window as unknown as { __reprints: number };
+		w.__reprints = 0;
+		new MutationObserver((records) => {
+			for (const record of records) {
+				if ((record.target as Element).hasAttribute('data-reprinting')) w.__reprints++;
+			}
+		}).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-reprinting'] });
+	});
+}
+const reprintCount = (page: Page) => page.evaluate(() => (window as unknown as { __reprints: number }).__reprints);
+
+async function expectPrintAtRest(page: Page, theme: 'light' | 'dark') {
+	await expect(print(page)).not.toHaveAttribute('data-reprinting', { timeout: 1000 });
+	await expect(nightPrint(page)).not.toHaveAttribute('style');
+	await expect(nightPrint(page)).toHaveCSS('opacity', theme === 'dark' ? '1' : '0');
+}
+
+test.describe('about section', () => {
+	test('comes right after the hero, with the intro note', async ({ page }) => {
+		await page.goto('/');
+		const regions = page.getByRole('main').getByRole('region');
+		await expect(regions.nth(0)).toHaveAccessibleName(SITE.title);
+		await expect(regions.nth(1)).toHaveAccessibleName('Sobre mí');
+
+		await expect(about(page).getByRole('article').first()).toHaveAccessibleName(ABOUT_INTRO.heading);
+		const note = introNote(page);
+		await expect(note.getByRole('heading', { name: ABOUT_INTRO.heading })).toBeVisible();
+		await expect(note.getByText(ABOUT_INTRO.label)).toBeVisible();
+		await expect(note.getByText(ABOUT_INTRO.quote)).toBeVisible();
+		await expect(note.getByText(ABOUT_INTRO.bio)).toBeVisible();
+	});
+
+	test('announces the portrait once, with its description', async ({ page }) => {
+		await page.goto('/');
+		const images = about(page).getByRole('img');
+		await expect(images).toHaveCount(1);
+		await expect(images).toHaveAccessibleName(ABOUT_INTRO.photoAlt);
+	});
+
+	test('the print has grain', async ({ page }) => {
+		await page.goto('/');
+		await print(page).scrollIntoViewIfNeeded();
+		await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode().catch(() => {}))));
+		const box = (await print(page).boundingBox())!;
+		const inside = { x: box.x + box.width * 0.25, y: box.y + box.height * 0.15, width: box.width * 0.5, height: box.height * 0.5 };
+		expect(await texture(page, inside)).toBeGreaterThan(1);
+	});
+
+	test.describe('the print follows the theme on first paint', () => {
+		for (const theme of ['light', 'dark'] as const) {
+			test(theme, async ({ page }) => {
+				await page.emulateMedia({ colorScheme: theme });
+				await page.goto('/');
+				await expectTheme(page, theme);
+				await expectPrintAtRest(page, theme);
+				expect(await page.evaluate(() => document.querySelector('[data-reprinting]'))).toBeNull();
+			});
+		}
+	});
+
+	test('toggling the theme reprints the photo, then leaves it at rest', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+		await page.goto('/');
+		await expectPrintAtRest(page, 'light');
+		await watchReprints(page);
+
+		await toggle(page).click();
+		await expectTheme(page, 'dark');
+		await expect.poll(() => reprintCount(page)).toBe(1);
+		await expectPrintAtRest(page, 'dark');
+
+		await toggle(page).click();
+		await expectTheme(page, 'light');
+		await expect.poll(() => reprintCount(page)).toBe(2);
+		await expectPrintAtRest(page, 'light');
+	});
+
+	test('toggling twice quickly ends in the last theme', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+		await page.goto('/');
+
+		await toggle(page).click();
+		await toggle(page).click();
+		await expectTheme(page, 'light');
+		await expectPrintAtRest(page, 'light');
+	});
+
+	test('with reduced motion, toggling swaps the print instantly', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+		await page.goto('/');
+		await watchReprints(page);
+
+		await toggle(page).click();
+		await expectTheme(page, 'dark');
+		await expectPrintAtRest(page, 'dark');
+		expect(await reprintCount(page)).toBe(0);
+	});
+
+	test('navigating back to home does not reprint', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
+		await page.goto('/');
+		await page.evaluate(() => ((window as unknown as { __sameWindow: boolean }).__sameWindow = true));
+		await watchReprints(page);
+
+		await page.getByRole('banner').getByRole('link', { name: SITE.handle }).click();
+		await expect(introNote(page)).toBeVisible();
+		expect(await page.evaluate(() => (window as unknown as { __sameWindow?: boolean }).__sameWindow)).toBe(true);
+		await expectTheme(page, 'dark');
+		await expectPrintAtRest(page, 'dark');
+		expect(await reprintCount(page)).toBe(0);
+	});
+
+	test.describe('on a phone', () => {
+		test.skip(({ isMobile }) => !isMobile, 'phone layout only');
+
+		test('the print sits centred below the text', async ({ page }) => {
+			await page.goto('/');
+			const bio = (await introNote(page).getByText(ABOUT_INTRO.bio).boundingBox())!;
+			const note = (await introNote(page).boundingBox())!;
+			const photo = (await print(page).boundingBox())!;
+
+			expect(photo.y).toBeGreaterThan(bio.y + bio.height);
+			const offCentre = Math.abs(photo.x + photo.width / 2 - (note.x + note.width / 2));
+			expect(offCentre).toBeLessThan(12);
+		});
+	});
+});

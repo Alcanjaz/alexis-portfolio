@@ -1,40 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../src/site.config';
-import { expectTheme, navbar, skipWithoutBlog } from './site';
+import { expectTheme, navbar, skipWithoutBlog, texture } from './site';
 
 const hero = (page: Page) => page.getByRole('region', { name: SITE.title });
 const heroSky = (page: Page) => hero(page).getByTestId('sky');
 const anArch = (page: Page) => page.getByRole('main').getByTestId('arch').first();
-
-type Box = { x: number; y: number; width: number; height: number };
-
-// Average brightness jump between neighbouring pixels: ~0 on flat paper or a smooth gradient, clearly higher with grain.
-async function texture(page: Page, box: Box): Promise<number> {
-	// Boxes come from boundingBox() (viewport coordinates); shoot the full page so they may reach below the fold.
-	const scrollY = await page.evaluate(() => window.scrollY);
-	const png = await page.screenshot({ clip: { ...box, y: box.y + scrollY }, fullPage: true, animations: 'disabled' });
-	return page.evaluate(async (src) => {
-		const img = new Image();
-		img.src = src;
-		await img.decode();
-		const canvas = document.createElement('canvas');
-		[canvas.width, canvas.height] = [img.width, img.height];
-		const ctx = canvas.getContext('2d')!;
-		ctx.drawImage(img, 0, 0);
-		const { data, width, height } = ctx.getImageData(0, 0, img.width, img.height);
-		const lum = (i: number) => 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-		let sum = 0;
-		let count = 0;
-		for (let y = 0; y < height; y++) {
-			for (let x = 1; x < width; x++) {
-				const i = (y * width + x) * 4;
-				sum += Math.abs(lum(i) - lum(i - 4));
-				count++;
-			}
-		}
-		return sum / count;
-	}, `data:image/png;base64,${png.toString('base64')}`);
-}
 
 test.describe('hero', () => {
 	test('shows the site name, the role line and the bio over the sky', async ({ page }) => {

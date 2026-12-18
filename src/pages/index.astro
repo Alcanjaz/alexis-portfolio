@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Sky from '../components/Sky.astro';
+import About from '../components/About.astro';
 import PostEntry from '../components/PostEntry.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { BLOG_ENABLED, SITE } from '../site.config';
@@ -17,6 +18,8 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 			<p class="hero__bio">{SITE.bio}</p>
 		</div>
 	</section>
+
+	<About />
 
 	{
 		BLOG_ENABLED && (
