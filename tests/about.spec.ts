@@ -1,27 +1,29 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ABOUT_INTRO, SITE } from '../src/site.config';
-import { expectTheme, texture, themeToggle as toggle } from './site';
+import { expectTheme, texture, THEMES, themeToggle as toggle, type Theme } from './site';
 
 const about = (page: Page) => page.getByRole('region', { name: 'Sobre mí' });
 const introNote = (page: Page) => about(page).getByRole('article', { name: ABOUT_INTRO.heading });
 const print = (page: Page) => about(page).getByTestId('print');
 const nightPrint = (page: Page) => about(page).getByTestId('print-night');
 
+type Watched = { __reprints: number; __sameWindow?: boolean };
+
 // rAF-driven, so it never shows up in getAnimations(): the print flags itself while it runs.
 async function watchReprints(page: Page) {
 	await page.evaluate(() => {
-		const w = window as unknown as { __reprints: number };
-		w.__reprints = 0;
+		const watched = window as unknown as Watched;
+		watched.__reprints = 0;
 		new MutationObserver((records) => {
 			for (const record of records) {
-				if ((record.target as Element).hasAttribute('data-reprinting')) w.__reprints++;
+				if ((record.target as Element).hasAttribute('data-reprinting')) watched.__reprints++;
 			}
 		}).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-reprinting'] });
 	});
 }
-const reprintCount = (page: Page) => page.evaluate(() => (window as unknown as { __reprints: number }).__reprints);
+const reprintCount = (page: Page) => page.evaluate(() => (window as unknown as Watched).__reprints);
 
-async function expectPrintAtRest(page: Page, theme: 'light' | 'dark') {
+async function expectPrintAtRest(page: Page, theme: Theme) {
 	await expect(print(page)).not.toHaveAttribute('data-reprinting', { timeout: 1000 });
 	await expect(nightPrint(page)).not.toHaveAttribute('style');
 	await expect(nightPrint(page)).toHaveCSS('opacity', theme === 'dark' ? '1' : '0');
@@ -59,7 +61,7 @@ test.describe('about section', () => {
 	});
 
 	test.describe('the print follows the theme on first paint', () => {
-		for (const theme of ['light', 'dark'] as const) {
+		for (const theme of THEMES) {
 			test(theme, async ({ page }) => {
 				await page.emulateMedia({ colorScheme: theme });
 				await page.goto('/');
@@ -108,15 +110,15 @@ test.describe('about section', () => {
 		expect(await reprintCount(page)).toBe(0);
 	});
 
-	test('navigating back to home does not reprint', async ({ page }) => {
+	test('a ClientRouter navigation to home does not reprint', async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
 		await page.goto('/');
-		await page.evaluate(() => ((window as unknown as { __sameWindow: boolean }).__sameWindow = true));
+		await page.evaluate(() => ((window as unknown as Watched).__sameWindow = true));
 		await watchReprints(page);
 
 		await page.getByRole('banner').getByRole('link', { name: SITE.handle }).click();
 		await expect(introNote(page)).toBeVisible();
-		expect(await page.evaluate(() => (window as unknown as { __sameWindow?: boolean }).__sameWindow)).toBe(true);
+		expect(await page.evaluate(() => (window as unknown as Watched).__sameWindow)).toBe(true);
 		await expectTheme(page, 'dark');
 		await expectPrintAtRest(page, 'dark');
 		expect(await reprintCount(page)).toBe(0);
