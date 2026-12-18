@@ -74,17 +74,17 @@ const receiptClip = `polygon(${[
 
 	.note[data-depth="1"] {
 		z-index: 5;
-		transform: translate(0.75rem, 1.75rem) rotate(0.8deg);
+		transform: translate(0.75rem, 1.5rem) rotate(0.8deg);
 	}
 
 	.note[data-depth="2"] {
 		z-index: 4;
-		transform: translate(-0.75rem, 3.5rem) rotate(-0.9deg);
+		transform: translate(-0.75rem, 3rem) rotate(-0.9deg);
 	}
 
 	.note:is([data-depth="3"], [data-depth="4"], [data-depth="5"]) {
 		z-index: 3;
-		transform: translate(0.5rem, 5.25rem) rotate(0.5deg);
+		transform: translate(0.5rem, 4.5rem) rotate(0.5deg);
 	}
 
 	.note:is([data-depth="4"], [data-depth="5"]) {
@@ -188,7 +188,7 @@ const receiptClip = `polygon(${[
 		--paper: var(--receipt);
 		--tilt: -0.8deg;
 		--tab-x: 1.25rem;
-		width: min(100%, 24rem);
+		width: min(100%, 26rem);
 		justify-self: center;
 		/* Clipped by its zig-zag edges, so a shadow would be cut off. */
 		box-shadow: none;
@@ -215,7 +215,7 @@ const receiptClip = `polygon(${[
 		--rule-strong: var(--sticky-rule);
 		--tilt: 1.2deg;
 		--tab-x: 1.25rem;
-		width: min(100%, 24rem);
+		width: min(100%, 22rem);
 		aspect-ratio: 1;
 		justify-self: center;
 		/* Its corner curls up: the shadow is deeper under the bottom-right corner. */
@@ -227,7 +227,7 @@ const receiptClip = `polygon(${[
 
 	.note--postcard {
 		--paper: var(--postcard);
-		width: min(100%, 44rem);
+		width: min(100%, 40rem);
 		aspect-ratio: 3 / 2;
 		justify-self: center;
 		--tilt: -0.6deg;

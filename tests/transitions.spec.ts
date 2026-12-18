@@ -129,7 +129,7 @@ test('home’s navbar is see-through over the sky after navigating back to home'
 	await page.goto('/blog');
 	await watchNavigation(page);
 
-	await page.getByRole('banner').getByRole('link', { name: SITE.handle }).click();
+	await page.getByRole('banner').getByRole('link', { name: SITE.title }).click();
 	await expect(page).toHaveURL('/');
 	expect(await stayedInSameWindow(page)).toBe(true);
 	await expect(page.locator('html')).toHaveAttribute('data-at-top', '');

@@ -39,7 +39,7 @@ for (const { name, path } of LONG_PAGES) {
 
 		const box = (await navbar(page).boundingBox())!;
 		expect(Math.abs(box.y)).toBeLessThanOrEqual(1);
-		await expect(navbar(page).getByRole('link', { name: SITE.handle })).toBeInViewport();
+		await expect(navbar(page).getByRole('link', { name: SITE.title })).toBeInViewport();
 		if (BLOG_ENABLED) await expect(navbar(page).getByRole('link', { name: 'Blog' })).toBeInViewport();
 		await expect(themeToggle(page)).toBeInViewport();
 	});
@@ -72,11 +72,11 @@ for (const theme of THEMES) {
 	});
 }
 
-test('handle and Blog on the left, toggle on the right, aligned to the content edges', async ({ page }) => {
+test('logo and Blog on the left, toggle on the right, aligned to the content edges', async ({ page }) => {
 	skipWithoutBlog();
 	await page.goto(postPath(SAMPLE_ARTICLE.slug));
 
-	const handle = (await navbar(page).getByRole('link', { name: SITE.handle }).boundingBox())!;
+	const home = (await navbar(page).getByRole('link', { name: SITE.title }).boundingBox())!;
 	const blog = (await navbar(page).getByRole('link', { name: 'Blog' }).boundingBox())!;
 	const toggle = (await themeToggle(page).boundingBox())!;
 	const title = (await page.getByRole('heading', { level: 1, name: SAMPLE_ARTICLE.title }).boundingBox())!;
@@ -84,13 +84,13 @@ test('handle and Blog on the left, toggle on the right, aligned to the content e
 	const contentLeft = title.x;
 	const contentRight = pageWidth - title.x;
 
-	expect(Math.abs(handle.x - contentLeft)).toBeLessThanOrEqual(1);
-	expect(blog.x).toBeGreaterThan(handle.x + handle.width);
-	expect(blog.x - (handle.x + handle.width)).toBeLessThan(NEAR);
+	expect(Math.abs(home.x - contentLeft)).toBeLessThanOrEqual(1);
+	expect(blog.x).toBeGreaterThan(home.x + home.width);
+	expect(blog.x - (home.x + home.width)).toBeLessThan(NEAR);
 	expect(Math.abs(toggle.x + toggle.width - contentRight)).toBeLessThanOrEqual(1);
 
 	const centre = (b: { y: number; height: number }) => b.y + b.height / 2;
-	expect(Math.abs(centre(handle) - centre(toggle))).toBeLessThanOrEqual(2);
+	expect(Math.abs(centre(home) - centre(toggle))).toBeLessThanOrEqual(2);
 	expect(Math.abs(centre(blog) - centre(toggle))).toBeLessThanOrEqual(2);
 });
 
@@ -109,4 +109,20 @@ test("going to an article heading's anchor leaves the heading fully visible belo
 	const below = bar.y + bar.height;
 	expect(box.y).toBeGreaterThanOrEqual(below);
 	expect(box.y - below).toBeLessThan(NEAR);
+});
+
+test('the home link is the stamp logo, an "A" on the sky, named for assistive tech', async ({ page }) => {
+	await page.goto('/');
+	const home = navbar(page).getByRole('link', { name: SITE.title, exact: true });
+	await expect(home).toBeVisible();
+	const logo = home.getByTestId('logo');
+	await expect(logo).toBeVisible();
+	await expect(logo).toHaveText('A');
+	await expect(logo).toHaveAttribute('aria-hidden', 'true');
+
+	const [logoBox, homeBox] = [(await logo.boundingBox())!, (await home.boundingBox())!];
+	expect(Math.abs(logoBox.x - homeBox.x)).toBeLessThanOrEqual(1);
+	// Taller than wide, like a stamp, and fits the bar.
+	expect(logoBox.height).toBeGreaterThan(logoBox.width);
+	expect(logoBox.height).toBeLessThan((await navbar(page).boundingBox())!.height);
 });

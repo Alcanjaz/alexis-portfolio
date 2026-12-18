@@ -110,7 +110,9 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 	   notes peeking out underneath. */
 	.about__pile {
 		display: grid;
-		padding-bottom: 5.5rem;
+		/* The notes' z-indexes stay inside the pile, so the sticky navbar still passes over it. */
+		isolation: isolate;
+		padding-bottom: 4.75rem;
 		/* Sideways swipes shuffle; vertical ones still scroll the page. */
 		touch-action: pan-y;
 	}

@@ -34,9 +34,9 @@ for (const { name, path } of PAGES) {
 
 		test('lines up with the shared content width and sits at the bottom of the page', async ({ page }) => {
 			await page.goto(path);
-			const handle = (await navbar(page).getByRole('link', { name: SITE.handle }).boundingBox())!;
+			const home = (await navbar(page).getByRole('link', { name: SITE.title }).boundingBox())!;
 			const year = (await footer(page).getByText(COPYRIGHT).boundingBox())!;
-			expect(Math.abs(year.x - handle.x)).toBeLessThanOrEqual(1);
+			expect(Math.abs(year.x - home.x)).toBeLessThanOrEqual(1);
 
 			const { bottom, pageBottom } = await footer(page).evaluate((el) => ({
 				bottom: el.getBoundingClientRect().bottom + window.scrollY,

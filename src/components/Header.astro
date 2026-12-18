@@ -1,4 +1,5 @@
 ---
+import Stamp from './Stamp.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { BLOG_ENABLED, SITE } from '../site.config';
 
@@ -12,7 +13,9 @@ const { overSky = false } = Astro.props;
 <header class="site-header" data-over-sky={overSky || undefined}>
 	<div class="site-header__inner content-width">
 		<div class="site-header__group">
-			<a href="/" class="site-header__handle">{SITE.handle}</a>
+			<a href="/" class="site-header__home" aria-label={SITE.title}>
+				<Stamp class="site-header__stamp" letter="A" data-testid="logo" />
+			</a>
 			{BLOG_ENABLED && <a href="/blog" class="site-header__link text-label">Blog</a>}
 		</div>
 		<ThemeToggle />
@@ -67,11 +70,18 @@ const { overSky = false } = Astro.props;
 		white-space: nowrap;
 	}
 
-	.site-header__handle {
-		font-family: var(--font-display);
-		font-size: 1.125rem;
-		text-decoration: none;
-		color: var(--text-primary);
+	/* The home link is just the stamp logo; the link is named by aria-label. */
+	.site-header__home {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	/* The postcard's stamp, small, with an A printed on it. */
+	.site-header__stamp {
+		--stamp-perf: 0.34rem;
+		width: 1.9rem;
+		height: 2.35rem;
+		font-size: 1.05rem;
 	}
 
 	.site-header__link {

@@ -115,7 +115,7 @@ test.describe('about section', () => {
 		await page.evaluate(() => ((window as unknown as Watched).__sameWindow = true));
 		await watchReprints(page);
 
-		await page.getByRole('banner').getByRole('link', { name: SITE.handle }).click();
+		await page.getByRole('banner').getByRole('link', { name: SITE.title }).click();
 		await expect(introNote(page)).toBeVisible();
 		expect(await page.evaluate(() => (window as unknown as Watched).__sameWindow)).toBe(true);
 		await expectTheme(page, 'dark');

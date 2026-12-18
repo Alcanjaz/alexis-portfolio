@@ -1,6 +1,5 @@
 export const SITE = {
   title: 'Alexis Schmoker',
-  handle: '@tu-handle',
   role: 'Senior Fullstack Engineer · Córdoba, AR · Forté Group',
   description: 'Alexis Schmoker — fullstack engineer con foco en frontend: React, TypeScript, Node y desarrollo asistido por IA.',
   bio: 'Más de 7 años construyendo frontend y backend para clientes de aviación, telecomunicaciones y salud. Ahora diseño skills para agentes de IA y quality guardrails que hacen que ese código se pueda mergear tranquilo.'

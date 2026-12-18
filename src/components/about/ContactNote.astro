@@ -1,14 +1,12 @@
 ---
 // Note 6: a postcard. Message on the left, the email on the address lines, a sky stamp top right.
 import Note from './Note.astro';
-import { HERO_SKY, toBackground } from '../../lib/arch-art';
+import Stamp from '../Stamp.astro';
 import { ABOUT_CONTACT, CONTACT } from '../../site.config';
 
 interface Props {
 	depth: number;
 }
-
-const sky = toBackground(HERO_SKY);
 ---
 
 <Note paper="postcard" headingId="about-contact-heading" edgeLabel={ABOUT_CONTACT.edgeLabel} depth={Astro.props.depth}>
@@ -18,10 +16,7 @@ const sky = toBackground(HERO_SKY);
 			{ABOUT_CONTACT.lines.map((line) => <p class="text-body line">{line}</p>)}
 		</div>
 		<div class="address">
-			<div class="stamp" aria-hidden="true">
-				<div class="stamp__sky" style={{ background: sky }}></div>
-				<span class="stamp__postmark"></span>
-			</div>
+			<Stamp class="stamp" postmark />
 			<p class="address__line">
 				<a class="email" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
 			</p>
@@ -59,34 +54,9 @@ const sky = toBackground(HERO_SKY);
 	}
 
 	.stamp {
-		position: relative;
+		--stamp-paper: var(--paper);
 		align-self: flex-end;
-		width: 4.5rem;
-		height: 5.5rem;
-		padding: 0.3rem;
-		background: var(--paper);
-		/* Perforated edge: a row of bites along every side. */
-		mask:
-			radial-gradient(circle at center, transparent 0.21rem, #000 0.23rem) -0.3rem -0.3rem / 0.6rem 0.6rem round,
-			linear-gradient(#000 0 0) center / calc(100% - 0.5rem) calc(100% - 0.5rem) no-repeat;
-		filter: drop-shadow(0 1px 1px rgba(26, 20, 16, 0.2));
-	}
-
-	.stamp__sky {
-		width: 100%;
-		height: 100%;
-	}
-
-	/* A postmark ring, half on the stamp and half on the card. */
-	.stamp__postmark {
-		position: absolute;
-		left: -1.6rem;
-		top: 1.6rem;
-		width: 3.4rem;
-		height: 3.4rem;
-		border: 2px solid var(--ink);
-		border-radius: 50%;
-		opacity: 0.4;
+		color: var(--ink);
 	}
 
 	.address__line {

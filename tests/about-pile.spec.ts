@@ -201,6 +201,36 @@ test.describe('the pile of notes', () => {
 		expect(postcard.width).toBeGreaterThan(postcard.height);
 	});
 
+	test('on a desktop screen the whole pile and its controls fit below the navbar', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'a phone scrolls through the taller notes');
+		await page.goto('/');
+		await page.evaluate(() => document.fonts.ready);
+		const room = page.viewportSize()!.height - (await page.getByRole('banner').boundingBox())!.height;
+		const span = await about(page).evaluate((section) => {
+			const notes = [...section.querySelectorAll('article')].map((note) => note.getBoundingClientRect());
+			const print = section.querySelector('[data-testid="print"]')!.getBoundingClientRect();
+			const controls = section.querySelector('button')!.getBoundingClientRect();
+			return controls.bottom - Math.min(print.top, ...notes.map((note) => note.top));
+		});
+		// With some breathing room above and below.
+		expect(span).toBeLessThanOrEqual(room - 48);
+	});
+
+	test('the navbar stays above the notes when they scroll under it', async ({ page }) => {
+		await page.goto('/');
+		const header = (await page.getByRole('banner').boundingBox())!;
+		// Scroll so the top of the pile sits right under the middle of the navbar.
+		await about(page).evaluate((section, headerMiddle) => {
+			const top = section.querySelector('article')!.getBoundingClientRect().top;
+			window.scrollBy(0, top + 60 - headerMiddle);
+		}, header.y + header.height / 2);
+		const inBanner = await page.evaluate(
+			({ x, y }) => !!document.elementFromPoint(x, y)?.closest('header'),
+			{ x: header.x + header.width / 2, y: header.y + header.height / 2 }
+		);
+		expect(inBanner).toBe(true);
+	});
+
 	test('a shuffle takes about a third of a second', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto('/');
