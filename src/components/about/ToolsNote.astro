@@ -1,0 +1,83 @@
+---
+// Note 4: graph paper with the stack in groups. A tick marks the tools in daily use.
+import Note from './Note.astro';
+import { ABOUT_TOOLS } from '../../site.config';
+
+interface Props {
+	depth: number;
+}
+---
+
+<Note paper="graph" headingId="about-tools-heading" edgeLabel={ABOUT_TOOLS.edgeLabel} depth={Astro.props.depth}>
+	<div class="tools">
+		<h2 id="about-tools-heading" class="text-h2 heading">{ABOUT_TOOLS.heading}</h2>
+		<div class="groups">
+			{
+				ABOUT_TOOLS.groups.map((group) => (
+					<div class="group">
+						<h3 class="text-label group__name">{group.name}</h3>
+						<ul class="group__tools">
+							{group.tools.map((tool) => (
+								<li class:list={['tool', { 'tool--daily': tool.daily }]}>
+									{tool.name}
+									{tool.daily && <span class="tick" aria-hidden="true">✓</span>}
+									{tool.daily && <span class="sr-only"> ({ABOUT_TOOLS.dailyLabel})</span>}
+								</li>
+							))}
+						</ul>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</Note>
+
+<style>
+	.tools {
+		padding: 2rem 2.5rem 3.5rem;
+	}
+
+	.heading {
+		margin: 0;
+	}
+
+	.groups {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+		gap: 1.5rem 2rem;
+		margin-top: 1.75rem;
+	}
+
+	.group__name {
+		margin: 0;
+		color: var(--muted);
+	}
+
+	.group__tools {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 16px;
+		line-height: 1.6;
+	}
+
+	.tool--daily {
+		font-weight: 600;
+	}
+
+	.tick {
+		margin-left: 0.35rem;
+		color: var(--accent);
+	}
+
+	@media (max-width: 47.999rem) {
+		.tools {
+			padding: 1.5rem 1.5rem 3.5rem;
+		}
+
+		.groups {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 1.25rem 1rem;
+		}
+	}
+</style>

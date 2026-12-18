@@ -36,6 +36,8 @@ export const HOME_POSTS = PUBLISHED_POSTS.slice(0, 3);
 
 export const ROW_POST = PUBLISHED_POSTS[1];
 
+export const aboutSection = (page: Page) => page.getByRole('region', { name: 'Sobre mí' });
+
 export const latestPosts = (page: Page) => page.getByRole('region', { name: 'Últimos artículos' });
 
 export const postEntry = (scope: Page | Locator, title: string) => scope.getByRole('article', { name: title, exact: true });

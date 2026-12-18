@@ -1,368 +1,290 @@
 ---
-// "Sobre mí": the top note of the pile, a ruled sheet with a hand-cut print taped to it.
-// The print has a day copy and a night copy; CSS shows the one matching the theme (no JS needed
-// at rest), and the script below reprints it grain by grain when the visitor toggles the theme.
-import Grain from './Grain.astro';
-import { HERO_SKY, toBackground } from '../lib/arch-art';
+// "Sobre mí": a pile of six notes, the portrait sheet on top. The visitor shuffles through them like
+// a deck. All notes stay in the HTML and the accessibility tree in content order; the deck script
+// only changes which one is on top (`data-depth`), and CSS maps depth to a pose.
+import IntroNote from './about/IntroNote.astro';
+import NowNote from './about/NowNote.astro';
+import CareerNote from './about/CareerNote.astro';
+import ToolsNote from './about/ToolsNote.astro';
+import WorkNote from './about/WorkNote.astro';
+import ContactNote from './about/ContactNote.astro';
 import { ABOUT_INTRO } from '../site.config';
 
-const PHOTO = { src: '/about/alexis-cutout.webp', width: 720, height: 1198 };
-const sky = toBackground(HERO_SKY);
-
-// Three scissor edges, slightly off-square, and a torn bottom. Fixed seed: the same edge on every build.
-let seed = 11;
-const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const torn: string[] = [];
-for (let x = 99.4; x >= 0.6; x -= 3.2) torn.push(`${x.toFixed(1)}% ${(93 + rand() * 4).toFixed(2)}%`);
-const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
+const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote];
 ---
 
 <section class="about content-width" aria-label="Sobre mí">
-	<div class="about__deck">
-		<article class="note note--intro" aria-labelledby="about-intro-heading">
-			<div class="note__text">
-				<p class="text-label note__label">{ABOUT_INTRO.label}</p>
-				<h2 id="about-intro-heading" class="text-h1 note__heading">{ABOUT_INTRO.heading}</h2>
-				<p class="text-quote note__quote">{ABOUT_INTRO.quote}</p>
-				<p class="text-body note__bio">{ABOUT_INTRO.bio}</p>
-			</div>
+	<svg class="about__defs" width="0" height="0" aria-hidden="true" focusable="false">
+		<!-- Long, thin streaks of warm brown: paper fibres, multiplied over the print and every note. -->
+		<filter id="about-fibres" color-interpolation-filters="sRGB">
+			<feTurbulence type="fractalNoise" baseFrequency="0.015 0.35" numOctaves="2" seed="7" />
+			<feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.25  3 0 0 0 -1.6" />
+		</filter>
+	</svg>
 
-			<div class="print" data-print data-testid="print">
-				<div class="print__paper" style={{ clipPath: clip }}>
-					<div class="print__copy print__copy--day">
-						<div class="print__sky" style={{ background: sky }} aria-hidden="true"></div>
-						<img class="print__photo" src={PHOTO.src} width={PHOTO.width} height={PHOTO.height} alt={ABOUT_INTRO.photoAlt} loading="lazy" decoding="async" />
-					</div>
-					<div class="print__copy print__copy--night" aria-hidden="true" data-print-night data-testid="print-night">
-						<div class="print__sky" style={{ background: sky }}></div>
-						<img class="print__photo" src={PHOTO.src} width={PHOTO.width} height={PHOTO.height} alt="" loading="lazy" decoding="async" />
-					</div>
-					<div class="print__texture" aria-hidden="true">
-						<svg class="print__fibres" focusable="false" preserveAspectRatio="none">
-							<rect width="100%" height="100%" filter="url(#about-fibres)" />
-						</svg>
-						<Grain />
-					</div>
-				</div>
-				<span class="tape tape--top" aria-hidden="true"></span>
-				<span class="tape tape--bottom" aria-hidden="true"></span>
+	<div class="about__deck" data-deck>
+		<div class="about__pile" data-pile>
+			{NOTES.map((Note, depth) => <Note depth={depth} />)}
+		</div>
 
-				<svg class="print__defs" width="0" height="0" aria-hidden="true" focusable="false">
-					<filter id="about-ink-day" color-interpolation-filters="sRGB">
-						<feColorMatrix type="saturate" values="0" />
-						<!-- --g-deep → --g3 → paper cream -->
-						<feComponentTransfer>
-							<feFuncR type="table" tableValues="0.118 0.937 0.984" />
-							<feFuncG type="table" tableValues="0.133 0.541 0.953" />
-							<feFuncB type="table" tableValues="0.400 0.408 0.902" />
-						</feComponentTransfer>
-					</filter>
-					<filter id="about-ink-night" color-interpolation-filters="sRGB">
-						<feColorMatrix type="saturate" values="0" />
-						<!-- #0e1138 → #6a2a5e → #e0603f → warm cream -->
-						<feComponentTransfer>
-							<feFuncR type="table" tableValues="0.055 0.416 0.878 1.000" />
-							<feFuncG type="table" tableValues="0.067 0.165 0.376 0.851" />
-							<feFuncB type="table" tableValues="0.220 0.369 0.247 0.659" />
-						</feComponentTransfer>
-					</filter>
-					<!-- Long, thin streaks of warm brown: paper fibres, multiplied over the print. -->
-					<filter id="about-fibres" color-interpolation-filters="sRGB">
-						<feTurbulence type="fractalNoise" baseFrequency="0.015 0.35" numOctaves="2" seed="7" />
-						<feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.25  3 0 0 0 -1.6" />
-					</filter>
-					<!-- Reprint mask: alpha = SLOPE · noise + offset. Only used while the script runs, and it sets the matrix. -->
-					<filter id="about-dissolve" color-interpolation-filters="sRGB">
-						<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" result="noise" />
-						<feColorMatrix in="noise" type="matrix" result="mask" data-dissolve-matrix />
-						<feComposite in="SourceGraphic" in2="mask" operator="in" />
-					</filter>
-				</svg>
-			</div>
-		</article>
+		<div class="about__controls" data-deck-controls>
+			<button type="button" class="about__button" data-deck-prev aria-label="Nota anterior">← anterior</button>
+			<p class="text-label about__counter" aria-live="polite" data-testid="counter" data-deck-counter>
+				<span aria-hidden="true">1 / {NOTES.length}</span>
+				<span class="sr-only">Nota 1 de {NOTES.length}: {ABOUT_INTRO.edgeLabel}</span>
+			</p>
+			<button type="button" class="about__button" data-deck-next aria-label="Siguiente nota">siguiente →</button>
+		</div>
 	</div>
+
+	<!-- Without JavaScript the deck can't be shuffled: lay the notes out one after another instead. -->
+	<noscript>
+		<style is:inline>
+			[data-pile] { row-gap: 3rem; }
+			[data-pile] > [data-note] { grid-area: auto !important; transform: rotate(var(--tilt)) !important; opacity: 1 !important; pointer-events: auto !important; }
+			[data-note-tab] { display: none; }
+			[data-deck-controls] { display: none !important; }
+		</style>
+	</noscript>
 </section>
 
 <style>
 	.about {
-		/* Sheet colours. The theme fade animates these, since they land on background-color and color. */
-		--sheet: #f6eedf;
-		--sheet-ink: #1a1410;
-		--sheet-muted: #6b5f52;
-		--sheet-accent: #9c4879;
-		--sheet-rule: rgba(84, 57, 143, 0.14);
+		/* Paper colours. The theme fade animates these, since they land on background-color and color. */
+		--ink: #1a1410;
+		--muted: #6b5f52;
+		/* The quote on the sheet and the ticks on the graph paper. */
+		--rule-strong: rgba(26, 20, 16, 0.32);
 		--fibre-opacity: 0.55;
 
+		--sheet: #f6eedf;
+		--accent: #9c4879;
+		--sheet-rule: rgba(84, 57, 143, 0.14);
+		--card: #fbf8f1;
+		--card-red: rgba(196, 72, 72, 0.5);
+		--card-rule: rgba(70, 110, 180, 0.2);
+		--receipt: #fffdf8;
+		--graph: #f3f5ef;
+		--graph-grid: rgba(30, 34, 102, 0.12);
+		--sticky: #f9c98f;
+		--sticky-ink: #1a1410;
+		--sticky-muted: #5a4634;
+		--sticky-rule: rgba(26, 20, 16, 0.35);
+		--postcard: #efe4cf;
+
 		padding-block: 6rem 5rem;
-		/* The tilt, the overhanging print and the tape must never widen the page. */
+		/* The tilts, the overhanging print and a note sliding off must never widen the page. */
 		overflow-x: clip;
 	}
 
 	:global([data-theme="dark"]) .about {
-		--sheet: #1a1d4e;
-		--sheet-ink: #fbf3e6;
-		--sheet-muted: #b9b3d6;
-		--sheet-accent: #f8b77a;
-		--sheet-rule: rgba(251, 243, 230, 0.08);
+		--ink: #fbf3e6;
+		--muted: #b9b3d6;
+		--rule-strong: rgba(251, 243, 230, 0.3);
 		--fibre-opacity: 0.3;
+
+		--sheet: #1a1d4e;
+		--accent: #f8b77a;
+		--sheet-rule: rgba(251, 243, 230, 0.08);
+		--card: #22254f;
+		--card-red: rgba(248, 183, 122, 0.35);
+		--card-rule: rgba(251, 243, 230, 0.08);
+		--receipt: #2a2340;
+		--graph: #182046;
+		--graph-grid: rgba(251, 243, 230, 0.07);
+		--sticky: #6a2a5e;
+		--sticky-ink: #fbf3e6;
+		--sticky-muted: #ecd3e2;
+		--sticky-rule: rgba(251, 243, 230, 0.35);
+		--postcard: #1f1b3f;
 	}
 
-	/* One grid cell: the pile's notes will stack here. */
-	.about__deck {
-		display: grid;
-	}
-
-	.note {
-		grid-area: 1 / 1;
-		min-width: 0;
-	}
-
-	.note--intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 20rem;
-		gap: 3rem;
-		align-items: start;
-		padding: 2.5rem 3rem 3rem;
-		background-color: var(--sheet);
-		/* Faint ruled lines every 32 px. */
-		background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--sheet-rule) 31px 32px);
-		color: var(--sheet-ink);
-		transform: rotate(-0.4deg);
-		box-shadow:
-			0 1px 2px rgba(26, 20, 16, 0.08),
-			0 14px 32px -14px rgba(26, 20, 16, 0.35);
-	}
-
-	.note__label {
-		margin: 0;
-		color: var(--sheet-muted);
-	}
-
-	.note__heading {
-		margin: 1rem 0 0;
-	}
-
-	.note__quote {
-		margin: 1.5rem 0 0;
-		max-width: 30rem;
-		color: var(--sheet-accent);
-	}
-
-	.note__bio {
-		margin: 1.25rem 0 0;
-		max-width: 36rem;
-	}
-
-	/* Print */
-
-	.print {
-		position: relative;
-		margin-top: -4rem;
-		transform: rotate(2.5deg);
-		/* On the parent of the clipped paper, so the shadow follows the cut and torn edges. */
-		filter: drop-shadow(0 6px 8px rgba(26, 20, 16, 0.28));
-	}
-
-	.print__paper {
-		position: relative;
-		aspect-ratio: 3 / 4;
-		overflow: hidden;
-	}
-
-	.print__copy {
-		position: absolute;
-		inset: 0;
-		overflow: hidden;
-	}
-
-	/* Each copy pins its own sky palette (the same values as the global themes in global.css),
-	   so both prints can exist at once while the photo is reprinted. */
-	.print__copy--day {
-		--g-deep: #1e2266;
-		--g1: #54398f;
-		--g2: #b2548a;
-		--g3: #ef8a68;
-		--g4: #f8b77a;
-		--g5: #ffe08a;
-		filter: url(#about-ink-day) contrast(1.08);
-	}
-
-	.print__copy--night {
-		--g-deep: #0e1138;
-		--g1: #2c1d55;
-		--g2: #6a2a5e;
-		--g3: #b8414c;
-		--g4: #e0603f;
-		--g5: #ff9a4a;
-		filter: url(#about-ink-night) contrast(1.08);
-		opacity: 0;
-	}
-
-	:global([data-theme="dark"]) .print__copy--night {
-		opacity: 1;
-	}
-
-	.print__sky {
-		position: absolute;
-		inset: 0;
-	}
-
-	.print__photo {
-		position: absolute;
-		left: 9%;
-		top: 6%;
-		width: 82%;
-		height: auto;
-		max-width: none;
-	}
-
-	.print__texture {
-		position: absolute;
-		inset: 0;
-		overflow: hidden;
-		pointer-events: none;
-	}
-
-	.print__fibres {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		mix-blend-mode: multiply;
-		opacity: var(--fibre-opacity);
-	}
-
-	.print__defs {
+	.about__defs {
 		position: absolute;
 		width: 0;
 		height: 0;
 		overflow: hidden;
 	}
 
-	.tape {
-		position: absolute;
-		width: 5.5rem;
-		height: 1.6rem;
-		background: rgba(248, 183, 122, 0.6);
-		/* Slightly ragged, torn-off ends. */
-		clip-path: polygon(0 10%, 3% 0, 97% 6%, 100% 0, 98% 35%, 100% 62%, 97% 100%, 4% 92%, 0 100%, 2% 58%, 0 30%);
+	/* One grid cell for all six notes: the pile never changes height when shuffled. Bottom room for the
+	   notes peeking out underneath. */
+	.about__pile {
+		display: grid;
+		padding-bottom: 5.5rem;
+		/* Sideways swipes shuffle; vertical ones still scroll the page. */
+		touch-action: pan-y;
 	}
 
-	.tape--top {
-		top: -0.4rem;
-		left: -1.9rem;
-		transform: rotate(-38deg);
+	.about__pile > :global([data-note][data-depth="0"]) {
+		cursor: pointer;
 	}
 
-	.tape--bottom {
-		right: -1.9rem;
-		bottom: 0.6rem;
-		transform: rotate(-32deg);
+	.about__controls {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 1.5rem;
+		margin-top: 1.5rem;
+	}
+
+	.about__counter {
+		margin: 0;
+		min-width: 4rem;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.about__button {
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--line);
+		border-radius: 0;
+		background: transparent;
+		color: var(--text-primary);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		letter-spacing: 0.06em;
+		cursor: pointer;
+	}
+
+	.about__button:hover {
+		border-color: var(--text-secondary);
 	}
 
 	@media (max-width: 47.999rem) {
 		.about {
 			padding-block: 3rem 4rem;
 		}
-
-		.note--intro {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 2.5rem;
-			padding: 2rem 1.5rem 2.5rem;
-		}
-
-		.print {
-			justify-self: center;
-			width: min(80%, 16rem);
-			margin-top: 0;
-		}
 	}
 </style>
 
 <script>
-	// Reprints the photo grain by grain when the visitor toggles the theme: a noise-threshold mask
-	// on the night copy, alpha = SLOPE · noise + offset, with the offset moved every frame.
-	// JS rather than a CSS transition: during a toggle the theme fade sets `transition: … !important`
-	// on every element. rAF rather than WAAPI, so it never shows in getAnimations().
-	const DURATION = 450; // ms. The page fade is 250 ms; the reprint finishing a little later reads as deliberate.
-	const SLOPE = 14;
-	// fractalNoise (baseFrequency 0.55, 2 octaves) spans roughly 0.15–0.85:
-	const OFFSET_HIDDEN = -SLOPE * 0.88;
-	const OFFSET_SHOWN = 1 - SLOPE * 0.12;
-	const NIGHT_FILTER = 'url(#about-ink-night) contrast(1.08) url(#about-dissolve)';
+	// The deck: which note is on top. Each note gets `data-depth` (0 on top) and CSS maps depth to a pose.
+	// The shuffle is animated with WAAPI between the poses CSS gives before and after the change, so a
+	// fast click can finish() the running shuffle and start the next one from a clean, at-rest pile.
+	const DURATION = 350; // ms
+	const EASE_OUT = 'cubic-bezier(0.2, 0.7, 0.3, 1)';
+	// Where the moving note is when it changes layer: slid off to the right, clear of the pile.
+	const OFF_PILE = 'translateX(110%) rotate(6deg)';
+	const OFF_PILE_AT = 0.45;
+	const SWIPE_DISTANCE = 60; // px
+	const FLICK_SPEED = 0.5; // px/ms, for a short, fast swipe
+	const FLICK_DISTANCE = 20; // px
+	// A swipe's touch can end in a click too: ignore clicks this soon after one.
+	const CLICK_AFTER_SWIPE = 400; // ms
 
-	type PrintParts = { print: HTMLElement; night: HTMLElement; dissolveMatrix: Element };
-
-	const root = document.documentElement;
 	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-	const isDark = () => root.getAttribute('data-theme') === 'dark';
-	const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-	let wasDark = isDark();
-	let running: PrintParts | undefined;
-	let frame = 0;
-	// How much of the night print shows: 0 by day, 1 by night.
-	let shown = wasDark ? 1 : 0;
+	type Pose = { transform: string; opacity: string };
+	const poseOf = (note: HTMLElement): Pose => {
+		const style = getComputedStyle(note);
+		return { transform: style.transform, opacity: style.opacity };
+	};
 
-	// Hands the print back to its CSS at-rest state.
-	function settle() {
-		cancelAnimationFrame(frame);
-		if (running) {
-			running.night.removeAttribute('style');
-			running.print.removeAttribute('data-reprinting');
-			running = undefined;
-		}
-		shown = isDark() ? 1 : 0;
+	// The moving note: off the pile to one side, it swaps layer (to the bottom on "next", to the top on
+	// "previous") and slides back into its new pose.
+	function tuckKeyframes(from: Pose, to: Pose, toBottom: boolean): Keyframe[] {
+		const [before, after] = toBottom ? [10, 0] : [0, 10];
+		return [
+			{ ...from, zIndex: before, easing: 'ease-in' },
+			{ transform: OFF_PILE, opacity: 1, zIndex: before, offset: OFF_PILE_AT },
+			{ transform: OFF_PILE, opacity: 1, zIndex: after, offset: OFF_PILE_AT, easing: EASE_OUT },
+			{ ...to, zIndex: after }
+		];
 	}
 
-	function reprint(target: PrintParts, toNight: boolean) {
-		// A toggle mid-reprint picks up from where the last one got to and heads the other way.
-		const from = running ? shown : toNight ? 0 : 1;
-		const to = toNight ? 1 : 0;
-		const duration = DURATION * Math.abs(to - from);
-		cancelAnimationFrame(frame);
-		if (running && running.print !== target.print) settle();
-		running = target;
+	function setUpDeck(deck: HTMLElement) {
+		const notes = [...deck.querySelectorAll<HTMLElement>('[data-pile] > [data-note]')];
+		const counter = deck.querySelector<HTMLElement>('[data-deck-counter]')!;
+		const prevButton = deck.querySelector<HTMLButtonElement>('[data-deck-prev]')!;
+		const nextButton = deck.querySelector<HTMLButtonElement>('[data-deck-next]')!;
+		const count = notes.length;
+		let topIndex = 0;
+		let running: Animation[] = [];
 
-		const paint = () => {
-			const offset = OFFSET_HIDDEN + (OFFSET_SHOWN - OFFSET_HIDDEN) * shown;
-			target.dissolveMatrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${SLOPE} 0 0 0 ${offset}`);
-		};
+		function render() {
+			notes.forEach((note, i) => {
+				const depth = (i - topIndex + count) % count;
+				note.dataset.depth = String(depth);
+				// Only the top note's links take part in Tab order.
+				for (const control of note.querySelectorAll('a[href], button')) {
+					if (depth === 0) control.removeAttribute('tabindex');
+					else control.setAttribute('tabindex', '-1');
+				}
+			});
+			const [visible, spoken] = counter.children;
+			visible.textContent = `${topIndex + 1} / ${count}`;
+			spoken.textContent = `Nota ${topIndex + 1} de ${count}: ${notes[topIndex].dataset.edgeLabel}`;
+		}
 
-		target.print.setAttribute('data-reprinting', '');
-		// Written as an attribute, not through `.style`: Chrome serialises CSSOM edits lazily and can
-		// bring back an empty `style=""` after settle() removes it.
-		target.night.setAttribute('style', `opacity: 1; filter: ${NIGHT_FILTER}`);
-		shown = from;
-		paint();
+		function shuffle(step: 1 | -1) {
+			// Every trigger counts: a shuffle still running jumps to its end before the next one starts.
+			for (const animation of running) animation.finish();
+			running = [];
 
-		const start = performance.now();
-		const tick = (now: number) => {
-			const t = duration > 0 ? Math.min(1, (now - start) / duration) : 1;
-			shown = from + (to - from) * easeInOut(t);
-			paint();
-			if (t < 1) frame = requestAnimationFrame(tick);
-			else settle();
-		};
-		frame = requestAnimationFrame(tick);
+			const moving = step === 1 ? notes[topIndex] : notes[(topIndex - 1 + count) % count];
+			const from = notes.map(poseOf);
+			topIndex = (topIndex + step + count) % count;
+			render();
+
+			// Focus on a note that just went under the pile would be lost: hand it to the controls.
+			const focused = document.activeElement;
+			if (focused && notes.some((note) => note !== notes[topIndex] && note.contains(focused))) (step === 1 ? nextButton : prevButton).focus();
+
+			if (reducedMotion.matches) return;
+			running = notes.map((note, i) => {
+				const to = poseOf(note);
+				const keyframes = note === moving ? tuckKeyframes(from[i], to, step === 1) : [from[i], { ...to }];
+				return note.animate(keyframes, { duration: DURATION, easing: note === moving ? 'linear' : EASE_OUT });
+			});
+		}
+
+		prevButton.addEventListener('click', () => shuffle(-1));
+		nextButton.addEventListener('click', () => shuffle(1));
+
+		deck.addEventListener('keydown', (event) => {
+			if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+			if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+			event.preventDefault();
+			shuffle(event.key === 'ArrowRight' ? 1 : -1);
+		});
+
+		const pile = deck.querySelector<HTMLElement>('[data-pile]')!;
+		let swipe: { id: number; x: number; y: number; time: number } | undefined;
+		let swipedAt = -Infinity;
+
+		pile.addEventListener('click', (event) => {
+			const target = event.target as Element;
+			// A tap that ended a swipe, a link or button on the note, or text being selected: not a shuffle.
+			if (event.timeStamp - swipedAt < CLICK_AFTER_SWIPE || target.closest('a, button')) return;
+			if (window.getSelection()?.toString()) return;
+			if (target.closest<HTMLElement>('[data-note]') === notes[topIndex]) shuffle(1);
+		});
+
+		// Sideways swipes on touch. The pile has `touch-action: pan-y`, so vertical drags still scroll the
+		// page (and end in pointercancel here).
+		pile.addEventListener('pointerdown', (event) => {
+			if (event.pointerType === 'mouse') return;
+			swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+		});
+		pile.addEventListener('pointercancel', () => (swipe = undefined));
+		pile.addEventListener('pointerup', (event) => {
+			if (!swipe || swipe.id !== event.pointerId) return;
+			const dx = Math.abs(event.clientX - swipe.x);
+			const dy = Math.abs(event.clientY - swipe.y);
+			const speed = dx / Math.max(1, event.timeStamp - swipe.time);
+			swipe = undefined;
+			if (dx <= dy) return;
+			if (dx >= SWIPE_DISTANCE || (dx >= FLICK_DISTANCE && speed >= FLICK_SPEED)) {
+				swipedAt = event.timeStamp;
+				shuffle(1);
+			}
+		});
+
+		render();
 	}
 
-	// Runs once for the whole visit (ClientRouter keeps <html>), so the print is looked up on each change.
-	new MutationObserver(() => {
-		const dark = isDark();
-		if (dark === wasDark) return;
-		wasDark = dark;
-
-		const print = document.querySelector<HTMLElement>('[data-print]');
-		const night = print?.querySelector<HTMLElement>('[data-print-night]');
-		const dissolveMatrix = print?.querySelector('[data-dissolve-matrix]');
-
-		// Only the visitor's own toggle animates: ClientRouter swaps reapply the theme without the fading flag.
-		const userToggle = root.hasAttribute('data-theme-fading');
-		if (!print || !night || !dissolveMatrix || !userToggle || reducedMotion.matches) {
-			settle();
-			return;
-		}
-		reprint({ print, night, dissolveMatrix }, dark);
-	}).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+	// ClientRouter swaps the page without rerunning this script: set up each new home page's deck.
+	document.addEventListener('astro:page-load', () => {
+		for (const deck of document.querySelectorAll<HTMLElement>('[data-deck]')) setUpDeck(deck);
+	});
 </script>

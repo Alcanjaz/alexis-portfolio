@@ -1,0 +1,60 @@
+---
+// Note 1: the ruled sheet with a greeting, a quote, the bio, and the portrait print taped on.
+import Note from './Note.astro';
+import Print from './Print.astro';
+import { ABOUT_INTRO } from '../../site.config';
+
+interface Props {
+	depth: number;
+}
+---
+
+<Note paper="sheet" headingId="about-intro-heading" edgeLabel={ABOUT_INTRO.edgeLabel} depth={Astro.props.depth}>
+	<div class="intro">
+		<div>
+			<p class="text-label label">{ABOUT_INTRO.label}</p>
+			<h2 id="about-intro-heading" class="text-h1 heading">{ABOUT_INTRO.heading}</h2>
+			<p class="text-quote quote">{ABOUT_INTRO.quote}</p>
+			<p class="text-body bio">{ABOUT_INTRO.bio}</p>
+		</div>
+		<Print />
+	</div>
+</Note>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 20rem;
+		gap: 3rem;
+		align-items: start;
+		padding: 2.5rem 3rem 3rem;
+	}
+
+	.label {
+		margin: 0;
+		color: var(--muted);
+	}
+
+	.heading {
+		margin: 1rem 0 0;
+	}
+
+	.quote {
+		margin: 1.5rem 0 0;
+		max-width: 30rem;
+		color: var(--accent);
+	}
+
+	.bio {
+		margin: 1.25rem 0 0;
+		max-width: 36rem;
+	}
+
+	@media (max-width: 47.999rem) {
+		.intro {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2.5rem;
+			padding: 2rem 1.5rem 3rem;
+		}
+	}
+</style>

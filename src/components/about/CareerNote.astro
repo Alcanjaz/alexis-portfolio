@@ -1,0 +1,101 @@
+---
+// Note 3: a long receipt with every job, newest first, and the total.
+import Note from './Note.astro';
+import { ABOUT_CAREER } from '../../site.config';
+
+interface Props {
+	depth: number;
+}
+---
+
+<Note paper="receipt" headingId="about-career-heading" edgeLabel={ABOUT_CAREER.edgeLabel} depth={Astro.props.depth}>
+	<div class="receipt">
+		<h2 id="about-career-heading" class="heading">{ABOUT_CAREER.heading}</h2>
+		<ol class="jobs">
+			{
+				ABOUT_CAREER.jobs.map((job) => (
+					<li class="job">
+						<span class="line">
+							<span>{job.dates}</span>
+							<span class="leader" aria-hidden="true"></span>
+							<span class="client">{job.client}</span>
+						</span>
+						<span class="what">{job.what}</span>
+					</li>
+				))
+			}
+		</ol>
+		<p class="line total">
+			<span>{ABOUT_CAREER.total.label}</span>
+			<span class="leader" aria-hidden="true"></span>
+			<span>{ABOUT_CAREER.total.value}</span>
+		</p>
+	</div>
+</Note>
+
+<style>
+	.receipt {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		box-sizing: border-box;
+		padding: 1.75rem 1.25rem 3.25rem;
+		font-family: var(--font-mono);
+		font-size: 13px;
+		line-height: 1.4;
+	}
+
+	.heading {
+		margin: 0;
+		padding-bottom: 0.75rem;
+		border-bottom: 1px dashed var(--rule-strong);
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 500;
+		letter-spacing: 0.14em;
+		text-align: center;
+		text-transform: uppercase;
+	}
+
+	.jobs {
+		margin: 1rem 0 1.25rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	.job + .job {
+		margin-top: 0.5rem;
+	}
+
+	/* Date and client on one line, joined by a dotted leader. */
+	.line {
+		display: flex;
+		align-items: baseline;
+		gap: 0.4rem;
+	}
+
+	.leader {
+		flex: 1;
+		min-width: 1rem;
+		border-bottom: 2px dotted var(--rule-strong);
+	}
+
+	.client {
+		text-align: right;
+	}
+
+	.what {
+		display: block;
+		color: var(--muted);
+	}
+
+	/* At the foot of the receipt, however tall the pile makes it. */
+	.total {
+		margin: auto 0 0;
+		padding-top: 0.75rem;
+		border-top: 1px dashed var(--rule-strong);
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+</style>

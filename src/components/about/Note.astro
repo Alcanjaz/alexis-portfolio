@@ -1,0 +1,222 @@
+---
+// One note in the "Sobre mí" pile: the paper (colour, rules, edges, fibres and grain), its pose in the
+// pile, and the edge tab that peeks out when it's underneath. The content goes in the slot.
+// Paper colours are custom properties set on the section in About.astro.
+import Grain from '../Grain.astro';
+
+export type Paper = 'sheet' | 'card' | 'receipt' | 'graph' | 'sticky' | 'postcard';
+
+interface Props {
+	paper: Paper;
+	headingId: string;
+	edgeLabel: string;
+	/** Position in the pile when the page loads: 0 is on top. */
+	depth: number;
+}
+
+const { paper, headingId, edgeLabel, depth } = Astro.props;
+
+// The receipt's torn-off top and bottom: a zig-zag of 2.5% teeth, 6 px deep.
+const TEETH = 40;
+const zigzag = (y: (down: boolean) => string) =>
+	Array.from({ length: TEETH + 1 }, (_, i) => `${((i * 100) / TEETH).toFixed(1)}% ${y(i % 2 === 1)}`);
+const receiptClip = `polygon(${[
+	...zigzag((down) => (down ? '0' : '6px')),
+	...zigzag((down) => (down ? '100%' : 'calc(100% - 6px)')).reverse()
+].join(', ')})`;
+---
+
+<article
+	class={`note note--${paper}`}
+	aria-labelledby={headingId}
+	data-note
+	data-edge-label={edgeLabel}
+	data-depth={depth}
+	style={paper === 'receipt' ? { clipPath: receiptClip } : undefined}
+>
+	<div class="note__texture" aria-hidden="true">
+		<svg class="note__fibres" focusable="false" preserveAspectRatio="none">
+			<rect width="100%" height="100%" filter="url(#about-fibres)" />
+		</svg>
+		<Grain />
+	</div>
+	<div class="note__body">
+		<slot />
+	</div>
+	<span class="note__tab" aria-hidden="true" data-note-tab>{edgeLabel}</span>
+</article>
+
+<style>
+	.note {
+		/* Every note shares the deck's one grid cell, so the pile is as tall as its tallest note. */
+		grid-area: 1 / 1;
+		position: relative;
+		isolation: isolate;
+		min-width: 0;
+		background-color: var(--paper);
+		color: var(--ink);
+		box-shadow:
+			0 1px 2px rgba(26, 20, 16, 0.08),
+			0 14px 32px -14px rgba(26, 20, 16, 0.35);
+		--tilt: 0deg;
+		--tab-x: 40%;
+	}
+
+	/* Poses. Depth 0 is the top of the pile; 3 and deeper sit exactly under each other, and only 0–3 show. */
+	.note[data-depth="0"] {
+		z-index: 6;
+		transform: rotate(var(--tilt));
+	}
+
+	.note[data-depth="1"] {
+		z-index: 5;
+		transform: translate(0.75rem, 1.75rem) rotate(0.8deg);
+	}
+
+	.note[data-depth="2"] {
+		z-index: 4;
+		transform: translate(-0.75rem, 3.5rem) rotate(-0.9deg);
+	}
+
+	.note:is([data-depth="3"], [data-depth="4"], [data-depth="5"]) {
+		z-index: 3;
+		transform: translate(0.5rem, 5.25rem) rotate(0.5deg);
+	}
+
+	.note:is([data-depth="4"], [data-depth="5"]) {
+		z-index: 2;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.note__texture {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	/* Fainter than on the print, and under the text, so the text stays crisp. */
+	.note__fibres {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		mix-blend-mode: multiply;
+		opacity: calc(var(--fibre-opacity) * 0.2);
+	}
+
+	.note__texture :global(.grain) {
+		opacity: 0.22;
+	}
+
+	.note__body {
+		height: 100%;
+	}
+
+	/* The label that peeks out from under the pile. Hidden on the top note, where the heading says it. */
+	.note__tab {
+		position: absolute;
+		left: var(--tab-x);
+		bottom: 0.3rem;
+		padding: 0.05rem 0.5rem;
+		border: 1px solid var(--rule-strong);
+		background-color: var(--paper);
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		line-height: 1.3;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.note[data-depth="0"] .note__tab {
+		visibility: hidden;
+	}
+
+	/* Papers */
+
+	.note--sheet {
+		--paper: var(--sheet);
+		--tilt: -0.4deg;
+		--tab-x: 6%;
+		/* Faint ruled lines every 32 px. */
+		background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--sheet-rule) 31px 32px);
+	}
+
+	.note--card {
+		--paper: var(--card);
+		--tilt: 0.5deg;
+		--tab-x: 26%;
+		/* A blank top band closed by one red rule, then faint blue rules. */
+		background-image:
+			linear-gradient(to bottom, transparent 0 5.5rem, var(--card-red) 5.5rem calc(5.5rem + 2px), transparent calc(5.5rem + 2px)),
+			repeating-linear-gradient(to bottom, transparent 0 calc(5.5rem + 29px), var(--card-rule) calc(5.5rem + 29px) calc(5.5rem + 30px), transparent calc(5.5rem + 30px)),
+			repeating-linear-gradient(to bottom, transparent 0 29px, var(--card-rule) 29px 30px);
+		background-size:
+			100% 100%,
+			100% 100%,
+			100% calc(100% - 5.5rem - 30px);
+		background-position:
+			0 0,
+			0 0,
+			0 calc(5.5rem + 30px);
+		background-repeat: no-repeat;
+	}
+
+	.note--receipt {
+		--paper: var(--receipt);
+		--tilt: -0.8deg;
+		--tab-x: 1.25rem;
+		width: min(100%, 24rem);
+		justify-self: center;
+		/* Clipped by its zig-zag edges, so a shadow would be cut off. */
+		box-shadow: none;
+	}
+
+	.note--receipt .note__tab {
+		bottom: calc(0.3rem + 6px);
+	}
+
+	.note--graph {
+		--paper: var(--graph);
+		--tilt: 0.3deg;
+		--tab-x: 46%;
+		background-image:
+			linear-gradient(to bottom, var(--graph-grid) 1px, transparent 1px),
+			linear-gradient(to right, var(--graph-grid) 1px, transparent 1px);
+		background-size: 8px 8px;
+	}
+
+	.note--sticky {
+		--paper: var(--sticky);
+		--ink: var(--sticky-ink);
+		--muted: var(--sticky-muted);
+		--rule-strong: var(--sticky-rule);
+		--tilt: 1.2deg;
+		--tab-x: 1.25rem;
+		width: min(100%, 30rem);
+		justify-self: center;
+		/* Its corner curls up: the shadow is deeper under the bottom-right corner. */
+		border-bottom-right-radius: 2.5rem 0.6rem;
+		box-shadow:
+			0 1px 2px rgba(26, 20, 16, 0.1),
+			10px 14px 18px -12px rgba(26, 20, 16, 0.45);
+	}
+
+	.note--postcard {
+		--paper: var(--postcard);
+		--tilt: -0.6deg;
+		--tab-x: 64%;
+	}
+
+	@media (max-width: 47.999rem) {
+		.note--card,
+		.note--graph,
+		.note--postcard {
+			--tab-x: 1.25rem;
+		}
+	}
+</style>

@@ -1,0 +1,270 @@
+---
+// Note 1's portrait: a hand-cut, taped print of the author in front of the hero sky. It has a day
+// copy and a night copy; CSS shows the one matching the theme (no JS needed at rest), and the script
+// below reprints it grain by grain when the visitor toggles the theme.
+import Grain from '../Grain.astro';
+import { HERO_SKY, toBackground } from '../../lib/arch-art';
+import { ABOUT_INTRO } from '../../site.config';
+
+const PHOTO = { src: '/about/alexis-cutout.webp', width: 720, height: 1198 };
+const sky = toBackground(HERO_SKY);
+
+// Three scissor edges, slightly off-square, and a torn bottom. Fixed seed: the same edge on every build.
+let seed = 11;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const torn: string[] = [];
+for (let x = 99.4; x >= 0.6; x -= 3.2) torn.push(`${x.toFixed(1)}% ${(93 + rand() * 4).toFixed(2)}%`);
+const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
+---
+
+<div class="print" data-print data-testid="print">
+	<div class="print__paper" style={{ clipPath: clip }}>
+		<div class="print__copy print__copy--day">
+			<div class="print__sky" style={{ background: sky }} aria-hidden="true"></div>
+			<img class="print__photo" src={PHOTO.src} width={PHOTO.width} height={PHOTO.height} alt={ABOUT_INTRO.photoAlt} loading="lazy" decoding="async" />
+		</div>
+		<div class="print__copy print__copy--night" aria-hidden="true" data-print-night data-testid="print-night">
+			<div class="print__sky" style={{ background: sky }}></div>
+			<img class="print__photo" src={PHOTO.src} width={PHOTO.width} height={PHOTO.height} alt="" loading="lazy" decoding="async" />
+		</div>
+		<div class="print__texture" aria-hidden="true">
+			<svg class="print__fibres" focusable="false" preserveAspectRatio="none">
+				<rect width="100%" height="100%" filter="url(#about-fibres)" />
+			</svg>
+			<Grain />
+		</div>
+	</div>
+	<span class="tape tape--top" aria-hidden="true"></span>
+	<span class="tape tape--bottom" aria-hidden="true"></span>
+
+	<svg class="print__defs" width="0" height="0" aria-hidden="true" focusable="false">
+		<filter id="about-ink-day" color-interpolation-filters="sRGB">
+			<feColorMatrix type="saturate" values="0" />
+			<!-- --g-deep → --g3 → paper cream -->
+			<feComponentTransfer>
+				<feFuncR type="table" tableValues="0.118 0.937 0.984" />
+				<feFuncG type="table" tableValues="0.133 0.541 0.953" />
+				<feFuncB type="table" tableValues="0.400 0.408 0.902" />
+			</feComponentTransfer>
+		</filter>
+		<filter id="about-ink-night" color-interpolation-filters="sRGB">
+			<feColorMatrix type="saturate" values="0" />
+			<!-- #0e1138 → #6a2a5e → #e0603f → warm cream -->
+			<feComponentTransfer>
+				<feFuncR type="table" tableValues="0.055 0.416 0.878 1.000" />
+				<feFuncG type="table" tableValues="0.067 0.165 0.376 0.851" />
+				<feFuncB type="table" tableValues="0.220 0.369 0.247 0.659" />
+			</feComponentTransfer>
+		</filter>
+		<!-- Reprint mask: alpha = SLOPE · noise + offset. Only used while the script runs, and it sets the matrix. -->
+		<filter id="about-dissolve" color-interpolation-filters="sRGB">
+			<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" result="noise" />
+			<feColorMatrix in="noise" type="matrix" result="mask" data-dissolve-matrix />
+			<feComposite in="SourceGraphic" in2="mask" operator="in" />
+		</filter>
+	</svg>
+</div>
+
+<style>
+	.print {
+		position: relative;
+		margin-top: -4rem;
+		transform: rotate(2.5deg);
+		/* On the parent of the clipped paper, so the shadow follows the cut and torn edges. */
+		filter: drop-shadow(0 6px 8px rgba(26, 20, 16, 0.28));
+	}
+
+	.print__paper {
+		position: relative;
+		aspect-ratio: 3 / 4;
+		overflow: hidden;
+	}
+
+	.print__copy {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+
+	/* Each copy pins its own sky palette (the same values as the global themes in global.css),
+	   so both prints can exist at once while the photo is reprinted. */
+	.print__copy--day {
+		--g-deep: #1e2266;
+		--g1: #54398f;
+		--g2: #b2548a;
+		--g3: #ef8a68;
+		--g4: #f8b77a;
+		--g5: #ffe08a;
+		filter: url(#about-ink-day) contrast(1.08);
+	}
+
+	.print__copy--night {
+		--g-deep: #0e1138;
+		--g1: #2c1d55;
+		--g2: #6a2a5e;
+		--g3: #b8414c;
+		--g4: #e0603f;
+		--g5: #ff9a4a;
+		filter: url(#about-ink-night) contrast(1.08);
+		opacity: 0;
+	}
+
+	:global([data-theme="dark"]) .print__copy--night {
+		opacity: 1;
+	}
+
+	.print__sky {
+		position: absolute;
+		inset: 0;
+	}
+
+	.print__photo {
+		position: absolute;
+		left: 9%;
+		top: 6%;
+		width: 82%;
+		height: auto;
+		max-width: none;
+	}
+
+	.print__texture {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.print__fibres {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		mix-blend-mode: multiply;
+		opacity: var(--fibre-opacity);
+	}
+
+	.print__defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
+
+	.tape {
+		position: absolute;
+		width: 5.5rem;
+		height: 1.6rem;
+		background: rgba(248, 183, 122, 0.6);
+		/* Slightly ragged, torn-off ends. */
+		clip-path: polygon(0 10%, 3% 0, 97% 6%, 100% 0, 98% 35%, 100% 62%, 97% 100%, 4% 92%, 0 100%, 2% 58%, 0 30%);
+	}
+
+	.tape--top {
+		top: -0.4rem;
+		left: -1.9rem;
+		transform: rotate(-38deg);
+	}
+
+	.tape--bottom {
+		right: -1.9rem;
+		bottom: 0.6rem;
+		transform: rotate(-32deg);
+	}
+
+	/* Centred below the text on phones (the intro note stacks to one column there). */
+	@media (max-width: 47.999rem) {
+		.print {
+			justify-self: center;
+			width: min(80%, 16rem);
+			margin-top: 0;
+		}
+	}
+</style>
+
+<script>
+	// Reprints the photo grain by grain when the visitor toggles the theme: a noise-threshold mask
+	// on the night copy, alpha = SLOPE · noise + offset, with the offset moved every frame.
+	// JS rather than a CSS transition: during a toggle the theme fade sets `transition: … !important`
+	// on every element. rAF rather than WAAPI, so it never shows in getAnimations().
+	const DURATION = 450; // ms. The page fade is 250 ms; the reprint finishing a little later reads as deliberate.
+	const SLOPE = 14;
+	// fractalNoise (baseFrequency 0.55, 2 octaves) spans roughly 0.15–0.85:
+	const OFFSET_HIDDEN = -SLOPE * 0.88;
+	const OFFSET_SHOWN = 1 - SLOPE * 0.12;
+	const NIGHT_FILTER = 'url(#about-ink-night) contrast(1.08) url(#about-dissolve)';
+
+	type PrintParts = { print: HTMLElement; night: HTMLElement; dissolveMatrix: Element };
+
+	const root = document.documentElement;
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const isDark = () => root.getAttribute('data-theme') === 'dark';
+	const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
+	let wasDark = isDark();
+	let running: PrintParts | undefined;
+	let frame = 0;
+	// How much of the night print shows: 0 by day, 1 by night.
+	let shown = wasDark ? 1 : 0;
+
+	// Hands the print back to its CSS at-rest state.
+	function settle() {
+		cancelAnimationFrame(frame);
+		if (running) {
+			running.night.removeAttribute('style');
+			running.print.removeAttribute('data-reprinting');
+			running = undefined;
+		}
+		shown = isDark() ? 1 : 0;
+	}
+
+	function reprint(target: PrintParts, toNight: boolean) {
+		// A toggle mid-reprint picks up from where the last one got to and heads the other way.
+		const from = running ? shown : toNight ? 0 : 1;
+		const to = toNight ? 1 : 0;
+		const duration = DURATION * Math.abs(to - from);
+		cancelAnimationFrame(frame);
+		if (running && running.print !== target.print) settle();
+		running = target;
+
+		const paint = () => {
+			const offset = OFFSET_HIDDEN + (OFFSET_SHOWN - OFFSET_HIDDEN) * shown;
+			target.dissolveMatrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  ${SLOPE} 0 0 0 ${offset}`);
+		};
+
+		target.print.setAttribute('data-reprinting', '');
+		// Written as an attribute, not through `.style`: Chrome serialises CSSOM edits lazily and can
+		// bring back an empty `style=""` after settle() removes it.
+		target.night.setAttribute('style', `opacity: 1; filter: ${NIGHT_FILTER}`);
+		shown = from;
+		paint();
+
+		const start = performance.now();
+		const tick = (now: number) => {
+			const t = duration > 0 ? Math.min(1, (now - start) / duration) : 1;
+			shown = from + (to - from) * easeInOut(t);
+			paint();
+			if (t < 1) frame = requestAnimationFrame(tick);
+			else settle();
+		};
+		frame = requestAnimationFrame(tick);
+	}
+
+	// Runs once for the whole visit (ClientRouter keeps <html>), so the print is looked up on each change.
+	new MutationObserver(() => {
+		const dark = isDark();
+		if (dark === wasDark) return;
+		wasDark = dark;
+
+		const print = document.querySelector<HTMLElement>('[data-print]');
+		const night = print?.querySelector<HTMLElement>('[data-print-night]');
+		const dissolveMatrix = print?.querySelector('[data-dissolve-matrix]');
+
+		// Only the visitor's own toggle animates: ClientRouter swaps reapply the theme without the fading flag.
+		const userToggle = root.hasAttribute('data-theme-fading');
+		if (!print || !night || !dissolveMatrix || !userToggle || reducedMotion.matches) {
+			settle();
+			return;
+		}
+		reprint({ print, night, dissolveMatrix }, dark);
+	}).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+</script>

@@ -1,0 +1,50 @@
+---
+// Note 5: a sticky note on how the author works with a team.
+import Note from './Note.astro';
+import { ABOUT_WORK } from '../../site.config';
+
+interface Props {
+	depth: number;
+}
+---
+
+<Note paper="sticky" headingId="about-work-heading" edgeLabel={ABOUT_WORK.edgeLabel} depth={Astro.props.depth}>
+	<div class="work">
+		<h2 id="about-work-heading" class="text-h2 heading">{ABOUT_WORK.heading}</h2>
+		<ul class="lines">
+			{ABOUT_WORK.lines.map((line) => <li>{line}</li>)}
+		</ul>
+	</div>
+</Note>
+
+<style>
+	.work {
+		padding: 2.25rem 2.25rem 3.5rem;
+	}
+
+	.heading {
+		margin: 0;
+	}
+
+	/* Handwritten feel through loose, uneven spacing rather than a script font. */
+	.lines {
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 19px;
+		line-height: 1.45;
+	}
+
+	.lines li + li {
+		margin-top: 0.9rem;
+	}
+
+	.lines li:nth-child(even) {
+		padding-left: 0.6rem;
+	}
+
+	.lines li::before {
+		content: "— ";
+		color: var(--muted);
+	}
+</style>

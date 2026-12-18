@@ -1,8 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ABOUT_INTRO, SITE } from '../src/site.config';
-import { expectTheme, texture, THEMES, themeToggle as toggle, type Theme } from './site';
+import { aboutSection as about, expectTheme, texture, THEMES, themeToggle as toggle, type Theme } from './site';
 
-const about = (page: Page) => page.getByRole('region', { name: 'Sobre mí' });
 const introNote = (page: Page) => about(page).getByRole('article', { name: ABOUT_INTRO.heading });
 const print = (page: Page) => about(page).getByTestId('print');
 const nightPrint = (page: Page) => about(page).getByTestId('print-night');
