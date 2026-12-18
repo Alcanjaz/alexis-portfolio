@@ -7,7 +7,11 @@ export const SITE = {
 	bio: 'Escribo notas cortas sobre lo que voy construyendo. (Bio placeholder — reemplazar cuando el copy real esté listo.)'
 };
 
-export const SOCIAL_LINKS = [
-	{ label: 'Email', href: 'mailto:tu@email.com' },
-	{ label: 'GitHub', href: 'https://github.com/tu-usuario' }
-];
+/** Cómo escribirme: el email y la línea de cierre del footer del home. Placeholders. */
+export const CONTACT = {
+	email: 'tu@email.com',
+	signOff: 'Escribime'
+};
+
+/** Redes, en mono en el footer. El email va aparte, en `CONTACT`. */
+export const SOCIAL_LINKS = [{ label: 'GitHub', href: 'https://github.com/tu-usuario' }];
