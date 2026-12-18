@@ -12,7 +12,7 @@
 import Grain from './Grain.astro';
 import { artFor, toBackground } from '../lib/arch-art';
 
-export type ArchVariant = 'featured' | 'row' | 'article' | 'footer';
+export type ArchVariant = 'featured' | 'row' | 'article';
 
 interface Props {
 	/** Slug del post para su arte propio. Sin seed, el arte firma. */
@@ -69,11 +69,6 @@ const background = toBackground(artFor(seed));
 
 	.arch--article {
 		width: min(100%, 20rem);
-	}
-
-	/* El footer lo ubica y lo recorta contra el borde de la página: llena la caja que le dan. */
-	.arch--footer {
-		width: 100%;
 	}
 
 	@media (max-width: 47.99rem) {

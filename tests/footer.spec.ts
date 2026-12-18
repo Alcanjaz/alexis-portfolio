@@ -3,8 +3,8 @@ import { CONTACT, SITE, SOCIAL_LINKS } from '../src/site.config';
 import { navbar, PAGES } from './site';
 
 /**
- * One footer, two variants: home ends with a big "sign-off" (a Trocchi line, the email, social
- * links and a large arch cropped by the page edge); every other page ends with a one-line strip.
+ * One footer on every page, home included: a single thin mono line (© year · email · social links)
+ * that doesn't compete with what's above it. (Decided at the ticket 06 review: no big "sign-off".)
  */
 
 const footer = (page: Page) => page.getByRole('contentinfo');
@@ -18,51 +18,14 @@ async function expectContactLinks(page: Page) {
 	}
 }
 
-test.describe('sign-off footer on home', () => {
-	test('has the closing line, the email and the social links from the site config', async ({ page }) => {
-		await page.goto('/');
-		await expect(footer(page).getByRole('heading', { name: CONTACT.signOff })).toBeVisible();
-		await expectContactLinks(page);
-	});
-
-	test('has a large arch cropped by the page edge, without sideways scrolling', async ({ page }) => {
-		await page.goto('/');
-		const arch = footer(page).getByTestId('arch');
-		await arch.scrollIntoViewIfNeeded();
-		await expect(arch).toBeVisible();
-		expect(await arch.ariaSnapshot()).toBe('');
-
-		const box = (await arch.boundingBox())!;
-		const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
-		const footerBox = (await footer(page).boundingBox())!;
-
-		// Large: a real presence, not a thumbnail.
-		expect(box.width).toBeGreaterThan(Math.min(pageWidth * 0.4, 280));
-		// Cropped: part of the arch runs past the right edge of the page or the bottom of the footer.
-		const croppedRight = box.x + box.width > pageWidth;
-		const croppedBottom = box.y + box.height > footerBox.y + footerBox.height;
-		expect(croppedRight || croppedBottom).toBe(true);
-		// ...and that hidden part never widens the page.
-		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(pageWidth);
-	});
-
-	test('is the last thing on the page', async ({ page }) => {
-		await page.goto('/');
-		const footerBox = (await footer(page).boundingBox())!;
-		const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-		const scrollY = await page.evaluate(() => window.scrollY);
-		expect(Math.abs(footerBox.y + scrollY + footerBox.height - scrollHeight)).toBeLessThanOrEqual(1);
-	});
-});
-
-for (const { name, path } of PAGES.filter((p) => p.name !== 'home')) {
+for (const { name, path } of PAGES) {
 	test.describe(`strip footer on ${name}`, () => {
 		test('is one thin line with © year, email and social links', async ({ page }) => {
 			await page.goto(path);
 			await expect(footer(page)).toContainText(COPYRIGHT);
 			await expectContactLinks(page);
 
-			// No sign-off: no closing line, no arch.
+			// Nothing big: no closing line, no arch.
 			await expect(footer(page).getByRole('heading')).toHaveCount(0);
 			await expect(footer(page).getByTestId('arch')).toHaveCount(0);
 

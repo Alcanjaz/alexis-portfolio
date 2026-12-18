@@ -7,10 +7,9 @@ export const SITE = {
 	bio: 'Escribo notas cortas sobre lo que voy construyendo. (Bio placeholder — reemplazar cuando el copy real esté listo.)'
 };
 
-/** Cómo escribirme: el email y la línea de cierre del footer del home. Placeholders. */
+/** Cómo escribirme. Placeholder. */
 export const CONTACT = {
-	email: 'tu@email.com',
-	signOff: 'Escribime'
+	email: 'tu@email.com'
 };
 
 /** Redes, en mono en el footer. El email va aparte, en `CONTACT`. */

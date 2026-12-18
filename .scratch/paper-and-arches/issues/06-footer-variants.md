@@ -32,3 +32,7 @@ All links and copy come from the central site config.
 - **Config**: `CONTACT = { email, signOff }` is new. `SOCIAL_LINKS` now only holds social links (the Email entry moved to `CONTACT`).
 - **Also**: `body` is at least one screen tall, so on short pages (like `/blog` on desktop) the strip sits at the bottom instead of halfway up.
 - **Tests** (`tests/footer.spec.ts`): home has the sign-off (closing line, email and links from config), a large arch cropped by the edge with no horizontal scroll, and the footer is the last thing on the page. `/blog` and an article have the strip (one line, no heading, no arch), lined up with the navbar and at the bottom of the page.
+
+## Revision — one strip everywhere (after review)
+
+Seeing the two footers side by side, the user chose **one strip footer on every page, home included**: no sign-off, no footer arch. `Footer.astro` has no variants anymore, and `Layout` takes no `footer` prop. `CONTACT` only holds the email, and the `footer` arch variant was removed. `tests/footer.spec.ts` now checks the same strip on home, `/blog` and an article: © year, email and links from config on one line, no heading and no arch, lined up with the navbar and at the bottom of the page. The sign-off and cropped-arch criteria above no longer apply.

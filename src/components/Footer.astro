@@ -1,103 +1,44 @@
 ---
 /**
- * El footer del sitio, en dos variantes. La elige el layout (por prop de página):
- * - `sign-off`: el cierre del home — una línea grande en Trocchi, el email, las redes en mono y
- *   un arco grande que el borde de la página corta.
- * - `strip`: todas las demás páginas — una sola línea fina en mono (© año · email · redes) que no
- *   compite con lo que se acaba de leer. En los artículos, arriba de esta línea va a ir un bloque
- *   de newsletter (todavía no existe): la línea no depende de nada encima, así entra sin rediseño.
+ * El footer del sitio, igual en todas las páginas: una sola línea fina en mono (© año · email ·
+ * redes) que no compite con lo que se acaba de leer. En los artículos, arriba de esta línea va a ir
+ * un bloque de newsletter (todavía no existe): la línea no depende de nada encima, así entra sin
+ * rediseño.
  *
  * Links y textos salen de `site.config`.
  */
-import Arch from './Arch.astro';
 import { CONTACT, SOCIAL_LINKS } from '../site.config';
-
-export type FooterVariant = 'sign-off' | 'strip';
-
-interface Props {
-	variant: FooterVariant;
-}
-
-const { variant } = Astro.props;
 
 const year = new Date().getFullYear();
 const emailHref = `mailto:${CONTACT.email}`;
 ---
 
-{
-	variant === 'sign-off' ? (
-		<footer class="site-footer sign-off">
-			<div class="content-width">
-				<div class="sign-off__text">
-					<h2 class="sign-off__line">{CONTACT.signOff}</h2>
-					<a class="footer-link sign-off__email" href={emailHref}>
-						{CONTACT.email}
-					</a>
-					<ul class="sign-off__links">
-						{SOCIAL_LINKS.map((link) => (
-							<li>
-								<a class="text-label footer-link" href={link.href}>
-									{link.label}
-								</a>
-							</li>
-						))}
-					</ul>
-					<p class="text-label sign-off__year">© {year}</p>
-				</div>
-			</div>
-			<div class="sign-off__art">
-				<Arch variant="footer" />
-			</div>
-		</footer>
-	) : (
-		<footer class="site-footer strip">
-			<div class="content-width">
-				<p class="text-label strip__line">
-					<span>© {year}</span>
-					<span aria-hidden="true">·</span>
-					<a class="footer-link strip__email" href={emailHref}>
-						{CONTACT.email}
-					</a>
-					{SOCIAL_LINKS.map((link) => (
-						<>
-							<span aria-hidden="true">·</span>
-							<a class="footer-link" href={link.href}>
-								{link.label}
-							</a>
-						</>
-					))}
-				</p>
-			</div>
-		</footer>
-	)
-}
+<footer class="site-footer">
+	<div class="content-width">
+		<p class="text-label site-footer__line">
+			<span>© {year}</span>
+			<span aria-hidden="true">·</span>
+			<a class="site-footer__link site-footer__email" href={emailHref}>{CONTACT.email}</a>
+			{
+				SOCIAL_LINKS.map((link) => (
+					<>
+						<span aria-hidden="true">·</span>
+						<a class="site-footer__link" href={link.href}>
+							{link.label}
+						</a>
+					</>
+				))
+			}
+		</p>
+	</div>
+</footer>
 
 <style>
 	.site-footer {
 		border-top: 1px solid var(--line);
 	}
 
-	.footer-link {
-		color: var(--text-primary);
-		text-decoration-line: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		text-decoration-color: transparent;
-	}
-
-	.footer-link:is(:hover, :focus-visible) {
-		text-decoration-color: currentColor;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.footer-link {
-			transition: text-decoration-color 200ms ease;
-		}
-	}
-
-	/* Strip: una línea, sin aire de más */
-
-	.strip__line {
+	.site-footer__line {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
@@ -106,78 +47,27 @@ const emailHref = `mailto:${CONTACT.email}`;
 		padding-block: 1.25rem;
 	}
 
+	.site-footer__link {
+		color: var(--text-primary);
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		text-decoration-color: transparent;
+	}
+
+	.site-footer__link:is(:hover, :focus-visible) {
+		text-decoration-color: currentColor;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.site-footer__link {
+			transition: text-decoration-color 200ms ease;
+		}
+	}
+
 	/* Un email en mayúsculas se lee mal: la dirección va tal cual. */
-	.strip__email {
+	.site-footer__email {
 		text-transform: none;
 		letter-spacing: 0.04em;
-	}
-
-	/*
-	 * Sign-off: el texto a la izquierda sobre el papel; el arco abajo a la derecha, corrido fuera
-	 * de la página y hundido bajo el borde inferior. El footer recorta lo que sobra (`clip` no
-	 * crea scroll, así el arco nunca ensancha la página). El texto nunca pisa el arco.
-	 */
-	.sign-off {
-		--arch-width: min(70vw, 20rem);
-		--arch-sink: 3rem;
-		position: relative;
-		overflow: clip;
-	}
-
-	.sign-off__text {
-		position: relative;
-		z-index: 1;
-		padding-block: 4rem calc(var(--arch-width) * 4 / 3 - var(--arch-sink) + 2rem);
-	}
-
-	.sign-off__line {
-		font-family: var(--font-display);
-		font-weight: 400;
-		font-size: clamp(3rem, 1.5rem + 5vw, 6rem);
-		line-height: 1;
-		letter-spacing: -0.02em;
-		margin: 0;
-	}
-
-	.sign-off__email {
-		display: inline-block;
-		margin-top: 1.5rem;
-		font-family: var(--font-body);
-		font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
-		overflow-wrap: anywhere;
-	}
-
-	.sign-off__links {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 1.25rem;
-		list-style: none;
-		margin: 1.75rem 0 0;
-		padding: 0;
-	}
-
-	.sign-off__year {
-		margin: 1.25rem 0 0;
-	}
-
-	.sign-off__art {
-		position: absolute;
-		right: calc(var(--arch-width) * -0.25);
-		bottom: calc(-1 * var(--arch-sink));
-		width: var(--arch-width);
-	}
-
-	/* Con lugar al costado, el arco va junto al texto y el footer solo tiene el alto que pide. */
-	@media (min-width: 64rem) {
-		.sign-off {
-			--arch-width: 26rem;
-			--arch-sink: 5rem;
-			min-height: calc(var(--arch-width) * 4 / 3 - var(--arch-sink) + 3rem);
-		}
-
-		.sign-off__text {
-			max-width: 32rem;
-			padding-block: 6rem;
-		}
 	}
 </style>

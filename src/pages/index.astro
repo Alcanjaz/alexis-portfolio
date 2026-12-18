@@ -9,7 +9,7 @@ import { SITE } from '../site.config';
 const [featured, ...rows] = (await getPublishedPosts()).slice(0, 3);
 ---
 
-<Layout overSky footer="sign-off">
+<Layout overSky>
 	<section class="hero" aria-labelledby="hero-name">
 		<Sky />
 		<div class="hero__text content-width">
