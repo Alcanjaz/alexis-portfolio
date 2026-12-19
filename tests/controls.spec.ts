@@ -1,6 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { SITE } from '../src/site.config';
-import { aboutSection as about, controlLabel, themeToggle, tokenColour } from './site';
+import { aboutSection as about, controlLabel, emailMe, themeToggle, tokenColour } from './site';
 
 const deckButtons = (page: Page) => [
 	about(page).getByRole('button', { name: 'Previous note' }),
@@ -51,8 +50,6 @@ test.describe('deck buttons', () => {
 		}
 	});
 });
-
-const emailMe = (page: Page) => page.getByRole('region', { name: SITE.headline }).getByRole('link', { name: 'Email me' });
 
 test.describe('the hero\'s "Email me" button', () => {
 	test('is filled cream with deep-sky text, square, and at least 44 px tall', async ({ page }) => {

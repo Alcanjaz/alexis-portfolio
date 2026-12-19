@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SITE } from '../src/site.config';
-import { aboutSection, expectTheme, navbar, skipWithoutBlog, texture } from './site';
-
-const hero = (page: Page) => page.getByRole('region', { name: SITE.headline });
+import { aboutSection, expectTheme, hero, navbar, skipWithoutBlog, texture } from './site';
 const heroSky = (page: Page) => hero(page).getByTestId('sky');
 const anArch = (page: Page) => page.getByRole('main').getByTestId('arch').first();
 

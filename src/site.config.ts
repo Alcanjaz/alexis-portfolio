@@ -106,4 +106,7 @@ export const CONTACT = {
   email: 'schmokeralexis@gmail.com'
 };
 
-export const SOCIAL_LINKS = [{ label: 'GitHub', href: 'https://github.com/alcanjaz' }];
+// In the header and the footer.
+export const GITHUB = { label: 'GitHub', href: 'https://github.com/alcanjaz' };
+
+export const SOCIAL_LINKS = [GITHUB];

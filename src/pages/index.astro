@@ -146,6 +146,10 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 	}
 
 	/* Focus rings on the sky: the global near-black ring can't be seen on the navy. */
+	.hero :focus-visible {
+		outline-color: var(--on-sky);
+	}
+
 	.hero__actions {
 		display: flex;
 		flex-wrap: wrap;
@@ -157,10 +161,6 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		line-height: 1.4;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-	}
-
-	.hero__actions :focus-visible {
-		outline-color: var(--on-sky);
 	}
 
 	.hero__email {
@@ -255,7 +255,7 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 <script>
 	// "Copy email": offered only where the Clipboard API is. A copy swaps the label to "Copied ✓" for a
 	// moment and announces it; another click restarts the moment. A failed write changes nothing.
-	const CONFIRM = 2000; // ms "Copied ✓" stays
+	const COPIED_FOR = 2000; // ms
 
 	document.addEventListener('astro:page-load', () => {
 		const button = document.querySelector<HTMLButtonElement>('[data-copy-email]');
@@ -272,11 +272,13 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 			}
 			clearTimeout(timer);
 			button.setAttribute('data-copied', '');
-			status.textContent = 'Email copied';
+			// Cleared first, so a second copy is announced again.
+			status.textContent = '';
+			requestAnimationFrame(() => (status.textContent = 'Email copied'));
 			timer = window.setTimeout(() => {
 				button.removeAttribute('data-copied');
 				status.textContent = '';
-			}, CONFIRM);
+			}, COPIED_FOR);
 		});
 		document.addEventListener('astro:before-swap', () => clearTimeout(timer), { once: true });
 	});

@@ -1,9 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CONTACT, SITE } from '../src/site.config';
-import { THEMES, tokenColour } from './site';
-
-const hero = (page: Page) => page.getByRole('region', { name: SITE.headline });
-const emailMe = (page: Page) => hero(page).getByRole('link', { name: 'Email me' });
+import { CONTACT } from '../src/site.config';
+import { emailMe, hero, THEMES, tokenColour } from './site';
 const copyButton = (page: Page) => hero(page).getByRole('button', { name: /^(Copy email|Copied ✓)$/ });
 
 test.describe('hero action', () => {

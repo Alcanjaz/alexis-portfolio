@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { BLOG_ENABLED } from '../src/site.config';
+import { BLOG_ENABLED, SITE } from '../src/site.config';
 
 export const navbar = (page: Page) => page.getByRole('banner');
 
@@ -39,6 +39,10 @@ export const PUBLISHED_POSTS = [
 export const HOME_POSTS = PUBLISHED_POSTS.slice(0, 3);
 
 export const ROW_POST = PUBLISHED_POSTS[1];
+
+export const hero = (page: Page) => page.getByRole('region', { name: SITE.headline });
+
+export const emailMe = (page: Page) => hero(page).getByRole('link', { name: 'Email me' });
 
 export const aboutSection = (page: Page) => page.getByRole('region', { name: 'About me' });
 

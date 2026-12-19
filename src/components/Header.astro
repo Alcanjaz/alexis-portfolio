@@ -1,14 +1,13 @@
 ---
 import Stamp from './Stamp.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { BLOG_ENABLED, SITE, SOCIAL_LINKS } from '../site.config';
+import { BLOG_ENABLED, GITHUB, SITE } from '../site.config';
 
 interface Props {
 	overSky?: boolean;
 }
 
 const { overSky = false } = Astro.props;
-const github = SOCIAL_LINKS.find(({ label }) => label === 'GitHub');
 ---
 
 <header class="site-header" data-over-sky={overSky || undefined}>
@@ -20,7 +19,7 @@ const github = SOCIAL_LINKS.find(({ label }) => label === 'GitHub');
 			{BLOG_ENABLED && <a href="/blog" class="site-header__link text-label hit-area">Blog</a>}
 		</div>
 		<div class="site-header__group site-header__group--end">
-			{github && <a href={github.href} class="site-header__link text-label hit-area">{github.label}</a>}
+			<a href={GITHUB.href} class="site-header__link text-label hit-area">{GITHUB.label}</a>
 			<ThemeToggle />
 		</div>
 	</div>

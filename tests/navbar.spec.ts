@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { BLOG_ENABLED, SITE, SOCIAL_LINKS } from '../src/site.config';
+import { BLOG_ENABLED, GITHUB, SITE } from '../src/site.config';
 import { PAGES, SAMPLE_ARTICLE, THEMES, navbar, postPath, skipWithoutBlog, themeToggle, tokenColour } from './site';
 
 const NEAR = 64;
@@ -127,7 +127,6 @@ test('the home link is the stamp logo, an "A" on the sky, named for assistive te
 	expect(logoBox.height).toBeLessThan((await navbar(page).boundingBox())!.height);
 });
 
-const GITHUB = SOCIAL_LINKS.find(({ label }) => label === 'GitHub')!;
 const githubLink = (page: Page) => navbar(page).getByRole('link', { name: 'GitHub' });
 
 test('the navbar has a GitHub link, on the right just before the theme toggle', async ({ page }) => {
