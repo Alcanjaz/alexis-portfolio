@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CODE_POST, expectTheme, plainFamily, primaryFontOf, PAGES, postPath, SAMPLE_ARTICLE, skipWithoutBlog, THEMES } from './site';
+import { CODE_POST, expectTheme, plainFamily, primaryFontOf, PAGES, postPath, SAMPLE_ARTICLE, skipWithoutBlog, THEMES, tokenColour } from './site';
 
 test.describe('post meta and code', () => {
 	skipWithoutBlog();
@@ -143,7 +143,7 @@ test.describe('font loading', () => {
 	});
 
 	// Layout shift measured with Fontsource and no preload, before PORT-014. Fonts must not make it worse.
-	const CLS_BEFORE = { desktop: 0.0054, mobile: 0.0147 } as Record<string, number>;
+	const CLS_BEFORE: Record<string, number | undefined> = { desktop: 0.0054, mobile: 0.0147 };
 
 	test('the home page does not shift more than before while fonts arrive on a slow connection', async ({ page }, testInfo) => {
 		const cdp = await page.context().newCDPSession(page);
@@ -168,7 +168,9 @@ test.describe('font loading', () => {
 		await page.evaluate(() => document.fonts.ready);
 		await page.waitForTimeout(500);
 
-		expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(CLS_BEFORE[testInfo.project.name]);
+		const before = CLS_BEFORE[testInfo.project.name];
+		if (before === undefined) throw new Error(`No layout-shift baseline for project "${testInfo.project.name}"`);
+		expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThanOrEqual(before);
 	});
 });
 
@@ -193,14 +195,10 @@ test.describe('global text styling', () => {
 			await expectTheme(page, theme);
 
 			const text = page.getByRole('main').locator('p').first();
-			const { selection, g2, color, selectionColor } = await text.evaluate((el) => {
-				const probe = document.createElement('span');
-				probe.style.color = 'var(--g2)';
-				document.body.append(probe);
-				const g2 = getComputedStyle(probe).color;
-				probe.remove();
+			const g2 = await tokenColour(text, '--g2');
+			const { selection, color, selectionColor } = await text.evaluate((el) => {
 				const selected = getComputedStyle(el, '::selection');
-				return { selection: selected.backgroundColor, selectionColor: selected.color, g2, color: getComputedStyle(el).color };
+				return { selection: selected.backgroundColor, selectionColor: selected.color, color: getComputedStyle(el).color };
 			});
 
 			const [r, g, b] = rgba(g2);

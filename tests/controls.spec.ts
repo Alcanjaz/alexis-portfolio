@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { aboutSection as about, controlLabel, themeToggle } from './site';
+import { aboutSection as about, controlLabel, themeToggle, tokenColour } from './site';
 
 const deckButtons = (page: Page) => [
 	about(page).getByRole('button', { name: 'Previous note' }),
@@ -7,17 +7,6 @@ const deckButtons = (page: Page) => [
 ];
 
 const settled = (page: Page) => expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
-
-// The colour a token resolves to, next to the control (tokens are redefined per section and theme).
-const tokenColour = (control: Locator, token: string) =>
-	control.evaluate((el, token) => {
-		const probe = document.createElement('span');
-		probe.style.color = `var(${token})`;
-		el.parentElement!.append(probe);
-		const colour = getComputedStyle(probe).color;
-		probe.remove();
-		return colour;
-	}, token);
 
 const transformOf = (control: Locator) => control.evaluate((el) => getComputedStyle(el).transform);
 const PRESSED = 'matrix(0.97, 0, 0, 0.97, 0, 0)';

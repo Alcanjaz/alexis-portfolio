@@ -15,7 +15,7 @@ const fontsource = fontProviders.fontsource();
  * @param {`--${string}`} cssVariable
  * @param {string[]} fallbacks
  */
-const fontFamily = (name, cssVariable, fallbacks) => ({
+const fontsourceFamily = (name, cssVariable, fallbacks) => ({
   provider: fontsource,
   name,
   cssVariable,
@@ -29,11 +29,11 @@ export default defineConfig({
   // Downloaded from Fontsource at build time and self-hosted under /_astro/fonts, with metric-matched
   // fallbacks. Layout.astro preloads only Trocchi's latin subset.
   fonts: [
-    { ...fontFamily('Trocchi', '--font-display', ['serif']), weights: [400], styles: ['normal'] },
+    { ...fontsourceFamily('Trocchi', '--font-display', ['serif']), weights: [400], styles: ['normal'] },
     // Two entries for one family, merged by Astro: 400 in both styles, 600 upright only (no 600 italic).
-    { ...fontFamily('Lora', '--font-body', ['serif']), weights: [400], styles: ['normal', 'italic'] },
-    { ...fontFamily('Lora', '--font-body', ['serif']), weights: [600], styles: ['normal'] },
-    { ...fontFamily('IBM Plex Mono', '--font-mono', ['ui-monospace', 'monospace']), weights: [400, 500], styles: ['normal'] }
+    { ...fontsourceFamily('Lora', '--font-body', ['serif']), weights: [400], styles: ['normal', 'italic'] },
+    { ...fontsourceFamily('Lora', '--font-body', ['serif']), weights: [600], styles: ['normal'] },
+    { ...fontsourceFamily('IBM Plex Mono', '--font-mono', ['ui-monospace', 'monospace']), weights: [400, 500], styles: ['normal'] }
   ],
 
   markdown: {
