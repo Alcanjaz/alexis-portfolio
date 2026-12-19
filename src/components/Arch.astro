@@ -37,8 +37,14 @@ const background = toBackground(artFor(seed));
 		aspect-ratio: 3 / 4;
 	}
 
-	:global([data-arch-host]:is(:hover, :has(:focus-visible))) .arch {
+	:global([data-arch-host]:has(:focus-visible)) .arch {
 		filter: saturate(1.35) brightness(1.06);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		:global([data-arch-host]:hover) .arch {
+			filter: saturate(1.35) brightness(1.06);
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

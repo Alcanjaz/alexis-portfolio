@@ -86,6 +86,24 @@ body {
 }
 
 /*
+ * A finger-sized hit area: at least 44×44 px, centred on a control that looks smaller, without
+ * changing its size or the layout. The control needs room around it, or the area covers a neighbour.
+ */
+.hit-area {
+	position: relative;
+}
+
+.hit-area::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max(100%, 44px);
+	height: max(100%, 44px);
+	translate: -50% -50%;
+}
+
+/*
  * The toggle sets data-theme-fading only while the theme changes, so this global fade never
  * overrides components' own transitions the rest of the time.
  */
@@ -270,9 +288,16 @@ body {
 	text-underline-offset: 0.2em;
 }
 
-.prose a:is(:hover, :focus-visible) {
+.prose a:focus-visible {
 	text-decoration-thickness: 2px;
 	text-decoration-color: var(--text-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.prose a:hover {
+		text-decoration-thickness: 2px;
+		text-decoration-color: var(--text-primary);
+	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
