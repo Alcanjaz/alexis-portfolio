@@ -8,9 +8,10 @@ import CareerNote from './about/CareerNote.astro';
 import ToolsNote from './about/ToolsNote.astro';
 import WorkNote from './about/WorkNote.astro';
 import ContactNote from './about/ContactNote.astro';
-import { ABOUT_INTRO } from '../site.config';
+import { ABOUT_CONTACT, ABOUT_INTRO, ABOUT_NOW, ABOUT_TOOLS, ABOUT_WORK, ABOUT_CAREER } from '../site.config';
 
 const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote];
+const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WORK, ABOUT_CONTACT].map((note) => note.edgeLabel);
 ---
 
 <section class="about content-width" aria-label="About me">
@@ -25,6 +26,14 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 	<div class="about__deck" data-deck>
 		<div class="about__pile" data-pile>
 			{NOTES.map((Note, depth) => <Note depth={depth} />)}
+			<!-- The tabs a visitor can press: one button per note, laid by the script over the label its note
+			     shows under the pile. They come after the notes, so Tab reaches the top note's links first, and
+			     the script keeps them in pile order. Hidden without JavaScript, where nothing is piled up. -->
+			<div class="about__tabs" data-deck-tabs hidden>
+				{EDGE_LABELS.map((label, index) => (
+					<button type="button" class="about__tab hit-area" aria-label={`Show note: ${label}`} data-deck-tab={index} hidden />
+				))}
+			</div>
 		</div>
 
 		<div class="about__controls" data-deck-controls>
@@ -113,6 +122,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 	/* One grid cell for all six notes: the pile never changes height when shuffled. Bottom room for the
 	   notes peeking out underneath. */
 	.about__pile {
+		position: relative;
 		display: grid;
 		/* The notes' z-indexes stay inside the pile, so the sticky navbar still passes over it. */
 		isolation: isolate;
@@ -122,6 +132,28 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 	}
 
 	.about__pile > :global([data-note][data-depth="0"]) {
+		cursor: pointer;
+	}
+
+	/* Above every note, so a tab's 44 px hit area is never under the paper of the note above it. Each tab
+	   is placed over its label; while the pile moves the tabs step aside, since the labels move. */
+	.about__tabs {
+		position: absolute;
+		inset: 0;
+		z-index: 7;
+		pointer-events: none;
+	}
+
+	.about__tabs[data-moving] {
+		visibility: hidden;
+	}
+
+	.about__tab {
+		position: absolute;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		pointer-events: auto;
 		cursor: pointer;
 	}
 
@@ -178,6 +210,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 
 <script>
 	// The deck: which note is on top. Each note gets `data-depth` (0 on top) and CSS maps depth to a pose.
+	// Prev/next shuffle the deck; a tab under the pile pulls its note straight to the top (a jump).
 	// The shuffle is animated with WAAPI between the poses CSS gives before and after the change, so a
 	// fast click can finish() the running shuffle and start the next one from a clean, at-rest pile.
 	// A note also changes its place in the pile (on top it sits at the top, underneath at the bottom),
@@ -225,13 +258,21 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		const counter = deck.querySelector<HTMLElement>('[data-deck-counter]')!;
 		const prevButton = deck.querySelector<HTMLButtonElement>('[data-deck-prev]')!;
 		const nextButton = deck.querySelector<HTMLButtonElement>('[data-deck-next]')!;
+		const pile = deck.querySelector<HTMLElement>('[data-pile]')!;
+		const tabLayer = deck.querySelector<HTMLElement>('[data-deck-tabs]')!;
+		// Tab buttons in content order: tabs[i] pulls notes[i] to the top.
+		const tabs = [...tabLayer.querySelectorAll<HTMLButtonElement>('[data-deck-tab]')];
 		const count = notes.length;
 		let topIndex = 0;
 		let running: Animation[] = [];
 
+		const depthOf = (i: number) => (i - topIndex + count) % count;
+		// The notes whose tabs show under the pile (depths 1 to 3), top to bottom.
+		const visibleUnder = () => [1, 2, 3].map((depth) => (topIndex + depth) % count);
+
 		function render() {
 			notes.forEach((note, i) => {
-				const depth = (i - topIndex + count) % count;
+				const depth = depthOf(i);
 				note.dataset.depth = String(depth);
 				// Only the top note's links take part in Tab order.
 				for (const control of note.querySelectorAll('a[href], button')) {
@@ -239,35 +280,88 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 					else control.setAttribute('tabindex', '-1');
 				}
 			});
+			// Only the tabs that can be seen can be pressed, and Tab meets them from the top of the pile down.
+			const shown = visibleUnder();
+			tabs.forEach((tab, i) => (tab.hidden = !shown.includes(i)));
+			tabLayer.append(...shown.map((i) => tabs[i]));
 			const [visible, spoken] = counter.children;
 			visible.textContent = `${topIndex + 1} / ${count}`;
 			spoken.textContent = `Note ${topIndex + 1} of ${count}: ${notes[topIndex].dataset.edgeLabel}`;
 		}
 
-		function shuffle(step: 1 | -1) {
-			// Every trigger counts: a shuffle still running jumps to its end before the next one starts.
+		// Lays each shown tab over the label its note shows, once the pile is at rest.
+		function placeTabs() {
+			const origin = pile.getBoundingClientRect();
+			for (const i of visibleUnder()) {
+				const label = notes[i].querySelector('[data-note-tab]')!.getBoundingClientRect();
+				Object.assign(tabs[i].style, {
+					left: `${label.left - origin.left}px`,
+					top: `${label.top - origin.top}px`,
+					width: `${label.width}px`,
+					height: `${label.height}px`
+				});
+			}
+		}
+
+		function settle() {
+			running = [];
+			placeTabs();
+			delete tabLayer.dataset.moving;
+		}
+
+		// Puts notes[index] on top. `moving` is the note that leaves the pile to change layer: to the bottom
+		// (the old top note, on "next") or to the top (the note coming up, on "previous" or a jump).
+		function bringToTop(index: number, moving: HTMLElement, toBottom: boolean) {
+			// Every trigger counts: a move still running jumps to its end before the next one starts.
 			for (const animation of running) animation.finish();
 			running = [];
 
-			const moving = step === 1 ? notes[topIndex] : notes[(topIndex - 1 + count) % count];
 			const from = notes.map(poseOf);
 			const placeBefore = notes.map((note) => note.offsetTop);
-			topIndex = (topIndex + step + count) % count;
+			// The tabs need to know where the focus was before they're reordered (moving a node drops its focus).
+			const focused = document.activeElement;
+			const focusWasUnder = !!focused && (tabLayer.contains(focused) || notes.some((note) => note !== notes[index] && note.contains(focused)));
+			topIndex = index;
 			render();
 
-			// Focus on a note that just went under the pile would be lost: hand it to the controls.
-			const focused = document.activeElement;
-			if (focused && notes.some((note) => note !== notes[topIndex] && note.contains(focused))) (step === 1 ? nextButton : prevButton).focus();
-
-			if (reducedMotion.matches) return;
-			running = notes.map((note, i) => {
-				const to = poseOf(note);
-				const dy = placeBefore[i] - note.offsetTop;
-				const start = shifted(from[i], dy);
-				const keyframes = note === moving ? tuckKeyframes(start, to, step === 1, dy) : [start, { ...to }];
-				return note.animate(keyframes, { duration: DURATION, easing: note === moving ? 'linear' : EASE_OUT });
-			});
+			if (reducedMotion.matches) {
+				settle();
+			} else {
+				tabLayer.dataset.moving = '';
+				running = notes.map((note, i) => {
+					const to = poseOf(note);
+					const dy = placeBefore[i] - note.offsetTop;
+					const start = shifted(from[i], dy);
+					const keyframes = note === moving ? tuckKeyframes(start, to, toBottom, dy) : [start, { ...to }];
+					return note.animate(keyframes, { duration: DURATION, easing: note === moving ? 'linear' : EASE_OUT });
+				});
+				const these = running;
+				// A move cut short by the next one doesn't settle the pile: the next one does.
+				Promise.all(these.map((animation) => animation.finished)).then(() => {
+					if (running === these) settle();
+				});
+			}
+			return focusWasUnder;
 		}
+
+		function shuffle(step: 1 | -1) {
+			const moving = step === 1 ? notes[topIndex] : notes[(topIndex - 1 + count) % count];
+			const focusWasUnder = bringToTop((topIndex + step + count) % count, moving, step === 1);
+			// Focus on a note that just went under the pile, or on a tab, would be lost: hand it to the controls.
+			if (focusWasUnder) (step === 1 ? nextButton : prevButton).focus();
+		}
+
+		// A tab pulls its note out of the pile and puts it on top, then the reader goes on from there.
+		function jump(index: number) {
+			if (index === topIndex) return;
+			bringToTop(index, notes[index], false);
+			const note = notes[index];
+			note.tabIndex = -1;
+			note.addEventListener('blur', () => note.removeAttribute('tabindex'), { once: true });
+			note.focus({ preventScroll: true });
+		}
+
+		tabs.forEach((tab, i) => tab.addEventListener('click', () => jump(i)));
 
 		prevButton.addEventListener('click', () => shuffle(-1));
 		nextButton.addEventListener('click', () => shuffle(1));
@@ -279,7 +373,6 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 			shuffle(event.key === 'ArrowRight' ? 1 : -1);
 		});
 
-		const pile = deck.querySelector<HTMLElement>('[data-pile]')!;
 		let swipe: { id: number; x: number; y: number; time: number } | undefined;
 		let swipedAt = -Infinity;
 
@@ -312,6 +405,15 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		});
 
 		render();
+		tabLayer.hidden = false;
+		placeTabs();
+		// The labels move when the pile reflows: a new width, or the fonts arriving.
+		new ResizeObserver(() => {
+			if (!running.length) placeTabs();
+		}).observe(pile);
+		document.fonts.ready.then(() => {
+			if (!running.length) placeTabs();
+		});
 	}
 
 	// ClientRouter swaps the page without rerunning this script: set up each new home page's deck.

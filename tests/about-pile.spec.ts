@@ -6,6 +6,8 @@ const note = (page: Page, heading: string) => about(page).getByRole('article', {
 const nextButton = (page: Page) => about(page).getByRole('button', { name: 'Next note' });
 const prevButton = (page: Page) => about(page).getByRole('button', { name: 'Previous note' });
 const counter = (page: Page) => about(page).getByTestId('counter');
+const tabs = (page: Page) => about(page).getByRole('button', { name: /^Show note: / });
+const tabButton = (page: Page, label: string) => about(page).getByRole('button', { name: `Show note: ${label}`, exact: true });
 
 // The note a visitor sees on top: whatever is painted near the top of the pile, where every note
 // starts reading once it's on top (notes keep their own size, so the middle may be past a short one).
@@ -148,34 +150,151 @@ test.describe('the pile of notes', () => {
 		}
 	});
 
-	test('the notes underneath show their edge labels, three at most', async ({ page }) => {
+	test('the notes underneath show their tabs, three at most, each a button over its label', async ({ page }) => {
 		await page.goto('/');
 		await about(page).scrollIntoViewIfNeeded();
 		for (const position of [1, 2, 3, 4, 5, 6]) {
 			if (position > 1) await nextButton(page).click();
 			await expectOnTop(page, position);
-			// Edge labels are decoration (the headings say the same), so they're hidden from assistive tech.
-			const shown = await about(page).evaluate((section) => {
-				const tabs = [...section.querySelectorAll('[data-note-tab]')];
-				return tabs.flatMap((tab) => {
-					tab.scrollIntoView({ block: 'center' });
-					const rect = tab.getBoundingClientRect();
-					const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-					return hit === tab || tab.contains(hit) ? [tab.textContent!.trim()] : [];
-				});
-			});
 			const under = [1, 2, 3].map((depth) => EDGE_LABELS[(position - 1 + depth) % 6]);
-			expect(shown.sort(), `note ${position} on top`).toEqual(under.sort());
+			await expect(tabs(page), `note ${position} on top`).toHaveCount(3);
+			for (const label of under) {
+				const tab = tabButton(page, label);
+				// What a visitor sees at the tab is the note's label, and pressing there presses the button.
+				const { onLabel, pressable } = await tab.evaluate((button, label) => {
+					button.scrollIntoView({ block: 'center' });
+					const box = button.getBoundingClientRect();
+					const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+					const painted = [...document.querySelectorAll<HTMLElement>('[data-note]')]
+						.find((note) => note.dataset.edgeLabel === label)!
+						.querySelector('[data-note-tab]')!
+						.getBoundingClientRect();
+					const onLabel = x > painted.left && x < painted.right && y > painted.top && y < painted.bottom;
+					return { onLabel, pressable: button.contains(document.elementFromPoint(x, y)) };
+				}, label);
+				expect(onLabel, label).toBe(true);
+				expect(pressable, label).toBe(true);
+			}
+		}
+	});
+
+	test('Tab reaches the top note\'s links, then the tabs from the top of the pile down, then prev and next', async ({ page }) => {
+		await page.goto('/');
+		await prevButton(page).click();
+		await expectOnTop(page, 6);
+		await note(page, 'Drop me a line').getByRole('link', { name: CONTACT.email }).focus();
+		for (const label of ['About me', 'Now', 'Career']) {
+			await page.keyboard.press('Tab');
+			await expect(tabButton(page, label)).toBeFocused();
+		}
+		await page.keyboard.press('Tab');
+		await expect(prevButton(page)).toBeFocused();
+		await page.keyboard.press('Tab');
+		await expect(nextButton(page)).toBeFocused();
+		// The notes at depths 4 and 5 are out of sight: their tabs can't be reached.
+		for (const label of ['Tools', 'How I work']) {
+			await expect(tabButton(page, label)).toHaveCount(0);
+			const focusable = await about(page).evaluate(
+				(section, name) => [...section.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === name && (b.focus(), document.activeElement === b)),
+				`Show note: ${label}`
+			);
+			expect(focusable, label).toBe(false);
+		}
+	});
+
+	test('a tab pulls its note to the top, moves focus there, and next goes on from it', async ({ page }) => {
+		await page.goto('/');
+		const height = await sectionHeight(page);
+		await tabButton(page, 'Tools').click();
+		await expectOnTop(page, 4);
+		await expect(counter(page)).toContainText('Note 4 of 6: Tools');
+		await expect(note(page, 'Tools')).toBeFocused();
+		// Pressing the tab didn't also count as a click on the pile.
+		await page.waitForTimeout(500);
+		await expectOnTop(page, 4);
+		expect(await sectionHeight(page)).toBe(height);
+
+		await nextButton(page).click();
+		await expectOnTop(page, 5);
+	});
+
+	test('Enter on a focused tab pulls its note to the top', async ({ page }) => {
+		await page.goto('/');
+		await tabButton(page, 'Career').focus();
+		await page.keyboard.press('Enter');
+		await expectOnTop(page, 3);
+		await expect(note(page, 'Career')).toBeFocused();
+	});
+
+	test('a jump is one move of about a third of a second', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('/');
+		await tabButton(page, 'Career').click();
+		const durations = await about(page).evaluate((section) =>
+			section.getAnimations({ subtree: true }).map((animation) => Number(animation.effect!.getComputedTiming().duration))
+		);
+		expect(durations.length).toBeGreaterThan(0);
+		for (const duration of durations) {
+			expect(duration).toBeGreaterThanOrEqual(300);
+			expect(duration).toBeLessThanOrEqual(400);
+		}
+		await expectOnTop(page, 3);
+	});
+
+	test('a jump and fast clicks after it all count and leave every note at rest', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('/');
+		await about(page).scrollIntoViewIfNeeded();
+		await tabButton(page, 'Tools').click();
+		for (let i = 0; i < 3; i++) await nextButton(page).click({ delay: 0 });
+		await expectOnTop(page, 1);
+		const inlineTransforms = await about(page)
+			.getByRole('article')
+			.evaluateAll((articles) => articles.map((a) => (a as HTMLElement).style.transform).filter(Boolean));
+		expect(inlineTransforms).toEqual([]);
+	});
+
+	test('with reduced motion, a jump is instant', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await tabButton(page, 'Now').click();
+		expect(await shuffling(page)).toBe(0);
+		await expectOnTop(page, 2);
+	});
+
+	test('only the top note shows its writing; the notes underneath keep their paper and tab', async ({ page }) => {
+		await page.goto('/');
+		for (const position of [1, 2, 3, 4, 5, 6]) {
+			if (position > 1) await nextButton(page).click();
+			await expectOnTop(page, position);
+			for (const [i, heading] of HEADINGS.entries()) {
+				const depth = (i - (position - 1) + 6) % 6;
+				const card = note(page, heading);
+				// The writing: everything on the note except its paper texture and its tab.
+				const writing = await card.evaluate((article) =>
+					[...article.children]
+						.filter((child) => !child.matches('[aria-hidden="true"]'))
+						.map((child) => Number(getComputedStyle(child).opacity))
+				);
+				expect(writing.length, heading).toBeGreaterThan(0);
+				for (const opacity of writing) expect(opacity, `${heading} at depth ${depth}`).toBe(depth === 0 ? 1 : 0);
+				if (depth >= 1 && depth <= 3) {
+					expect(await card.evaluate((article) => getComputedStyle(article).opacity), heading).toBe('1');
+					await expect(card.locator('[data-note-tab]')).toBeVisible();
+					await expect(tabButton(page, EDGE_LABELS[i])).toBeVisible();
+				}
+			}
 		}
 	});
 
 	test('only the top note\'s links can be reached with Tab', async ({ page }) => {
 		await page.goto('/');
 		const email = note(page, 'Drop me a line').getByRole('link', { name: CONTACT.email });
-		// The postcard comes just before the controls in the page, so Shift+Tab from them would reach its link.
+		// The postcard comes just before the tabs and the controls in the page, so Shift+Tab from them, past
+		// the three tabs, would reach its link.
 		const tabBackFromControls = async () => {
 			await prevButton(page).focus();
-			await page.keyboard.press('Shift+Tab');
+			for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Tab');
 		};
 
 		await tabBackFromControls();
@@ -328,6 +447,7 @@ test.describe('the pile without JavaScript', () => {
 
 		await expect(nextButton(page)).toBeHidden();
 		await expect(prevButton(page)).toBeHidden();
+		await expect(tabs(page)).toHaveCount(0);
 		await expect(counter(page)).toBeHidden();
 	});
 });

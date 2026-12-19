@@ -43,6 +43,7 @@ const receiptClip = `polygon(${[
 	<div class="note__body">
 		<slot />
 	</div>
+	<!-- Painted only. The button that pulls the note to the top lies over it, in the deck's tab layer. -->
 	<span class="note__tab" aria-hidden="true" data-note-tab>{edgeLabel}</span>
 </article>
 
@@ -122,9 +123,9 @@ const receiptClip = `polygon(${[
 		min-height: 100%;
 	}
 
-	/* Under the pile, a note's writing steps back so the one on top is clearly the one to read. */
+	/* Under the pile, a note's writing fades out, so only the top note's shows. The paper and tab stay. */
 	.note:not([data-depth="0"]) .note__body {
-		opacity: 0.45;
+		opacity: 0;
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -133,10 +134,12 @@ const receiptClip = `polygon(${[
 		}
 	}
 
-	/* The label that peeks out from under the pile. Hidden on the top note, where the heading says it. */
+	/* The label that peeks out from under the pile. Hidden on the top note, where the heading says it.
+	   A paper with --tab-right set hangs its label from the right edge instead. */
 	.note__tab {
 		position: absolute;
 		left: var(--tab-x);
+		right: var(--tab-right, auto);
 		bottom: 0.3rem;
 		padding: 0.05rem 0.5rem;
 		border: 1px solid var(--rule-strong);
@@ -234,11 +237,21 @@ const receiptClip = `polygon(${[
 		--tab-x: 64%;
 	}
 
+	/* Neighbouring papers hang their labels from opposite edges, so the labels of the notes right above
+	   and below each other never overlap, and each gets its own 44 px of room to tap. */
+	@media (min-width: 48rem) {
+		.note--receipt {
+			--tab-x: auto;
+			--tab-right: 1.25rem;
+		}
+	}
+
 	@media (max-width: 47.999rem) {
 		.note--card,
 		.note--graph,
 		.note--postcard {
-			--tab-x: 1.25rem;
+			--tab-x: auto;
+			--tab-right: 1.25rem;
 		}
 	}
 </style>

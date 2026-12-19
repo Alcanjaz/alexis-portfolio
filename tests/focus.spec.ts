@@ -7,8 +7,12 @@ for (const { name, path } of PAGES) {
 			await page.emulateMedia({ colorScheme: theme });
 			await page.goto(path);
 
-			// Links on notes under the "About me" pile are taken out of Tab order (tabindex -1) on purpose.
-			const focusables = await page.locator('a[href]:not([tabindex="-1"]), button:not([tabindex="-1"])').count();
+			// Links on notes under the "About me" pile are taken out of Tab order (tabindex -1) on purpose, and
+			// the pile's tabs for notes out of sight are hidden.
+			const focusables = await page
+				.locator('a[href]:not([tabindex="-1"]), button:not([tabindex="-1"])')
+				.filter({ visible: true })
+				.count();
 			const seen: string[] = [];
 			const missingRing: string[] = [];
 
