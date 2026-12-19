@@ -28,7 +28,8 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 		<script is:inline>
 			// Runs in <head> so the first paint already has the right theme and navbar state.
 			// ClientRouter runs this script only once, and each swap brings the new page's <html>
-			// attributes (no theme, no `data-at-top`), so both are reapplied on `astro:after-swap`.
+			// attributes (no theme, no `data-at-top`), so both are reapplied on `astro:after-swap`,
+			// along with the theme toggle's pressed state (ThemeToggle sets it on first load).
 			(function () {
 				var root = document.documentElement;
 				var applyTheme = function () {
@@ -39,6 +40,10 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 							root.setAttribute('data-theme', 'dark');
 						}
 					} catch (e) {}
+					var isDark = root.getAttribute('data-theme') === 'dark';
+					document.querySelectorAll('[data-theme-toggle]').forEach(function (toggle) {
+						toggle.setAttribute('aria-pressed', String(isDark));
+					});
 				};
 				var updateAtTop = function () {
 					root.toggleAttribute('data-at-top', root.hasAttribute('data-over-sky') && window.scrollY < 1);
