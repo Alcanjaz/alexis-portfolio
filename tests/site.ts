@@ -73,8 +73,11 @@ export async function expectTheme(page: Page, theme: Theme) {
 	else await expect(html).not.toHaveAttribute('data-theme', 'dark');
 }
 
-export const primaryFontOf = (locator: Locator) =>
-	locator.evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"', '').trim());
+// Astro's Fonts API names each family with a hash suffix ("Trocchi-5d57146c5063bc3a"); compare on the plain name.
+export const plainFamily = (family: string) => family.replaceAll(/["']/g, '').trim().replace(/-[0-9a-f]{16}$/, '');
+
+export const primaryFontOf = async (locator: Locator) =>
+	plainFamily(await locator.evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0]));
 
 type Box = { x: number; y: number; width: number; height: number };
 
