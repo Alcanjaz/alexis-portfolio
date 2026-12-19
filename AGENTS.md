@@ -20,3 +20,5 @@ Consult these guides before working on related tasks:
 - [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+Specs, tickets and decisions live at ~/Documents/vaults/engineering/projects/alexis-portbrain/. Read ~/Documents/vaults/engineering/_conventions.md first.
