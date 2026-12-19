@@ -106,4 +106,14 @@ export const CONTACT = {
   email: 'schmokeralexis@gmail.com'
 };
 
-export const SOCIAL_LINKS = [{ label: 'GitHub', href: 'https://github.com/alcanjaz' }];
+// The hero's résumé link. The PDF lives in public/, so it ships with every deploy; replace the file to
+// update it. `fileName` is the name the browser saves it under.
+export const RESUME = {
+  href: '/alexis-schmoker-resume.pdf',
+  fileName: 'Alexis-Schmoker-resume.pdf'
+};
+
+// In the header and the footer.
+export const GITHUB = { label: 'GitHub', href: 'https://github.com/alcanjaz' };
+
+export const SOCIAL_LINKS = [GITHUB];
