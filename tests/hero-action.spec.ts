@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { CONTACT } from '../src/site.config';
 import { emailMe, hero, THEMES, tokenColour } from './site';
 
@@ -80,6 +80,61 @@ test.describe('hero action', () => {
 		await expect(copy).toBeHidden();
 	});
 });
+
+// WCAG contrast of a control's text against what is really painted behind it: the sky's gradient and
+// grain, not the nearest solid background-color (which is all contrast.spec.ts can see). The text is
+// hidden for the shot, and the lightest 5 % of pixels are ignored so a few grain specks don't decide it.
+async function contrastOnSky(page: Page, control: Locator): Promise<number> {
+	await control.scrollIntoViewIfNeeded();
+	const text = await control.evaluate((el) => {
+		const colour = getComputedStyle(el).color;
+		for (const node of [el, ...el.querySelectorAll('*')]) (node as HTMLElement).style.setProperty('color', 'transparent', 'important');
+		return colour;
+	});
+	const png = await control.screenshot({ animations: 'disabled' });
+	await control.evaluate((el) => {
+		for (const node of [el, ...el.querySelectorAll('*')]) (node as HTMLElement).style.removeProperty('color');
+	});
+	return page.evaluate(
+		async ([src, text]) => {
+			const img = new Image();
+			img.src = src;
+			await img.decode();
+			const canvas = document.createElement('canvas');
+			[canvas.width, canvas.height] = [img.width, img.height];
+			const ctx = canvas.getContext('2d')!;
+			ctx.drawImage(img, 0, 0);
+			const { data } = ctx.getImageData(0, 0, img.width, img.height);
+			const channel = (c: number) => {
+				const s = c / 255;
+				return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+			};
+			const luminance = (r: number, g: number, b: number) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+			const backdrop: number[] = [];
+			for (let i = 0; i < data.length; i += 4) backdrop.push(luminance(data[i], data[i + 1], data[i + 2]));
+			backdrop.sort((a, b) => a - b);
+			const [r, g, b] = text.match(/[\d.]+/g)!.map(Number);
+			const fore = luminance(r, g, b);
+			const back = backdrop[Math.floor(backdrop.length * 0.95)];
+			return (Math.max(fore, back) + 0.05) / (Math.min(fore, back) + 0.05);
+		},
+		[`data:image/png;base64,${png.toString('base64')}`, text] as const
+	);
+}
+
+for (const theme of THEMES) {
+	test(`(${theme}) the text actions read at AA against the real sky behind them`, async ({ page, context }) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+		await page.emulateMedia({ colorScheme: theme });
+		await page.goto('/');
+		const ratios: Record<string, string> = {};
+		for (const [name, control] of [['Copy email', copyButton(page)], ['Download résumé (PDF)', resume(page)]] as const) {
+			const ratio = await contrastOnSky(page, control);
+			if (ratio < 4.5) ratios[name] = `${ratio.toFixed(2)}:1`;
+		}
+		expect(ratios).toEqual({});
+	});
+}
 
 for (const theme of THEMES) {
 	test(`(${theme}) focus rings on the hero buttons are cream, so they show on the sky`, async ({ page, context }) => {
