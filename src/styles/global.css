@@ -1,18 +1,6 @@
 @import "tailwindcss";
 
-@import "@fontsource/trocchi/400.css";
-@import "@fontsource/lora/400.css";
-@import "@fontsource/lora/400-italic.css";
-@import "@fontsource/lora/600.css";
-@import "@fontsource/lora/600-italic.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
-
-@theme {
-	--font-display: "Trocchi", serif;
-	--font-body: "Lora", serif;
-	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
-}
+/* --font-display, --font-body and --font-mono come from Astro's Fonts API (astro.config.mjs, <Font> in Layout.astro). */
 
 :root {
 	color-scheme: light;
@@ -61,6 +49,12 @@
 html {
 	background: var(--surface);
 	scroll-padding-top: calc(var(--header-height) + 1.5rem);
+	/* A missing weight or italic should show up as a bug, not be faked. */
+	font-synthesis: none;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--g2) 25%, transparent);
 }
 
 body {

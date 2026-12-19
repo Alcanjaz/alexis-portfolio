@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { ClientRouter } from 'astro:transitions';
+import { Font } from 'astro:assets';
 import { SITE } from '../site.config';
 
 interface Props {
@@ -24,6 +25,10 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		{/* Only the headline face is preloaded; the rest swap in behind metric-matched fallbacks. */}
+		<Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
+		<Font cssVariable="--font-body" />
+		<Font cssVariable="--font-mono" />
 		<ClientRouter fallback="none" />
 		<script is:inline>
 			// Runs in <head> so the first paint already has the right theme and navbar state.
