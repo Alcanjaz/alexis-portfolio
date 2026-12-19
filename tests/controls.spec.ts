@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { SITE } from '../src/site.config';
 import { aboutSection as about, controlLabel, themeToggle, tokenColour } from './site';
 
 const deckButtons = (page: Page) => [
@@ -48,6 +49,56 @@ test.describe('deck buttons', () => {
 			expect(await transformOf(button)).toBe('none');
 			await page.mouse.up();
 		}
+	});
+});
+
+const emailMe = (page: Page) => page.getByRole('region', { name: SITE.headline }).getByRole('link', { name: 'Email me' });
+
+test.describe('the hero\'s "Email me" button', () => {
+	test('is filled cream with deep-sky text, square, and at least 44 px tall', async ({ page }) => {
+		await page.goto('/');
+		const button = emailMe(page);
+		const look = await button.evaluate((el) => {
+			const style = getComputedStyle(el);
+			return { background: style.backgroundColor, color: style.color, radius: style.borderTopLeftRadius, height: el.getBoundingClientRect().height };
+		});
+		expect(look.background).toBe(await tokenColour(button, '--on-sky'));
+		expect(look.color).toBe(await tokenColour(button, '--g-deep'));
+		expect(look.radius).toBe('0px');
+		expect(look.height).toBeGreaterThanOrEqual(44);
+	});
+
+	test('presses in slightly while held', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('/');
+		const button = emailMe(page);
+		expect(await transformOf(button)).toBe('none');
+		await pressAndHold(page, button);
+		await expect.poll(() => transformOf(button)).toBe(PRESSED);
+		await page.mouse.move(0, 0);
+		await page.mouse.up();
+		await settled(page);
+		expect(await transformOf(button)).toBe('none');
+	});
+
+	test('doesn’t move when pressed with reduced motion', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		const button = emailMe(page);
+		await pressAndHold(page, button);
+		expect(await transformOf(button)).toBe('none');
+		await page.mouse.move(0, 0);
+		await page.mouse.up();
+	});
+
+	test('brightens under a fine pointer', async ({ page, isMobile }) => {
+		test.skip(isMobile, 'Fine pointers only.');
+		await page.goto('/');
+		const button = emailMe(page);
+		const rest = await hoverableStyles(button);
+		await button.hover();
+		await settled(page);
+		expect((await hoverableStyles(button)).background).not.toBe(rest.background);
 	});
 });
 

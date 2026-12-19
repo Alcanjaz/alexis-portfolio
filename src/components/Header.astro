@@ -1,13 +1,14 @@
 ---
 import Stamp from './Stamp.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { BLOG_ENABLED, SITE } from '../site.config';
+import { BLOG_ENABLED, SITE, SOCIAL_LINKS } from '../site.config';
 
 interface Props {
 	overSky?: boolean;
 }
 
 const { overSky = false } = Astro.props;
+const github = SOCIAL_LINKS.find(({ label }) => label === 'GitHub');
 ---
 
 <header class="site-header" data-over-sky={overSky || undefined}>
@@ -18,7 +19,10 @@ const { overSky = false } = Astro.props;
 			</a>
 			{BLOG_ENABLED && <a href="/blog" class="site-header__link text-label hit-area">Blog</a>}
 		</div>
-		<ThemeToggle />
+		<div class="site-header__group site-header__group--end">
+			{github && <a href={github.href} class="site-header__link text-label hit-area">{github.label}</a>}
+			<ThemeToggle />
+		</div>
 	</div>
 </header>
 
@@ -68,6 +72,11 @@ const { overSky = false } = Astro.props;
 		gap: 1.5rem;
 		min-width: 0;
 		white-space: nowrap;
+	}
+
+	/* The toggle's 44 px box is wider than its icon, so the visible gap is larger than this. */
+	.site-header__group--end {
+		gap: 1rem;
 	}
 
 	/* The home link is just the stamp logo; the link is named by aria-label. */

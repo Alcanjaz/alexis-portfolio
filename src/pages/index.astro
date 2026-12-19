@@ -4,7 +4,7 @@ import Sky from '../components/Sky.astro';
 import About from '../components/About.astro';
 import PostEntry from '../components/PostEntry.astro';
 import { getPublishedPosts } from '../lib/posts';
-import { BLOG_ENABLED, SITE } from '../site.config';
+import { BLOG_ENABLED, CONTACT, SITE } from '../site.config';
 
 const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 3) : [];
 ---
@@ -39,6 +39,16 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 					</span>
 				</span>
 			</p>
+			<div class="hero__actions">
+				<a class="hero__email" href={`mailto:${CONTACT.email}`}>Email me<span aria-hidden="true">→</span></a>
+				<!-- Shown by the script only where the Clipboard API is available. Both labels share one grid
+				     cell, so the button keeps its width when they swap. -->
+				<button type="button" class="hero__copy" data-copy-email={CONTACT.email} hidden>
+					<span class="hero__copy-label" data-label="idle">Copy email</span>
+					<span class="hero__copy-label" data-label="done">Copied ✓</span>
+				</button>
+				<span class="sr-only" role="status" data-copy-status></span>
+			</div>
 		</div>
 	</section>
 
@@ -135,6 +145,91 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		visibility: visible;
 	}
 
+	/* Focus rings on the sky: the global near-black ring can't be seen on the navy. */
+	.hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.5rem;
+		margin-top: 2.5rem;
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		line-height: 1.4;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.hero__actions :focus-visible {
+		outline-color: var(--on-sky);
+	}
+
+	.hero__email {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75em;
+		min-height: 44px;
+		box-sizing: border-box;
+		padding: 0.625rem 1.25rem;
+		background-color: var(--on-sky);
+		color: var(--g-deep);
+		text-decoration: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.hero__email {
+			transition:
+				background-color 150ms ease,
+				transform 100ms ease-out;
+		}
+
+		.hero__email:active {
+			transform: scale(0.97);
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.hero__email:hover {
+			background-color: color-mix(in srgb, var(--on-sky), white 60%);
+		}
+	}
+
+	.hero__copy:not([hidden]) {
+		display: inline-grid;
+		align-items: center;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--on-sky);
+		font: inherit;
+		letter-spacing: 0.04em;
+		text-transform: none;
+		cursor: pointer;
+	}
+
+	.hero__copy-label {
+		grid-area: 1 / 1;
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		text-decoration-color: transparent;
+	}
+
+	.hero__copy[data-copied] [data-label='idle'],
+	.hero__copy:not([data-copied]) [data-label='done'] {
+		visibility: hidden;
+	}
+
+	.hero__copy:focus-visible .hero__copy-label {
+		text-decoration-color: currentColor;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.hero__copy:hover .hero__copy-label {
+			text-decoration-color: currentColor;
+		}
+	}
+
 	.hero__defs {
 		position: absolute;
 		width: 0;
@@ -156,6 +251,36 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		padding: 0;
 	}
 </style>
+
+<script>
+	// "Copy email": offered only where the Clipboard API is. A copy swaps the label to "Copied ✓" for a
+	// moment and announces it; another click restarts the moment. A failed write changes nothing.
+	const CONFIRM = 2000; // ms "Copied ✓" stays
+
+	document.addEventListener('astro:page-load', () => {
+		const button = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+		const status = document.querySelector<HTMLElement>('[data-copy-status]');
+		if (!button || !status || !navigator.clipboard?.writeText) return;
+		button.hidden = false;
+		let timer = 0;
+
+		button.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(button.dataset.copyEmail!);
+			} catch {
+				return;
+			}
+			clearTimeout(timer);
+			button.setAttribute('data-copied', '');
+			status.textContent = 'Email copied';
+			timer = window.setTimeout(() => {
+				button.removeAttribute('data-copied');
+				status.textContent = '';
+			}, CONFIRM);
+		});
+		document.addEventListener('astro:before-swap', () => clearTimeout(timer), { once: true });
+	});
+</script>
 
 <script>
 	// The hero's words take turns, each one dissolving into the next grain by grain. With reduced motion

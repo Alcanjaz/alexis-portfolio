@@ -56,7 +56,14 @@ test.describe('hit areas on the home page', () => {
 
 	test('every visible link and button is at least 44×44 px to a finger', async ({ page }) => {
 		const controls = reachableControls(page);
-		expect(await controls.count()).toBeGreaterThan(0);
+		// The hero's actions and the header's GitHub link are among them.
+		for (const control of [
+			page.getByRole('link', { name: 'Email me' }),
+			page.getByRole('button', { name: 'Copy email' }),
+			page.getByRole('banner').getByRole('link', { name: 'GitHub' })
+		]) {
+			await expect(controls.and(control)).toHaveCount(1);
+		}
 		await expectBigEnough(controls);
 	});
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { BLOG_ENABLED, SITE } from '../src/site.config';
-import { PAGES, SAMPLE_ARTICLE, THEMES, navbar, postPath, skipWithoutBlog, themeToggle } from './site';
+import { BLOG_ENABLED, SITE, SOCIAL_LINKS } from '../src/site.config';
+import { PAGES, SAMPLE_ARTICLE, THEMES, navbar, postPath, skipWithoutBlog, themeToggle, tokenColour } from './site';
 
 const NEAR = 64;
 
@@ -126,3 +126,35 @@ test('the home link is the stamp logo, an "A" on the sky, named for assistive te
 	expect(logoBox.height).toBeGreaterThan(logoBox.width);
 	expect(logoBox.height).toBeLessThan((await navbar(page).boundingBox())!.height);
 });
+
+const GITHUB = SOCIAL_LINKS.find(({ label }) => label === 'GitHub')!;
+const githubLink = (page: Page) => navbar(page).getByRole('link', { name: 'GitHub' });
+
+test('the navbar has a GitHub link, on the right just before the theme toggle', async ({ page }) => {
+	await page.goto('/');
+	await expect(githubLink(page)).toBeVisible();
+	await expect(githubLink(page)).toHaveAttribute('href', GITHUB.href);
+
+	const github = (await githubLink(page).boundingBox())!;
+	const toggle = (await themeToggle(page).boundingBox())!;
+	const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+	expect(github.x).toBeGreaterThan(pageWidth / 2);
+	expect(github.x + github.width).toBeLessThan(toggle.x);
+	expect(toggle.x - (github.x + github.width)).toBeLessThan(NEAR);
+	const centre = (b: { y: number; height: number }) => b.y + b.height / 2;
+	expect(Math.abs(centre(github) - centre(toggle))).toBeLessThanOrEqual(2);
+});
+
+for (const theme of THEMES) {
+	test(`(${theme}) the GitHub link is cream over the sky and ink once you scroll`, async ({ page }) => {
+		await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
+		await page.goto('/');
+		const colour = () => githubLink(page).evaluate((el) => getComputedStyle(el).color);
+
+		expect(await colour()).toBe(await tokenColour(page.getByRole('main'), '--on-sky'));
+
+		await page.evaluate(() => window.scrollTo(0, 200));
+		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+		await expect.poll(colour).toBe(await tokenColour(page.getByRole('main'), '--text-primary'));
+	});
+}
