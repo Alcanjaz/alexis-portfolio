@@ -34,7 +34,9 @@ const emailHref = `mailto:${CONTACT.email}`;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
-		gap: 0.25rem 0.75rem;
+		/* Wrapped rows sit far enough apart that the links' 44 px hit areas (.hit-area) don't overlap.
+		   A row gap only shows once the line wraps, so the one-line footer is unchanged. */
+		gap: calc(44px - 1lh) 0.75rem;
 		margin: 0;
 		padding-block: 1.25rem;
 	}
