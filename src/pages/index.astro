@@ -4,7 +4,7 @@ import Sky from '../components/Sky.astro';
 import About from '../components/About.astro';
 import PostEntry from '../components/PostEntry.astro';
 import { getPublishedPosts } from '../lib/posts';
-import { BLOG_ENABLED, CONTACT, SITE } from '../site.config';
+import { BLOG_ENABLED, CONTACT, RESUME, SITE } from '../site.config';
 
 const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 3) : [];
 ---
@@ -43,10 +43,18 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 				<a class="hero__email" href={`mailto:${CONTACT.email}`}>Email me<span aria-hidden="true">→</span></a>
 				<!-- Shown by the script only where the Clipboard API is available. Both labels share one grid
 				     cell, so the button keeps its width when they swap. -->
-				<button type="button" class="hero__copy" data-copy-email={CONTACT.email} hidden>
+				<button type="button" class="hero__copy hero__quiet" data-copy-email={CONTACT.email} hidden>
 					<span class="hero__copy-label" data-label="idle">Copy email</span>
 					<span class="hero__copy-label" data-label="done">Copied ✓</span>
 				</button>
+				<script is:inline>
+					// Shown as soon as it's parsed, before the first paint, so revealing it never pushes the
+					// résumé link onto a new line under the reader's eyes (the deferred script would).
+					if (navigator.clipboard && navigator.clipboard.writeText) {
+						document.querySelector('[data-copy-email]').hidden = false;
+					}
+				</script>
+				<a class="hero__resume hero__quiet" href={RESUME.href} download={RESUME.fileName}>Download résumé (PDF)</a>
 				<span class="sr-only" role="status" data-copy-status></span>
 			</div>
 		</div>
@@ -193,26 +201,43 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		}
 	}
 
-	.hero__copy:not([hidden]) {
-		display: inline-grid;
+	/* The text actions beside the filled button: "Copy email" and the résumé. Cream, sentence case,
+	   underlined on hover and focus. */
+	.hero__quiet {
 		align-items: center;
 		min-height: 44px;
+		color: var(--on-sky);
+		letter-spacing: 0.04em;
+		text-transform: none;
+	}
+
+	.hero__resume,
+	.hero__copy-label {
+		text-decoration-line: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+		text-decoration-color: transparent;
+	}
+
+	.hero__resume {
+		display: inline-flex;
+	}
+
+	.hero__resume:focus-visible {
+		text-decoration-color: currentColor;
+	}
+
+	.hero__copy:not([hidden]) {
+		display: inline-grid;
 		padding: 0;
 		border: 0;
 		background: none;
-		color: var(--on-sky);
 		font: inherit;
-		letter-spacing: 0.04em;
-		text-transform: none;
 		cursor: pointer;
 	}
 
 	.hero__copy-label {
 		grid-area: 1 / 1;
-		text-decoration-line: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		text-decoration-color: transparent;
 	}
 
 	.hero__copy[data-copied] [data-label='idle'],
@@ -225,6 +250,7 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 	}
 
 	@media (hover: hover) and (pointer: fine) {
+		.hero__resume:hover,
 		.hero__copy:hover .hero__copy-label {
 			text-decoration-color: currentColor;
 		}

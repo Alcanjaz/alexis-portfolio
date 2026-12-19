@@ -60,6 +60,7 @@ test.describe('hit areas on the home page', () => {
 		for (const control of [
 			page.getByRole('link', { name: 'Email me' }),
 			page.getByRole('button', { name: 'Copy email' }),
+			page.getByRole('link', { name: 'Download résumé (PDF)' }),
 			page.getByRole('banner').getByRole('link', { name: 'GitHub' })
 		]) {
 			await expect(controls.and(control)).toHaveCount(1);
