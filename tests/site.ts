@@ -5,6 +5,10 @@ export const navbar = (page: Page) => page.getByRole('banner');
 
 export const themeToggle = (page: Page) => page.getByRole('button', { name: 'Switch theme' });
 
+// How a test failure names a control: its accessible label, or the start of its text.
+export const controlLabel = (control: Locator) =>
+	control.evaluate((el) => el.getAttribute('aria-label') || el.textContent!.trim().slice(0, 30));
+
 export const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 
