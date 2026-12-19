@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { aboutSection as about, themeToggle } from './site';
+import { aboutSection as about, controlLabel, themeToggle } from './site';
 
 const deckButtons = (page: Page) => [
 	about(page).getByRole('button', { name: 'Previous note' }),
@@ -62,8 +62,8 @@ test.describe('deck buttons', () => {
 	});
 });
 
-// What a hover could change on a control.
-const looks = (control: Locator) =>
+// The computed styles a hover could change on a control.
+const hoverableStyles = (control: Locator) =>
 	control.evaluate((el) => {
 		const style = getComputedStyle(el);
 		const after = getComputedStyle(el, '::after');
@@ -71,7 +71,7 @@ const looks = (control: Locator) =>
 			color: style.color,
 			background: style.backgroundColor,
 			border: style.borderColor,
-			decoration: `${style.textDecorationColor} ${style.textDecorationThickness}`,
+			decoration: `${style.textDecorationLine} ${style.textDecorationColor} ${style.textDecorationThickness}`,
 			transform: style.transform,
 			filter: style.filter,
 			shadow: style.boxShadow,
@@ -85,10 +85,10 @@ test.describe('hover states', () => {
 		test.skip(isMobile, 'Fine pointers only.');
 		await page.goto('/');
 		const toggle = themeToggle(page);
-		const rest = await looks(toggle);
+		const rest = await hoverableStyles(toggle);
 		await toggle.hover();
 		await settled(page);
-		expect((await looks(toggle)).background).not.toBe(rest.background);
+		expect((await hoverableStyles(toggle)).background).not.toBe(rest.background);
 	});
 
 	test('nothing stays highlighted after a tap on a touch screen', async ({ page, isMobile }) => {
@@ -99,28 +99,28 @@ test.describe('hover states', () => {
 		const stuck: string[] = [];
 		for (const control of await controls.all()) {
 			await control.scrollIntoViewIfNeeded();
-			const rest = await looks(control);
+			const rest = await hoverableStyles(control);
 			// A tap on a touch screen also moves the (emulated) mouse there, which is what sets :hover.
 			await control.hover();
 			await settled(page);
-			if (JSON.stringify(await looks(control)) !== JSON.stringify(rest)) stuck.push(await control.evaluate((el) => el.getAttribute('aria-label') || el.textContent!.trim()));
+			if (JSON.stringify(await hoverableStyles(control)) !== JSON.stringify(rest)) stuck.push(await controlLabel(control));
 		}
 		expect(stuck).toEqual([]);
 
 		// The deck buttons can be tapped for real: they only shuffle the pile.
 		for (const button of deckButtons(page)) {
-			const rest = await looks(button);
+			const rest = await hoverableStyles(button);
 			await button.tap();
 			await settled(page);
-			expect(await looks(button)).toEqual(rest);
+			expect(await hoverableStyles(button)).toEqual(rest);
 		}
 
 		// So can the theme toggle, twice, to end in the theme it started in.
 		const toggle = themeToggle(page);
-		const rest = await looks(toggle);
+		const rest = await hoverableStyles(toggle);
 		await toggle.tap();
 		await toggle.tap();
 		await settled(page);
-		expect(await looks(toggle)).toEqual(rest);
+		expect(await hoverableStyles(toggle)).toEqual(rest);
 	});
 });

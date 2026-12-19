@@ -83,16 +83,13 @@ interface Props {
 
 	.email:focus-visible {
 		text-decoration-thickness: 2px;
+		outline-color: var(--ink);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.email:hover {
 			text-decoration-thickness: 2px;
 		}
-	}
-
-	.email:focus-visible {
-		outline-color: var(--ink);
 	}
 
 	/* Still a landscape card at phone width: the message beside the stamp, then one address line, with

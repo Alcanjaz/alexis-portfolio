@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { aboutSection as about } from './site';
+import { aboutSection as about, controlLabel } from './site';
 
 // Every control on the home page must be easy to hit with a finger: a 44×44 px box centred on it
 // lands on the control, whatever its visible size. Inline links in running prose are exempt.
@@ -26,14 +26,11 @@ async function missedCorners(control: Locator): Promise<string[]> {
 	}, MIN_TARGET);
 }
 
-const labelOf = (control: Locator) =>
-	control.evaluate((el) => `${el.tagName.toLowerCase()} "${el.getAttribute('aria-label') || el.textContent!.trim().slice(0, 30)}"`);
-
 async function expectBigEnough(controls: Locator) {
 	const misses: string[] = [];
 	for (const control of await controls.all()) {
 		const missed = await missedCorners(control);
-		if (missed.length) misses.push(`${await labelOf(control)}: ${missed.join(', ')}`);
+		if (missed.length) misses.push(`${await controlLabel(control)}: ${missed.join(', ')}`);
 	}
 	expect(misses).toEqual([]);
 }
