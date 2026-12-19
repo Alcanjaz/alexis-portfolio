@@ -61,8 +61,14 @@ const titleId = `post-${post.id}`;
 		inset: 0;
 	}
 
-	.entry__link:is(:hover, :focus-visible) {
+	.entry__link:focus-visible {
 		text-decoration-color: currentColor;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.entry__link:hover {
+			text-decoration-color: currentColor;
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {

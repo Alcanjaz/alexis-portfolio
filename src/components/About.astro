@@ -28,12 +28,12 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		</div>
 
 		<div class="about__controls" data-deck-controls>
-			<button type="button" class="about__button" data-deck-prev aria-label="Previous note">← prev</button>
+			<button type="button" class="about__button hit-area" data-deck-prev aria-label="Previous note">← prev</button>
 			<p class="text-label about__counter" aria-live="polite" data-testid="counter" data-deck-counter>
 				<span aria-hidden="true">1 / {NOTES.length}</span>
 				<span class="sr-only">Note 1 of {NOTES.length}: {ABOUT_INTRO.edgeLabel}</span>
 			</p>
-			<button type="button" class="about__button" data-deck-next aria-label="Next note">next →</button>
+			<button type="button" class="about__button hit-area" data-deck-next aria-label="Next note">next →</button>
 		</div>
 	</div>
 
@@ -142,7 +142,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 
 	.about__button {
 		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--line);
+		border: 1px solid var(--text-secondary);
 		border-radius: 0;
 		background: transparent;
 		color: var(--text-primary);
@@ -152,8 +152,21 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		cursor: pointer;
 	}
 
-	.about__button:hover {
-		border-color: var(--text-secondary);
+	@media (hover: hover) and (pointer: fine) {
+		.about__button:hover {
+			border-color: var(--text-primary);
+		}
+	}
+
+	/* Pressing a button pushes it in slightly, so the tap feels acknowledged. */
+	@media (prefers-reduced-motion: no-preference) {
+		.about__button {
+			transition: transform 100ms ease-out;
+		}
+
+		.about__button:active {
+			transform: scale(0.97);
+		}
 	}
 
 	@media (max-width: 47.999rem) {

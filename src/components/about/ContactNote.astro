@@ -18,7 +18,7 @@ interface Props {
 		<div class="address">
 			<Stamp class="stamp" postmark />
 			<p class="address__line">
-				<a class="email" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+				<a class="email hit-area" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
 			</p>
 			<span class="address__line" aria-hidden="true"></span>
 			<span class="address__line" aria-hidden="true"></span>
@@ -81,8 +81,14 @@ interface Props {
 		overflow-wrap: anywhere;
 	}
 
-	.email:is(:hover, :focus-visible) {
+	.email:focus-visible {
 		text-decoration-thickness: 2px;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.email:hover {
+			text-decoration-thickness: 2px;
+		}
 	}
 
 	.email:focus-visible {

@@ -13,10 +13,10 @@ const { overSky = false } = Astro.props;
 <header class="site-header" data-over-sky={overSky || undefined}>
 	<div class="site-header__inner content-width">
 		<div class="site-header__group">
-			<a href="/" class="site-header__home" aria-label={SITE.title}>
+			<a href="/" class="site-header__home hit-area" aria-label={SITE.title}>
 				<Stamp class="site-header__stamp" letter="A" data-testid="logo" />
 			</a>
-			{BLOG_ENABLED && <a href="/blog" class="site-header__link text-label">Blog</a>}
+			{BLOG_ENABLED && <a href="/blog" class="site-header__link text-label hit-area">Blog</a>}
 		</div>
 		<ThemeToggle />
 	</div>
@@ -89,7 +89,9 @@ const { overSky = false } = Astro.props;
 		color: var(--text-primary);
 	}
 
-	.site-header__link:hover {
-		text-decoration: underline;
+	@media (hover: hover) and (pointer: fine) {
+		.site-header__link:hover {
+			text-decoration: underline;
+		}
 	}
 </style>

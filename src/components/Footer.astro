@@ -10,12 +10,12 @@ const emailHref = `mailto:${CONTACT.email}`;
 		<p class="text-label site-footer__line">
 			<span>© {year}</span>
 			<span aria-hidden="true">·</span>
-			<a class="site-footer__link site-footer__email" href={emailHref}>{CONTACT.email}</a>
+			<a class="site-footer__link site-footer__email hit-area" href={emailHref}>{CONTACT.email}</a>
 			{
 				SOCIAL_LINKS.map((link) => (
 					<>
 						<span aria-hidden="true">·</span>
-						<a class="site-footer__link" href={link.href}>
+						<a class="site-footer__link hit-area" href={link.href}>
 							{link.label}
 						</a>
 					</>
@@ -47,8 +47,14 @@ const emailHref = `mailto:${CONTACT.email}`;
 		text-decoration-color: transparent;
 	}
 
-	.site-footer__link:is(:hover, :focus-visible) {
+	.site-footer__link:focus-visible {
 		text-decoration-color: currentColor;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.site-footer__link:hover {
+			text-decoration-color: currentColor;
+		}
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
