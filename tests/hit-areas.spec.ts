@@ -10,17 +10,29 @@ const MIN_TARGET = 44;
 const reachableControls = (scope: Page | Locator) =>
 	scope.locator(':is(a[href], button):not([tabindex="-1"], .prose a)').filter({ visible: true });
 
-// The corners of the box that don't land on the control (or something inside it).
-async function missedCorners(control: Locator): Promise<string[]> {
+// Where a tap meant for the control misses it: the corners of the 44×44 px box centred on it, and a
+// grid of points across its own visible box (a neighbour's hit area must never cover the control).
+async function missedPoints(control: Locator): Promise<string[]> {
 	return control.evaluate((el, size) => {
 		el.scrollIntoView({ block: 'center', inline: 'center' });
 		const box = el.getBoundingClientRect();
 		const [cx, cy] = [box.left + box.width / 2, box.top + box.height / 2];
-		// Just inside the box's edge: a point exactly on its far edge belongs to the next pixel.
+		// Just inside each edge: a point exactly on a far edge belongs to the next pixel.
 		const reach = size / 2 - 0.5;
-		const corners = { 'top left': [-1, -1], 'top right': [1, -1], 'bottom left': [-1, 1], 'bottom right': [1, 1] };
-		return Object.entries(corners).flatMap(([name, [dx, dy]]) => {
-			const hit = document.elementFromPoint(cx + dx * reach, cy + dy * reach);
+		const points: [string, number, number][] = [
+			['top left', cx - reach, cy - reach],
+			['top right', cx + reach, cy - reach],
+			['bottom left', cx - reach, cy + reach],
+			['bottom right', cx + reach, cy + reach]
+		];
+		for (const fx of [0, 0.5, 1]) {
+			for (const fy of [0, 0.5, 1]) {
+				const [x, y] = [box.left + 1 + fx * (box.width - 2), box.top + 1 + fy * (box.height - 2)];
+				points.push([`own box at ${Math.round(fx * 100)}%, ${Math.round(fy * 100)}%`, x, y]);
+			}
+		}
+		return points.flatMap(([name, x, y]) => {
+			const hit = document.elementFromPoint(x, y);
 			return hit && el.contains(hit) ? [] : [name];
 		});
 	}, MIN_TARGET);
@@ -29,7 +41,7 @@ async function missedCorners(control: Locator): Promise<string[]> {
 async function expectBigEnough(controls: Locator) {
 	const misses: string[] = [];
 	for (const control of await controls.all()) {
-		const missed = await missedCorners(control);
+		const missed = await missedPoints(control);
 		if (missed.length) misses.push(`${await controlLabel(control)}: ${missed.join(', ')}`);
 	}
 	expect(misses).toEqual([]);
@@ -55,5 +67,26 @@ test.describe('hit areas on the home page', () => {
 			await expectBigEnough(reachableControls(about(page).getByRole('article')));
 			await next.click();
 		}
+	});
+});
+
+// The narrowest phones in use (a folded Galaxy Fold): the footer line wraps, the email on a row of its
+// own, right above the GitHub link.
+test.describe('hit areas on a narrow phone, where the footer line wraps', () => {
+	test.use({ viewport: { width: 280, height: 640 } });
+
+	test('wrapped footer links still each get their own 44×44 px', async ({ page }) => {
+		await page.goto('/');
+		const links = page.getByRole('contentinfo').getByRole('link');
+		const tops = await links.evaluateAll((all) => all.map((link) => link.getBoundingClientRect().top));
+		// Otherwise this test proves nothing: the links must sit on more than one row.
+		expect(new Set(tops.map(Math.round)).size).toBeGreaterThan(1);
+		await expectBigEnough(links);
+	});
+
+	test('every visible link and button is at least 44×44 px to a finger', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await expectBigEnough(reachableControls(page));
 	});
 });
