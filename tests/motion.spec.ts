@@ -36,6 +36,12 @@ test.describe('with prefers-reduced-motion: reduce', () => {
 		});
 	}
 
+	test('pulling a note to the top with its tab is instant', async ({ page }) => {
+		await page.goto('/');
+		await page.getByRole('button', { name: 'Show note: Career' }).click();
+		expect(await runningAnimations(page)).toBe(0);
+	});
+
 	test('switching themes is instant', async ({ page }) => {
 		await page.goto('/');
 		await toggle(page).click();
