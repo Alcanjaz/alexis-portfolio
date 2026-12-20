@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
-import { SITE } from '../site.config';
+import { OG_CARD, SITE } from '../site.config';
 
 interface Props {
 	title?: string;
@@ -13,6 +13,10 @@ interface Props {
 }
 
 const { title = SITE.title, description = SITE.description, overSky = false } = Astro.props;
+
+// Absolute, from `site` in astro.config.mjs: link previews don't resolve relative URLs.
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 ---
 
 <!doctype html>
@@ -25,6 +29,17 @@ const { title = SITE.title, description = SITE.description, overSky = false } = 
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		{/* The top of the light sky, in both themes for now. */}
+		<meta name="theme-color" content="#1e2266" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={pageUrl} />
+		<meta property="og:image" content={cardUrl} />
+		<meta property="og:image:width" content={String(OG_CARD.width)} />
+		<meta property="og:image:height" content={String(OG_CARD.height)} />
+		<meta property="og:image:alt" content={OG_CARD.alt} />
+		<meta name="twitter:card" content="summary_large_image" />
 		{/* Only the headline face is preloaded; the rest swap in behind metric-matched fallbacks. */}
 		<Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
 		<Font cssVariable="--font-body" />

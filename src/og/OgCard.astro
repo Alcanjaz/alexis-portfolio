@@ -1,0 +1,61 @@
+---
+// The link preview card's source: the hero's light sky, grain, the name and role, and the headline,
+// at exactly 1200×630. Served only by `astro dev` (see astro.config.mjs) and screenshotted by
+// scripts/render-og-card.ts into public/. Not part of the production build.
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Sky from '../components/Sky.astro';
+import { OG_CARD, SITE } from '../site.config';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<title>Link preview card</title>
+		<Font cssVariable="--font-display" />
+		<Font cssVariable="--font-mono" />
+	</head>
+	<body>
+		<div class="card" style={{ width: `${OG_CARD.width}px`, height: `${OG_CARD.height}px` }}>
+			<Sky />
+			<p class="text-label card__name">{OG_CARD.name}</p>
+			<p class="text-hero card__headline">{SITE.headline}</p>
+		</div>
+	</body>
+</html>
+
+<style>
+	body {
+		margin: 0;
+	}
+
+	/* Laid out like the hero: left-aligned, a little above the middle, with the horizon's glow below. */
+	.card {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: 0 96px 96px;
+		background-color: var(--g-deep);
+		color: var(--on-sky);
+	}
+
+	.card__name {
+		margin: 0;
+		font-size: 22px;
+		color: var(--on-sky-secondary);
+	}
+
+	.card__headline {
+		margin-top: 28px;
+		max-width: 18ch;
+		font-size: 76px;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+</style>

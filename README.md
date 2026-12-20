@@ -40,6 +40,17 @@ All commands are run from the root of the project, from a terminal:
 | `pnpm preview`         | Preview your build locally, before deploying     |
 | `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `pnpm astro -- --help` | Get help using the Astro CLI                     |
+| `pnpm og-card`         | Re-renders the link preview card, `public/og-card.png` |
+
+## 🖼️ Link preview card
+
+When the site's link is shared, the preview shows `public/og-card.png`: the hero's sky with the headline, name and role. It is a static file, so re-render it whenever the headline, name or role in `src/site.config.ts` changes:
+
+```sh
+pnpm og-card
+```
+
+The script (`scripts/render-og-card.ts`) starts `astro dev`, screenshots the card page (`src/og/OgCard.astro`, served at `/_og-card` in dev only) at 1200×630 with Playwright's Chromium, and writes the PNG. Run `pnpm test:install` first if Chromium isn't installed. The card page is never part of `pnpm build`.
 
 ## 👀 Want to learn more?
 

@@ -13,7 +13,8 @@
     "astro": "astro",
     "test": "playwright test",
     "test:install": "playwright install chromium",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "og-card": "node --experimental-strip-types scripts/render-og-card.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.2",

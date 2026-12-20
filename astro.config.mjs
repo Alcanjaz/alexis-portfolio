@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 
 import { remarkReadingTime } from './src/lib/remark-reading-time.mjs';
+import { OG_CARD } from './src/site.config.ts';
 
 const fontsource = fontProviders.fontsource();
 
@@ -23,8 +24,25 @@ const fontsourceFamily = (name, cssVariable, fallbacks) => ({
   subsets: /** @type {[string, ...string[]]} */ (['latin', 'latin-ext'])
 });
 
+/**
+ * Serves the link preview card's page (src/og/OgCard.astro) under `astro dev` only, so
+ * scripts/render-og-card.ts can screenshot it. Builds never see the route.
+ * @type {import('astro').AstroIntegration}
+ */
+const ogCardPage = {
+  name: 'og-card-page',
+  hooks: {
+    'astro:config:setup': ({ command, injectRoute }) => {
+      if (command === 'dev') injectRoute({ pattern: OG_CARD.devPath, entrypoint: './src/og/OgCard.astro' });
+    }
+  }
+};
+
 export default defineConfig({
-  integrations: [react(), mdx()],
+  // Makes og URLs absolute (Layout.astro).
+  site: 'https://alexisch.dev',
+
+  integrations: [react(), mdx(), ogCardPage],
 
   // Downloaded from Fontsource at build time and self-hosted under /_astro/fonts, with metric-matched
   // fallbacks. Layout.astro preloads only Trocchi's latin subset.
