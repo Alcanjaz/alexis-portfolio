@@ -194,10 +194,11 @@ test.describe('the pile of notes', () => {
 		// The notes at depths 4 and 5 are out of sight: their tabs can't be reached.
 		for (const label of ['Tools', 'How I work']) {
 			await expect(tabButton(page, label)).toHaveCount(0);
-			const focusable = await about(page).evaluate(
-				(section, name) => [...section.querySelectorAll('button')].some((b) => b.getAttribute('aria-label') === name && (b.focus(), document.activeElement === b)),
-				`Show note: ${label}`
-			);
+			const focusable = await about(page).evaluate((section, name) => {
+				const tab = [...section.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === name);
+				tab?.focus();
+				return !!tab && document.activeElement === tab;
+			}, `Show note: ${label}`);
 			expect(focusable, label).toBe(false);
 		}
 	});
@@ -209,9 +210,7 @@ test.describe('the pile of notes', () => {
 		await expectOnTop(page, 4);
 		await expect(counter(page)).toContainText('Note 4 of 6: Tools');
 		await expect(note(page, 'Tools')).toBeFocused();
-		// Pressing the tab didn't also count as a click on the pile.
-		await page.waitForTimeout(500);
-		await expectOnTop(page, 4);
+		// Pressing the tab didn't also count as a click on the pile, or note 5 would be on top.
 		expect(await sectionHeight(page)).toBe(height);
 
 		await nextButton(page).click();
@@ -254,6 +253,17 @@ test.describe('the pile of notes', () => {
 		expect(inlineTransforms).toEqual([]);
 	});
 
+	test('a tab pressed while the pile is still moving counts too', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		await page.goto('/');
+		await about(page).scrollIntoViewIfNeeded();
+		await nextButton(page).click();
+		// Note 2 is on top now: "Tools" is the second tab down, even while the shuffle is still running.
+		expect(await shuffling(page)).toBeGreaterThan(0);
+		await tabButton(page, 'Tools').click({ delay: 0 });
+		await expectOnTop(page, 4);
+	});
+
 	test('with reduced motion, a jump is instant', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/');
@@ -292,9 +302,10 @@ test.describe('the pile of notes', () => {
 		const email = note(page, 'Drop me a line').getByRole('link', { name: CONTACT.email });
 		// The postcard comes just before the tabs and the controls in the page, so Shift+Tab from them, past
 		// the three tabs, would reach its link.
+		const TABS_UNDER_THE_PILE = 3;
 		const tabBackFromControls = async () => {
 			await prevButton(page).focus();
-			for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+Tab');
+			for (let i = 0; i < TABS_UNDER_THE_PILE + 1; i++) await page.keyboard.press('Shift+Tab');
 		};
 
 		await tabBackFromControls();

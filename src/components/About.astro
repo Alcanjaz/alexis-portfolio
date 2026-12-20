@@ -8,10 +8,9 @@ import CareerNote from './about/CareerNote.astro';
 import ToolsNote from './about/ToolsNote.astro';
 import WorkNote from './about/WorkNote.astro';
 import ContactNote from './about/ContactNote.astro';
-import { ABOUT_CONTACT, ABOUT_INTRO, ABOUT_NOW, ABOUT_TOOLS, ABOUT_WORK, ABOUT_CAREER } from '../site.config';
+import { ABOUT_INTRO } from '../site.config';
 
 const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote];
-const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WORK, ABOUT_CONTACT].map((note) => note.edgeLabel);
 ---
 
 <section class="about content-width" aria-label="About me">
@@ -26,14 +25,10 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 	<div class="about__deck" data-deck>
 		<div class="about__pile" data-pile>
 			{NOTES.map((Note, depth) => <Note depth={depth} />)}
-			<!-- The tabs a visitor can press: one button per note, laid by the script over the label its note
-			     shows under the pile. They come after the notes, so Tab reaches the top note's links first, and
-			     the script keeps them in pile order. Hidden without JavaScript, where nothing is piled up. -->
-			<div class="about__tabs" data-deck-tabs hidden>
-				{EDGE_LABELS.map((label, index) => (
-					<button type="button" class="about__tab hit-area" aria-label={`Show note: ${label}`} data-deck-tab={index} hidden />
-				))}
-			</div>
+			<!-- The tabs a visitor can press: the script adds a button per note and lays it over the label the
+			     note shows under the pile. They come after the notes, so Tab reaches the top note's links first,
+			     and the script keeps them in pile order. Without JavaScript nothing is piled up, and there are none. -->
+			<div class="about__tabs" data-deck-tabs></div>
 		</div>
 
 		<div class="about__controls" data-deck-controls>
@@ -136,7 +131,7 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 	}
 
 	/* Above every note, so a tab's 44 px hit area is never under the paper of the note above it. Each tab
-	   is placed over its label; while the pile moves the tabs step aside, since the labels move. */
+	   lies where its label rests: while the pile moves, a press lands where the label is going. */
 	.about__tabs {
 		position: absolute;
 		inset: 0;
@@ -144,11 +139,8 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 		pointer-events: none;
 	}
 
-	.about__tabs[data-moving] {
-		visibility: hidden;
-	}
-
-	.about__tab {
+	/* Made by the script, so outside this component's scoped styles. */
+	.about__tabs :global(.about__tab) {
 		position: absolute;
 		padding: 0;
 		border: 0;
@@ -261,7 +253,13 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 		const pile = deck.querySelector<HTMLElement>('[data-pile]')!;
 		const tabLayer = deck.querySelector<HTMLElement>('[data-deck-tabs]')!;
 		// Tab buttons in content order: tabs[i] pulls notes[i] to the top.
-		const tabs = [...tabLayer.querySelectorAll<HTMLButtonElement>('[data-deck-tab]')];
+		const tabs = notes.map((note) => {
+			const tab = document.createElement('button');
+			tab.type = 'button';
+			tab.className = 'about__tab hit-area';
+			tab.setAttribute('aria-label', `Show note: ${note.dataset.edgeLabel}`);
+			return tab;
+		});
 		const count = notes.length;
 		let topIndex = 0;
 		let running: Animation[] = [];
@@ -282,14 +280,14 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 			});
 			// Only the tabs that can be seen can be pressed, and Tab meets them from the top of the pile down.
 			const shown = visibleUnder();
-			tabs.forEach((tab, i) => (tab.hidden = !shown.includes(i)));
-			tabLayer.append(...shown.map((i) => tabs[i]));
+			tabLayer.replaceChildren(...shown.map((i) => tabs[i]));
 			const [visible, spoken] = counter.children;
 			visible.textContent = `${topIndex + 1} / ${count}`;
 			spoken.textContent = `Note ${topIndex + 1} of ${count}: ${notes[topIndex].dataset.edgeLabel}`;
 		}
 
-		// Lays each shown tab over the label its note shows, once the pile is at rest.
+		// Lays each shown tab over the label its note shows. Only right after render() or at rest: while the
+		// pile moves, the labels are on their way.
 		function placeTabs() {
 			const origin = pile.getBoundingClientRect();
 			for (const i of visibleUnder()) {
@@ -303,11 +301,9 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 			}
 		}
 
-		function settle() {
-			running = [];
-			placeTabs();
-			delete tabLayer.dataset.moving;
-		}
+		const placeTabsAtRest = () => {
+			if (!running.length) placeTabs();
+		};
 
 		// Puts notes[index] on top. `moving` is the note that leaves the pile to change layer: to the bottom
 		// (the old top note, on "next") or to the top (the note coming up, on "previous" or a jump).
@@ -318,16 +314,15 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 
 			const from = notes.map(poseOf);
 			const placeBefore = notes.map((note) => note.offsetTop);
-			// The tabs need to know where the focus was before they're reordered (moving a node drops its focus).
+			// Checked before render(): reordering the tabs drops their focus.
 			const focused = document.activeElement;
-			const focusWasUnder = !!focused && (tabLayer.contains(focused) || notes.some((note) => note !== notes[index] && note.contains(focused)));
+			const focusWillBeLost = !!focused && (tabLayer.contains(focused) || notes.some((note) => note !== notes[index] && note.contains(focused)));
 			topIndex = index;
 			render();
+			// Before the animations start, the labels are in their new resting places.
+			placeTabs();
 
-			if (reducedMotion.matches) {
-				settle();
-			} else {
-				tabLayer.dataset.moving = '';
+			if (!reducedMotion.matches) {
 				running = notes.map((note, i) => {
 					const to = poseOf(note);
 					const dy = placeBefore[i] - note.offsetTop;
@@ -335,20 +330,20 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 					const keyframes = note === moving ? tuckKeyframes(start, to, toBottom, dy) : [start, { ...to }];
 					return note.animate(keyframes, { duration: DURATION, easing: note === moving ? 'linear' : EASE_OUT });
 				});
-				const these = running;
-				// A move cut short by the next one doesn't settle the pile: the next one does.
-				Promise.all(these.map((animation) => animation.finished)).then(() => {
-					if (running === these) settle();
+				const thisMove = running;
+				// A move cut short by the next one leaves the pile to that one.
+				Promise.allSettled(thisMove.map((animation) => animation.finished)).then(() => {
+					if (running === thisMove) running = [];
 				});
 			}
-			return focusWasUnder;
+			return focusWillBeLost;
 		}
 
 		function shuffle(step: 1 | -1) {
 			const moving = step === 1 ? notes[topIndex] : notes[(topIndex - 1 + count) % count];
-			const focusWasUnder = bringToTop((topIndex + step + count) % count, moving, step === 1);
+			const focusWillBeLost = bringToTop((topIndex + step + count) % count, moving, step === 1);
 			// Focus on a note that just went under the pile, or on a tab, would be lost: hand it to the controls.
-			if (focusWasUnder) (step === 1 ? nextButton : prevButton).focus();
+			if (focusWillBeLost) (step === 1 ? nextButton : prevButton).focus();
 		}
 
 		// A tab pulls its note out of the pile and puts it on top, then the reader goes on from there.
@@ -405,15 +400,12 @@ const EDGE_LABELS = [ABOUT_INTRO, ABOUT_NOW, ABOUT_CAREER, ABOUT_TOOLS, ABOUT_WO
 		});
 
 		render();
-		tabLayer.hidden = false;
 		placeTabs();
 		// The labels move when the pile reflows: a new width, or the fonts arriving.
-		new ResizeObserver(() => {
-			if (!running.length) placeTabs();
-		}).observe(pile);
-		document.fonts.ready.then(() => {
-			if (!running.length) placeTabs();
-		});
+		const reflow = new ResizeObserver(placeTabsAtRest);
+		reflow.observe(pile);
+		document.fonts.ready.then(placeTabsAtRest);
+		document.addEventListener('astro:before-swap', () => reflow.disconnect(), { once: true });
 	}
 
 	// ClientRouter swaps the page without rerunning this script: set up each new home page's deck.
