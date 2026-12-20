@@ -4,7 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
-import { OG_CARD, SITE } from '../site.config';
+import { OG_CARD, SITE, THEME_COLOR } from '../site.config';
 
 interface Props {
 	title?: string;
@@ -29,8 +29,7 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
-		{/* The top of the light sky, in both themes for now. */}
-		<meta name="theme-color" content="#1e2266" />
+		<meta name="theme-color" content={THEME_COLOR} />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
