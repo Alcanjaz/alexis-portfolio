@@ -117,3 +117,20 @@ export const RESUME = {
 export const GITHUB = { label: 'GitHub', href: 'https://github.com/alcanjaz' };
 
 export const SOCIAL_LINKS = [GITHUB];
+
+// "Senior UI Engineer", without the stack.
+const ROLE_TITLE = SITE.role.split(' · ')[0];
+
+// The link preview card: a static PNG in public/, rendered from the dev-only page at `devPath` by
+// `pnpm og-card` (scripts/render-og-card.ts). Re-render it when the headline, name or role changes.
+export const OG_CARD = {
+  byline: `${SITE.title} · ${ROLE_TITLE}`,
+  href: '/og-card.png',
+  width: 1200,
+  height: 630,
+  alt: `${SITE.headline} ${SITE.title}, ${ROLE_TITLE}, over a sunset sky.`,
+  devPath: '/_og-card'
+};
+
+// The browser chrome's colour on phones: the top of the light sky (--g-deep), in both themes for now.
+export const THEME_COLOR = '#1e2266';
