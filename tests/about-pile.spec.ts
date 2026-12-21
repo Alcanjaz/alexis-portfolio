@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ABOUT_CONTACT, ABOUT_INTRO, ABOUT_NOW, ABOUT_WORK, CONTACT } from '../src/site.config';
 import { aboutSection as about } from './site';
 
@@ -23,6 +23,18 @@ const topNote = (page: Page): Promise<string> =>
 		});
 
 const shuffling = (page: Page) => about(page).evaluate((section) => section.getAnimations({ subtree: true }).length);
+
+// Presses a control and reads the length of every move it started, in one task: how late a slow run gets
+// to look can't let the move end before it is read.
+const pressAndReadDurations = (button: Locator) =>
+	button.evaluate((control) => {
+		// The deck first: a tab press rebuilds the tabs, so the button is gone once it's pressed.
+		const deck = control.closest('[data-deck]')!;
+		(control as HTMLButtonElement).click();
+		return deck
+			.getAnimations({ subtree: true })
+			.map((animation) => Number(animation.effect!.getComputedTiming().duration));
+	});
 
 // The note on top once the pile has come to rest.
 async function expectOnTop(page: Page, position: number) {
@@ -228,10 +240,7 @@ test.describe('the pile of notes', () => {
 	test('a jump is one move of about a third of a second', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto('/');
-		await tabButton(page, 'Career').click();
-		const durations = await about(page).evaluate((section) =>
-			section.getAnimations({ subtree: true }).map((animation) => Number(animation.effect!.getComputedTiming().duration))
-		);
+		const durations = await pressAndReadDurations(tabButton(page, 'Career'));
 		expect(durations.length).toBeGreaterThan(0);
 		for (const duration of durations) {
 			expect(duration).toBeGreaterThanOrEqual(300);
@@ -257,9 +266,15 @@ test.describe('the pile of notes', () => {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto('/');
 		await about(page).scrollIntoViewIfNeeded();
-		await nextButton(page).click();
-		// Note 2 is on top now: "Tools" is the second tab down, even while the shuffle is still running.
-		expect(await shuffling(page)).toBeGreaterThan(0);
+		// Start the move and hold it halfway, in one task: how long a move takes to start or to end under
+		// load can't change what this test checks. The pause is only for the test; the next press finishes it.
+		await about(page).evaluate((section) => {
+			section.querySelector<HTMLButtonElement>('[data-deck-next]')!.click();
+			// Only the moves the deck starts itself: the CSS opacity transitions end on their own.
+			for (const animation of section.getAnimations({ subtree: true })) if (!(animation instanceof CSSTransition)) animation.pause();
+		});
+		// Note 2 is on top now: "Tools" is the second tab down, while the shuffle is still unfinished.
+		expect(await about(page).evaluate((section) => section.getAnimations({ subtree: true }).filter((a) => a.playState === 'paused').length)).toBe(6);
 		await tabButton(page, 'Tools').click({ delay: 0 });
 		await expectOnTop(page, 4);
 	});
@@ -363,10 +378,7 @@ test.describe('the pile of notes', () => {
 	test('a shuffle takes about a third of a second', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'no-preference' });
 		await page.goto('/');
-		await nextButton(page).click();
-		const durations = await about(page).evaluate((section) =>
-			section.getAnimations({ subtree: true }).map((animation) => Number(animation.effect!.getComputedTiming().duration))
-		);
+		const durations = await pressAndReadDurations(nextButton(page));
 		expect(durations.length).toBeGreaterThan(0);
 		for (const duration of durations) {
 			expect(duration).toBeGreaterThanOrEqual(300);
