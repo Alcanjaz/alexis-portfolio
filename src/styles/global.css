@@ -137,6 +137,18 @@ body {
 	initial-value: #ffe08a;
 }
 
+@property --sky-glow-sun {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #ffe08a;
+}
+
+@property --sky-glow-halo {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #ef8a68;
+}
+
 /*
  * The toggle sets data-theme-fading only while the theme changes, so this global fade never
  * overrides components' own transitions the rest of the time.
@@ -158,7 +170,9 @@ body {
 			--sky-g2 var(--theme-fade),
 			--sky-g3 var(--theme-fade),
 			--sky-g4 var(--theme-fade),
-			--sky-g5 var(--theme-fade) !important;
+			--sky-g5 var(--theme-fade),
+			--sky-glow-sun var(--theme-fade),
+			--sky-glow-halo var(--theme-fade) !important;
 	}
 }
 
