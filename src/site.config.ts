@@ -1,4 +1,4 @@
-import { DAY, themeColor } from './lib/palette';
+import { DAY, NIGHT, themeColor } from './lib/palette';
 
 export const SITE = {
   title: 'Alexis Schmoker',
@@ -134,5 +134,6 @@ export const OG_CARD = {
   devPath: '/_og-card'
 };
 
-// The browser chrome's colour on phones: the top of the light sky, in both themes for now.
-export const THEME_COLOR = themeColor(DAY);
+// The browser chrome's colour on phones: the top of each theme's sky. The theme script in Layout.astro
+// sets the active one; without JS the page is light, and so is the meta.
+export const THEME_COLOR = { light: themeColor(DAY), dark: themeColor(NIGHT) };

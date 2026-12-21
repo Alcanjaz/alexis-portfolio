@@ -30,7 +30,7 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
-		<meta name="theme-color" content={THEME_COLOR} />
+		<meta name="theme-color" content={THEME_COLOR.light} data-light={THEME_COLOR.light} data-dark={THEME_COLOR.dark} />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
@@ -50,7 +50,7 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 			// Runs in <head> so the first paint already has the right theme and navbar state.
 			// ClientRouter runs this script only once, and each swap brings the new page's <html>
 			// attributes (no theme, no `data-at-top`), so both are reapplied on `astro:after-swap`,
-			// along with the theme toggle's pressed state (ThemeToggle sets it on first load).
+			// along with the theme toggle's pressed state (ThemeToggle sets it on first load) and theme-color.
 			(function () {
 				var root = document.documentElement;
 				var applyTheme = function () {
@@ -65,12 +65,22 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 					document.querySelectorAll('[data-theme-toggle]').forEach(function (toggle) {
 						toggle.setAttribute('aria-pressed', String(isDark));
 					});
+					applyThemeColor();
+				};
+				// The browser chrome follows the active theme: on load, after each swap, and on every toggle
+				// (the observer below), since the toggle only changes `data-theme`.
+				var applyThemeColor = function () {
+					var meta = document.querySelector('meta[name="theme-color"]');
+					if (!meta) return;
+					var isDark = root.getAttribute('data-theme') === 'dark';
+					meta.setAttribute('content', meta.getAttribute(isDark ? 'data-dark' : 'data-light'));
 				};
 				var updateAtTop = function () {
 					root.toggleAttribute('data-at-top', root.hasAttribute('data-over-sky') && window.scrollY < 1);
 				};
 				applyTheme();
 				updateAtTop();
+				new MutationObserver(applyThemeColor).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 				window.addEventListener('scroll', updateAtTop, { passive: true });
 				document.addEventListener('astro:after-swap', function () {
 					applyTheme();

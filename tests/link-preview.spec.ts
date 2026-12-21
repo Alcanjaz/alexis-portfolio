@@ -43,7 +43,8 @@ test.describe('link preview', () => {
 		expect(pngSize(png)).toEqual({ width: 1200, height: 630 });
 	});
 
-	test('theme-color is the top of the sky', async ({ page }) => {
+	test('theme-color is the top of the sky (light; theme.spec covers dark)', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
 		await page.goto('/');
 		expect(await content(page, 'theme-color')).toBe('#1e2266');
 	});

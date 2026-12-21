@@ -1,5 +1,6 @@
-import { expect, test } from '@playwright/test';
-import { SITE } from '../src/site.config';
+import { expect, test, type Page } from '@playwright/test';
+import { DAY, NIGHT, themeColor as paletteThemeColor } from '../src/lib/palette';
+import { SITE, THEME_COLOR } from '../src/site.config';
 import { expectTheme, navbar, PAGES, THEMES, themeToggle as toggle } from './site';
 
 test.describe('first visit follows the system setting', () => {
@@ -89,4 +90,41 @@ test('the chosen theme survives a reload and wins over the system setting', asyn
 
 	await page.reload();
 	await expectTheme(page, 'light');
+});
+
+test.describe('theme-color follows the active theme', () => {
+	const themeColor = (page: Page) => page.locator('meta[name="theme-color"]').getAttribute('content');
+
+	for (const theme of THEMES) {
+		test(`on first load in ${theme}, and after toggling`, async ({ page }) => {
+			await page.emulateMedia({ colorScheme: theme });
+			await page.goto('/');
+			expect(await themeColor(page)).toBe(THEME_COLOR[theme]);
+
+			await toggle(page).click();
+			await expectTheme(page, theme === 'dark' ? 'light' : 'dark');
+			expect(await themeColor(page)).toBe(THEME_COLOR[theme === 'dark' ? 'light' : 'dark']);
+		});
+	}
+
+	test('a saved choice wins over the system setting', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light' });
+		await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+		await page.goto('/');
+		expect(await themeColor(page)).toBe(THEME_COLOR.dark);
+	});
+
+	test('after moving to another page in the site', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await page.goto('/');
+		const swapped = page.evaluate(() => new Promise((done) => document.addEventListener('astro:page-load', done, { once: true })));
+		await navbar(page).getByRole('link', { name: SITE.title }).click();
+		await swapped;
+		expect(await themeColor(page)).toBe(THEME_COLOR.dark);
+	});
+
+	test('the night value is the top of the night sky', () => {
+		expect(THEME_COLOR.dark).toBe(paletteThemeColor(NIGHT));
+		expect(THEME_COLOR.light).toBe(paletteThemeColor(DAY));
+	});
 });

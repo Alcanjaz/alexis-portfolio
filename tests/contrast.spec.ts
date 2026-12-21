@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { BLOG_ENABLED } from '../src/site.config';
-import { CODE_POST, expectTheme, PAGES, postPath, THEMES } from './site';
+import { rgbToOklch } from '../src/lib/oklch';
+import { aboutSection, CODE_POST, expectTheme, PAGES, postPath, THEMES } from './site';
 
 const PAGES_WITH_CODE = BLOG_ENABLED ? [...PAGES, { name: 'article with code', path: postPath(CODE_POST.slug) }] : PAGES;
 
@@ -60,3 +61,57 @@ for (const { name, path } of PAGES_WITH_CODE) {
 		});
 	}
 }
+
+// Night papers: each note is brought to the top (notes underneath hide their text) and its text is
+// measured against its own paper.
+test.describe('night papers', () => {
+	test.use({ colorScheme: 'dark' });
+
+	test('every note’s text passes WCAG AA on its own paper', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await expectTheme(page, 'dark');
+		const next = aboutSection(page).getByRole('button', { name: 'Next note' });
+		for (let i = 0; i < 6; i++) {
+			if (i > 0) await next.click();
+			const failures = await page.evaluate(() => {
+				const note = document.querySelector('[data-note][data-depth="0"]')!;
+				const rgb = (c: string) => c.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+				const lum = (c: number[]) => {
+					const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+					return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+				};
+				const paper = rgb(getComputedStyle(note).backgroundColor);
+				const out: string[] = [];
+				for (const el of note.querySelectorAll('*')) {
+					const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+					if (!own || el.closest('[aria-hidden="true"]') || el.closest('.sr-only')) continue;
+					const style = getComputedStyle(el);
+					const [a, b] = [lum(rgb(style.color)), lum(paper)].sort((x, y) => y - x);
+					const ratio = (a + 0.05) / (b + 0.05);
+					const size = parseFloat(style.fontSize);
+					const large = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
+					if (ratio < (large ? 3 : 4.5)) out.push(`${note.getAttribute('data-edge-label')}: "${el.textContent!.trim().slice(0, 30)}" ${ratio.toFixed(2)}`);
+				}
+				return out;
+			});
+			expect(failures).toEqual([]);
+		}
+	});
+
+	test('the six papers stay distinct from each other', async ({ page }) => {
+		await page.goto('/');
+		await expectTheme(page, 'dark');
+		const papers = await page.evaluate(() =>
+			[...document.querySelectorAll('[data-note]')].map((note) => getComputedStyle(note).backgroundColor.match(/[\d.]+/g)!.slice(0, 3).map(Number))
+		);
+		const lab = (rgb: number[]) => {
+			const [l, c, h] = rgbToOklch(rgb.map((v) => v / 255) as [number, number, number]);
+			return [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
+		};
+		let closest = Infinity;
+		papers.forEach((a, i) => papers.slice(i + 1).forEach((b) => (closest = Math.min(closest, Math.hypot(...lab(a).map((v, k) => v - lab(b)[k]))))));
+		// The tuned night palette's closest pair (sheet and postcard) is 0.016 apart.
+		expect(closest).toBeGreaterThanOrEqual(0.012);
+	});
+});
