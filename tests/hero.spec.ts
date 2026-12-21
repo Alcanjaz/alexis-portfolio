@@ -139,12 +139,12 @@ test.describe('hero', () => {
 			}, `data:image/png;base64,${png.toString('base64')}`);
 		};
 
-		test('the sky fades into the page over its last 6 rem, and only the hero sky does', async ({ page }) => {
+		test('the sky fades into the page over its last 12 rem, and only the hero sky does', async ({ page }) => {
 			await page.goto('/');
 			const sky = (await heroSky(page).boundingBox())!;
 			const fade = (await hero(page).getByTestId('horizon').boundingBox())!;
 			const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-			expect(fade.height).toBeCloseTo(6 * rem, 0);
+			expect(fade.height).toBeCloseTo(12 * rem, 0);
 			expect(fade.y + fade.height).toBeCloseTo(sky.y + sky.height, 0);
 			// The arches and the print use the same sky art and must not fade.
 			await expect(page.getByTestId('horizon')).toHaveCount(1);

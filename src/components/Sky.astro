@@ -1,6 +1,6 @@
 ---
 // Covers its parent, which must be positioned.
-// `horizon` is for the home hero only: the sky fades into the page over its last stretch. The other
+// `horizon` is for the home hero only: the sky fades into the page over its last 12 rem. The other
 // skies (the link preview card) end at their edge.
 import Grain from './Grain.astro';
 import { HERO_SKY, toBackground } from '../lib/arch-art';
@@ -37,22 +37,23 @@ const background = toBackground(HERO_SKY, (name) => `var(--sky-${name.slice(2)})
 		overflow: hidden;
 	}
 
-	/* The last ~6 rem fade into the page colour, under the grain and under the note pile. The colour is a
+	/* The last 12 rem fade into the page colour, under the grain and under the note pile. The colour is a
 	   plain background-color, so the theme change eases it exactly like the page behind it; the ramp is a
 	   mask. (A gradient from the page colour to itself with no opacity looked right at rest but ran ahead
 	   of the page while the theme changed.) */
 	.sky__horizon {
 		position: absolute;
 		inset: auto 0 0;
-		height: 6rem;
+		height: 12rem;
 		background-color: var(--surface);
-		mask-image: linear-gradient(in oklch, transparent, #000);
+		/* Eased, not linear: a straight ramp ended in a visible band, most of all under the night's red horizon. */
+		mask-image: linear-gradient(in oklch, transparent, rgb(0 0 0 / 0.1) 25%, rgb(0 0 0 / 0.5) 55%, rgb(0 0 0 / 0.9) 82%, #000);
 	}
 
 	/* The grain fades out over the same stretch. Left at full strength it brightens the page colour at the
 	   hero's last pixels, and the hero's bottom edge shows as a line, most of all halfway through a theme
 	   change, when the page is mid-grey. */
 	.sky--horizon :global(.grain) {
-		mask-image: linear-gradient(to bottom, #000 calc(100% - 6rem), transparent);
+		mask-image: linear-gradient(to bottom, #000 calc(100% - 12rem), transparent);
 	}
 </style>
