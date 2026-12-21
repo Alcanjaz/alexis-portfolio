@@ -13,8 +13,10 @@ const sky = toBackground(HERO_SKY);
 // On the sky itself: the reprint script owns the night copy's style attribute.
 const daySky = `${declarations(skyVars(DAY))} background: ${sky};`;
 const nightSky = `${declarations(skyVars(NIGHT))} background: ${sky};`;
-const dayInk = duotoneTables(DAY);
-const nightInk = duotoneTables(NIGHT);
+const dayInk = duotoneTables(DAY.duotone);
+const nightInk = duotoneTables(NIGHT.duotone);
+// The night figure is moonlit: printed in its own inks, apart from the sky behind it.
+const moonInk = duotoneTables(NIGHT.figure ?? NIGHT.duotone);
 
 // Three scissor edges, slightly off-square, and a torn bottom. Fixed seed: the same edge on every build.
 let seed = 11;
@@ -63,6 +65,15 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 				<feFuncB type="table" tableValues={nightInk.b} />
 			</feComponentTransfer>
 		</filter>
+		<filter id="about-ink-moon" color-interpolation-filters="sRGB">
+			<feColorMatrix type="saturate" values="0" />
+			<!-- The night figure's moonlit inks, from the palette module -->
+			<feComponentTransfer>
+				<feFuncR type="table" tableValues={moonInk.r} />
+				<feFuncG type="table" tableValues={moonInk.g} />
+				<feFuncB type="table" tableValues={moonInk.b} />
+			</feComponentTransfer>
+		</filter>
 		<!-- Reprint mask: alpha = SLOPE · noise + offset. Only used while the script runs, and it sets the matrix. -->
 		<filter id="about-dissolve" color-interpolation-filters="sRGB">
 			<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" result="noise" />
@@ -98,9 +109,18 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 		filter: url(#about-ink-day) contrast(1.08);
 	}
 
+	/* At night the sky and the figure are inked apart, so the figure stays moonlit against the dim sky.
+	   The copy's own filter is left to the reprint's dissolve. */
 	.print__copy--night {
-		filter: url(#about-ink-night) contrast(1.08);
 		opacity: 0;
+	}
+
+	.print__copy--night .print__sky {
+		filter: url(#about-ink-night) contrast(1.08);
+	}
+
+	.print__copy--night .print__photo {
+		filter: url(#about-ink-moon) contrast(1.08);
 	}
 
 	:global([data-theme="dark"]) .print__copy--night {
@@ -199,7 +219,8 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 	// fractalNoise (baseFrequency 0.55, 2 octaves) spans roughly 0.15–0.85:
 	const OFFSET_HIDDEN = -SLOPE * 0.88;
 	const OFFSET_SHOWN = 1 - SLOPE * 0.12;
-	const NIGHT_FILTER = 'url(#about-ink-night) contrast(1.08) url(#about-dissolve)';
+	// Over the inked sky and figure (see .print__copy--night), so the reprint shows the same moonlit print.
+	const NIGHT_FILTER = 'url(#about-dissolve)';
 
 	type PrintParts = { print: HTMLElement; night: HTMLElement; dissolveMatrix: Element };
 

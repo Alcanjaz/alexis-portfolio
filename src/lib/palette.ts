@@ -16,6 +16,8 @@ export interface Palette {
 	inks: { ink: Oklch; muted: Oklch; accent: Oklch; stickyInk: Oklch; stickyMuted: Oklch };
 	/** The print's duotone, darkest to lightest: the photo's greys are mapped onto these stops. */
 	duotone: Oklch[];
+	/** When set, the figure is printed in these inks instead, apart from its sky (night: moonlit). */
+	figure?: Oklch[];
 }
 
 export const DAY: Palette = {
@@ -71,8 +73,8 @@ export const DAY: Palette = {
 
 export const NIGHT: Palette = {
 	page: {
-		surface: [0.178, 0.01, 53],
-		line: [0.332, 0.018, 60],
+		surface: [0.172, 0.047, 277],
+		line: [0.3, 0.03, 275],
 		textPrimary: [0.948, 0.014, 78],
 		textSecondary: [0.745, 0.025, 69],
 		onSky: [0.967, 0.019, 80],
@@ -82,21 +84,21 @@ export const NIGHT: Palette = {
 		deep: [0.204, 0.075, 274],
 		g1: [0.284, 0.097, 291],
 		g2: [0.396, 0.114, 335],
-		g3: [0.544, 0.153, 18.5],
-		g4: [0.645, 0.167, 35.5],
-		g5: [0.777, 0.153, 56]
+		g3: [0.46, 0.13, 8],
+		g4: [0.544, 0.153, 18.5],
+		g5: [0.66, 0.15, 40]
 	},
 	glows: {
-		sun: [0.777, 0.153, 56],
-		halo: [0.544, 0.153, 18.5]
+		sun: [0.66, 0.15, 40],
+		halo: [0.46, 0.13, 8]
 	},
 	papers: {
-		sheet: [0.261, 0.089, 276],
-		card: [0.286, 0.076, 277],
-		receipt: [0.279, 0.053, 294],
-		graph: [0.259, 0.072, 272],
-		sticky: [0.396, 0.114, 335],
-		postcard: [0.248, 0.066, 286]
+		sheet: [0.3, 0.018, 75],
+		card: [0.32, 0.008, 90],
+		receipt: [0.34, 0.006, 85],
+		graph: [0.29, 0.022, 150],
+		sticky: [0.38, 0.07, 60],
+		postcard: [0.31, 0.03, 70]
 	},
 	rules: {
 		strong: [0.967, 0.019, 80, 0.3],
@@ -107,17 +109,22 @@ export const NIGHT: Palette = {
 		sticky: [0.967, 0.019, 80, 0.35]
 	},
 	inks: {
-		ink: [0.967, 0.019, 80],
-		muted: [0.783, 0.05, 293],
-		accent: [0.827, 0.108, 64],
-		stickyInk: [0.967, 0.019, 80],
-		stickyMuted: [0.892, 0.034, 341]
+		ink: [0.948, 0.014, 78],
+		muted: [0.745, 0.025, 69],
+		accent: [0.8, 0.1, 65],
+		stickyInk: [0.948, 0.014, 78],
+		stickyMuted: [0.85, 0.035, 70]
 	},
 	duotone: [
 		[0.204, 0.075, 274],
 		[0.396, 0.114, 335],
-		[0.645, 0.167, 35.5],
+		[0.544, 0.153, 18.5],
 		[0.906, 0.076, 74]
+	],
+	figure: [
+		[0.204, 0.075, 274],
+		[0.52, 0.045, 255],
+		[0.95, 0.015, 250]
 	]
 };
 
@@ -176,9 +183,9 @@ export const declarations = (vars: Record<string, string>) =>
 export const paletteCss = () =>
 	`:root { ${declarations(paletteVars(DAY))} }\n:root[data-theme="dark"] { ${declarations(paletteVars(NIGHT))} }`;
 
-/** feComponentTransfer table values (R, G, B) that map a grey ramp onto the duotone's stops. */
-export function duotoneTables(palette: Palette): { r: string; g: string; b: string } {
-	const stops = palette.duotone.map((stop) => toHex(stop));
+/** feComponentTransfer table values (R, G, B) that map a grey ramp onto these ink stops. */
+export function duotoneTables(inks: Oklch[]): { r: string; g: string; b: string } {
+	const stops = inks.map((stop) => toHex(stop));
 	const channel = (offset: number) =>
 		stops.map((hex) => (parseInt(hex.slice(offset, offset + 2), 16) / 255).toFixed(3)).join(' ');
 	return { r: channel(1), g: channel(3), b: channel(5) };
