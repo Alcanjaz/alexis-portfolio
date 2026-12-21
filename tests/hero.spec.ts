@@ -119,7 +119,25 @@ test.describe('hero', () => {
 		expect(sky.width).toBe(pageWidth);
 	});
 
-	test('the sky fills most of the first screen, with the text vertically centred on it', async ({ page }) => {
+	test.describe('on a phone', () => {
+		test.skip(({ isMobile }) => !isMobile, 'phone layout only');
+
+		test('the text sits at the bottom of the sky, just above the pile', async ({ page }) => {
+			await page.goto('/');
+			const sky = (await heroSky(page).boundingBox())!;
+			const actions = (await hero(page).locator('.hero__actions').boundingBox())!;
+			const name = (await hero(page).getByRole('heading', { level: 1 }).boundingBox())!;
+			const header = (await navbar(page).boundingBox())!;
+			// The pile's overlap, plus a little air: 3 rem + 2 to 5 rem.
+			expect(sky.y + sky.height - (actions.y + actions.height)).toBeLessThan(140);
+			// And empty sky above the text.
+			expect(name.y - (header.y + header.height)).toBeGreaterThan(40);
+		});
+	});
+
+	test('the sky fills most of the first screen, and on desktop the text is vertically centred on it', async ({ page, isMobile }) => {
+		// Phones anchor the text at the bottom instead (see "on a phone").
+		const centred = !isMobile;
 		await page.goto('/');
 		const sky = (await heroSky(page).boundingBox())!;
 		const viewportHeight = page.viewportSize()!.height;
@@ -133,7 +151,7 @@ test.describe('hero', () => {
 		const visibleSkyTop = header.y + header.height;
 		const textMiddle = (name.y + line.y + line.height) / 2;
 		const skyMiddle = (visibleSkyTop + sky.y + sky.height) / 2;
-		expect(Math.abs(textMiddle - skyMiddle)).toBeLessThan(viewportHeight * 0.12);
+		if (centred) expect(Math.abs(textMiddle - skyMiddle)).toBeLessThan(viewportHeight * 0.12);
 	});
 
 	test('the top note of the pile peeks into the first screen, resting over the horizon', async ({ page }) => {

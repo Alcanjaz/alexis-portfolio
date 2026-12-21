@@ -110,6 +110,13 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		padding-block: 3rem calc(var(--pile-overlap) + clamp(2rem, 8vh, 5rem));
 	}
 
+	/* Phones: the text sits just above the horizon and the pile's overlap, and the empty sky is above it. */
+	@media (max-width: 47.999rem) {
+		.hero {
+			justify-content: flex-end;
+		}
+	}
+
 	.hero__role {
 		margin: 0;
 		color: var(--on-sky-secondary);
