@@ -11,13 +11,17 @@ interface Props {
 
 <Note paper="sheet" headingId="about-intro-heading" edgeLabel={ABOUT_INTRO.edgeLabel} depth={Astro.props.depth}>
 	<div class="intro">
-		<div>
+		<div class="text">
+			<!-- Phones: an empty float the print's size, so the words wrap around the print that sits over it. -->
+			<span class="print-gap" aria-hidden="true"></span>
 			<p class="text-label label">{ABOUT_INTRO.label}</p>
 			<h2 id="about-intro-heading" class="text-h1 heading">{ABOUT_INTRO.heading}</h2>
 			<p class="text-quote quote">{ABOUT_INTRO.quote}</p>
 			<p class="text-body bio">{ABOUT_INTRO.bio}</p>
 		</div>
-		<Print />
+		<div class="print-slot">
+			<Print />
+		</div>
 	</div>
 </Note>
 
@@ -50,11 +54,46 @@ interface Props {
 		max-width: 36rem;
 	}
 
+	.print-gap {
+		display: none;
+	}
+
+	/* Phones: one column. The print floats top-right beside the heading, still tilted, and the label,
+	   heading, quote and bio wrap around it. The print is laid over a float of its size, so it stays
+	   after the words in reading order. */
 	@media (max-width: 47.999rem) {
 		.intro {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 2.5rem;
+			/* 9 rem, narrowing on the smallest phones so "Alexis." still fits beside it. */
+			--print-width: min(9rem, 36vw);
+			--print-gap: 0.5rem;
+			position: relative;
+			display: block;
 			padding: 2rem 1.5rem 3rem;
+		}
+
+		.text {
+			display: flow-root;
+		}
+
+		/* A word that doesn't fit beside the print would drop below it, so on the narrowest phones the
+		   heading gives up a little of its 40 px. */
+		.heading {
+			font-size: min(var(--fs-h1), 10vw);
+		}
+
+		.print-gap {
+			display: block;
+			float: right;
+			width: calc(var(--print-width) + var(--print-gap));
+			/* The print's 3 : 4 paper, plus its tilt and shadow. */
+			height: calc(var(--print-width) * 4 / 3 + 0.75rem);
+		}
+
+		.print-slot {
+			position: absolute;
+			top: 2rem;
+			right: 1.5rem;
+			width: var(--print-width);
 		}
 	}
 </style>

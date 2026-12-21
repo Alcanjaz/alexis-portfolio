@@ -126,15 +126,48 @@ test.describe('about section', () => {
 	test.describe('on a phone', () => {
 		test.skip(({ isMobile }) => !isMobile, 'phone layout only');
 
-		test('the print sits centred below the text', async ({ page }) => {
+		test('the print floats beside the heading, about 9 rem wide, and the words wrap around it', async ({ page }) => {
 			await page.goto('/');
-			const bio = (await introNote(page).getByText(ABOUT_INTRO.bio).boundingBox())!;
-			const note = (await introNote(page).boundingBox())!;
+			const heading = (await introNote(page).getByRole('heading', { level: 2 }).boundingBox())!;
+			const quote = (await introNote(page).getByText(ABOUT_INTRO.quote).boundingBox())!;
 			const photo = (await print(page).boundingBox())!;
+			const note = (await introNote(page).boundingBox())!;
+			// The print's own width, before its tilt.
+			const width = await print(page).evaluate((el) => (el as HTMLElement).offsetWidth);
+			const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
 
-			expect(photo.y).toBeGreaterThan(bio.y + bio.height);
-			const offCentre = Math.abs(photo.x + photo.width / 2 - (note.x + note.width / 2));
-			expect(offCentre).toBeLessThan(12);
+			expect(width).toBeLessThanOrEqual(9.5 * rem);
+			expect(width).toBeGreaterThanOrEqual(7 * rem);
+			// Beside the heading: it overlaps the heading's vertical range, on the right of its words.
+			expect(photo.y).toBeLessThan(heading.y + heading.height);
+			expect(photo.y + photo.height).toBeGreaterThan(heading.y);
+			const headingWords = await introNote(page)
+				.getByRole('heading', { level: 2 })
+				.evaluate((el) => {
+					const range = document.createRange();
+					range.selectNodeContents(el);
+					return Math.max(...[...range.getClientRects()].map((r) => r.right));
+				});
+			expect(headingWords).toBeLessThanOrEqual(photo.x + 4);
+			// The quote wraps around it too: it starts beside the print, not below it.
+			expect(quote.y).toBeLessThan(photo.y + photo.height);
+			// The print stays inside the note.
+			expect(photo.x + photo.width).toBeLessThanOrEqual(note.x + note.width);
+		});
+
+		test('the intro note is much shorter than when the print sat below the text', async ({ page }) => {
+			await page.goto('/');
+			const note = (await introNote(page).boundingBox())!;
+			// It was about 750 px tall with the print below the text.
+			expect(note.height).toBeLessThan(560);
+		});
+
+		test('prev and next come up sooner on the page', async ({ page }) => {
+			await page.goto('/');
+			const prev = (await page.getByRole('button', { name: 'Previous note' }).boundingBox())!;
+			const scrolled = await page.evaluate(() => scrollY);
+			// Measured at 1563 px from the top of the page before the print was floated.
+			expect(prev.y + scrolled).toBeLessThan(1520);
 		});
 	});
 });

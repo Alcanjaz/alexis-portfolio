@@ -1,20 +1,56 @@
 ---
 // Covers its parent, which must be positioned.
+// `horizon` is for the home hero only: the sky fades into the page over its last stretch. The other
+// skies (the link preview card) end at their edge.
 import Grain from './Grain.astro';
 import { HERO_SKY, toBackground } from '../lib/arch-art';
 
-const background = toBackground(HERO_SKY);
+interface Props {
+	horizon?: boolean;
+}
+
+const { horizon = false } = Astro.props;
+// The sky reads its own copies of the palette (`--sky-g3` for `--g3`), which global.css registers as
+// colours, so they ease with the page when the theme changes. A gradient can't transition, but a
+// colour inside it can.
+const background = toBackground(HERO_SKY, (name) => `var(--sky-${name.slice(2)})`);
 ---
 
-<div class="sky" style={{ background }} aria-hidden="true" data-testid="sky">
+<div class:list={['sky', { 'sky--horizon': horizon }]} style={{ background }} aria-hidden="true" data-testid="sky">
+	{horizon && <div class="sky__horizon" data-testid="horizon"></div>}
 	<Grain />
 </div>
 
 <style>
 	.sky {
+		--sky-g-deep: var(--g-deep);
+		--sky-g1: var(--g1);
+		--sky-g2: var(--g2);
+		--sky-g3: var(--g3);
+		--sky-g4: var(--g4);
+		--sky-g5: var(--g5);
 		position: absolute;
 		inset: 0;
 		z-index: -1;
 		overflow: hidden;
+	}
+
+	/* The last ~6 rem fade into the page colour, under the grain and under the note pile. The colour is a
+	   plain background-color, so the theme change eases it exactly like the page behind it; the ramp is a
+	   mask. (A gradient from the page colour to itself with no opacity looked right at rest but ran ahead
+	   of the page while the theme changed.) */
+	.sky__horizon {
+		position: absolute;
+		inset: auto 0 0;
+		height: 6rem;
+		background-color: var(--surface);
+		mask-image: linear-gradient(in oklch, transparent, #000);
+	}
+
+	/* The grain fades out over the same stretch. Left at full strength it brightens the page colour at the
+	   hero's last pixels, and the hero's bottom edge shows as a line, most of all halfway through a theme
+	   change, when the page is mid-grey. */
+	.sky--horizon :global(.grain) {
+		mask-image: linear-gradient(to bottom, #000 calc(100% - 6rem), transparent);
 	}
 </style>

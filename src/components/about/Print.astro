@@ -171,12 +171,26 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 		transform: rotate(-32deg);
 	}
 
-	/* Centred below the text on phones (the intro note stacks to one column there). */
+	/* Phones: the intro note floats the print beside its heading at about 9 rem wide, so the tape is
+	   scaled down with it and stays inside the note's padding (the page must not widen). */
 	@media (max-width: 47.999rem) {
 		.print {
-			justify-self: center;
-			width: min(80%, 16rem);
 			margin-top: 0;
+		}
+
+		.tape {
+			width: 3.5rem;
+			height: 1.05rem;
+		}
+
+		.tape--top {
+			top: -0.25rem;
+			left: -1.1rem;
+		}
+
+		.tape--bottom {
+			right: -1.1rem;
+			bottom: 0.4rem;
 		}
 	}
 </style>

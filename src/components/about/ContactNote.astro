@@ -74,7 +74,7 @@ interface Props {
 	.email {
 		color: inherit;
 		font-family: var(--font-mono);
-		font-size: 15px;
+		font-size: var(--fs-sm);
 		text-decoration-line: underline;
 		text-decoration-thickness: 1px;
 		text-underline-offset: 0.2em;
@@ -106,13 +106,9 @@ interface Props {
 			border-right: 0;
 		}
 
-		.heading {
-			font-size: 24px;
-		}
-
 		.line {
 			margin-top: 0.4rem;
-			font-size: 15px;
+			font-size: var(--fs-md);
 			line-height: 1.45;
 		}
 
@@ -135,10 +131,6 @@ interface Props {
 
 		span.address__line {
 			display: none;
-		}
-
-		.email {
-			font-size: 14px;
 		}
 	}
 </style>

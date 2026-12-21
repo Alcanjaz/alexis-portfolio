@@ -126,6 +126,14 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		touch-action: pan-y;
 	}
 
+	/* Desktop: less room under the pile, since the notes sit closer. Phones keep the room for their
+	   tabs' 44 px hit areas. */
+	@media (min-width: 48rem) {
+		.about__pile {
+			padding-bottom: 3.6rem;
+		}
+	}
+
 	.about__pile > :global([data-note][data-depth="0"]) {
 		cursor: pointer;
 	}
@@ -157,6 +165,12 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		margin-top: 1.5rem;
 	}
 
+	@media (min-width: 48rem) {
+		.about__controls {
+			margin-top: 1rem;
+		}
+	}
+
 	.about__counter {
 		margin: 0;
 		min-width: 4rem;
@@ -171,7 +185,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		background: transparent;
 		color: var(--text-primary);
 		font-family: var(--font-mono);
-		font-size: 0.8125rem;
+		font-size: var(--fs-sm);
 		letter-spacing: 0.06em;
 		cursor: pointer;
 	}

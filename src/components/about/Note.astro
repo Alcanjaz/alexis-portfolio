@@ -64,6 +64,16 @@ const receiptClip = `polygon(${[
 			0 14px 32px -14px rgba(26, 20, 16, 0.35);
 		--tilt: 0deg;
 		--tab-x: 40%;
+		/* How far each note sits below the one above it, so its tab shows. */
+		--pile-step: 1.5rem;
+	}
+
+	/* Tighter on desktop. On a phone the steps and the room under the pile stay, or a tab's 44 px hit area
+	   reaches the prev / next buttons. */
+	@media (min-width: 48rem) {
+		.note {
+			--pile-step: 1.1rem;
+		}
 	}
 
 	/* Poses. Depth 0 is the top of the pile; 3 and deeper sit exactly under each other, and only 0–3 show. */
@@ -75,17 +85,17 @@ const receiptClip = `polygon(${[
 
 	.note[data-depth="1"] {
 		z-index: 5;
-		transform: translate(0.75rem, 1.5rem) rotate(0.8deg);
+		transform: translate(0.75rem, var(--pile-step)) rotate(0.8deg);
 	}
 
 	.note[data-depth="2"] {
 		z-index: 4;
-		transform: translate(-0.75rem, 3rem) rotate(-0.9deg);
+		transform: translate(-0.75rem, calc(var(--pile-step) * 2)) rotate(-0.9deg);
 	}
 
 	.note:is([data-depth="3"], [data-depth="4"], [data-depth="5"]) {
 		z-index: 3;
-		transform: translate(0.5rem, 4.5rem) rotate(0.5deg);
+		transform: translate(0.5rem, calc(var(--pile-step) * 3)) rotate(0.5deg);
 	}
 
 	.note:is([data-depth="4"], [data-depth="5"]) {
@@ -146,7 +156,7 @@ const receiptClip = `polygon(${[
 		background-color: var(--paper);
 		color: var(--muted);
 		font-family: var(--font-mono);
-		font-size: 0.6875rem;
+		font-size: var(--fs-label);
 		line-height: 1.3;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
@@ -158,6 +168,15 @@ const receiptClip = `polygon(${[
 	}
 
 	/* Papers */
+
+	/* The three full-width papers stop at 56 rem and sit in the middle, like the narrow ones, so the pile
+	   reads as one group. */
+	.note--sheet,
+	.note--card,
+	.note--graph {
+		width: min(100%, 56rem);
+		justify-self: center;
+	}
 
 	.note--sheet {
 		--paper: var(--sheet);
