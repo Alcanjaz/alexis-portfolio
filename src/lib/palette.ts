@@ -97,12 +97,13 @@ export const NIGHT: Palette = {
 		halo: [0.46, 0.13, 8]
 	},
 	papers: {
-		sheet: [0.3, 0.018, 75],
-		card: [0.32, 0.008, 90],
-		receipt: [0.34, 0.006, 85],
-		graph: [0.29, 0.022, 150],
-		sticky: [0.38, 0.07, 60],
-		postcard: [0.31, 0.03, 70]
+		// Near-neutral greys with a hint of the page's navy, so the pile sits in the night page.
+		sheet: [0.3, 0.012, 275],
+		card: [0.327, 0.008, 275],
+		receipt: [0.342, 0.006, 275],
+		graph: [0.285, 0.014, 260],
+		sticky: [0.38, 0.045, 60],
+		postcard: [0.313, 0.012, 285]
 	},
 	rules: {
 		strong: [0.967, 0.019, 80, 0.3],

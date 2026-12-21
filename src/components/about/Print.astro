@@ -106,10 +106,17 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 		overflow: hidden;
 	}
 
+	/* The sky behind the figure is printed at half strength over the page colour, so the print sits
+	   in the page instead of being the loudest thing in the pile. */
 	.print__copy {
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
+		background: var(--surface);
+	}
+
+	.print__sky {
+		opacity: 0.5;
 	}
 
 	/* Each copy pins its own sky values inline, on its .print__sky, from the palette module. The sky and

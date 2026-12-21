@@ -111,7 +111,7 @@ test.describe('night papers', () => {
 		};
 		let closest = Infinity;
 		papers.forEach((a, i) => papers.slice(i + 1).forEach((b) => (closest = Math.min(closest, Math.hypot(...lab(a).map((v, k) => v - lab(b)[k]))))));
-		// The tuned night palette's closest pair (sheet and postcard) is 0.016 apart.
+		// The grey night papers are spaced by lightness; the closest pair is just over 0.012 apart.
 		expect(closest).toBeGreaterThanOrEqual(0.012);
 	});
 });
