@@ -4,10 +4,19 @@
 // below reprints it grain by grain when the visitor toggles the theme.
 import Grain from '../Grain.astro';
 import { HERO_SKY, toBackground } from '../../lib/arch-art';
+import { DAY, NIGHT, declarations, duotoneTables, skyVars } from '../../lib/palette';
 import { ABOUT_INTRO } from '../../site.config';
 
 const PHOTO = { src: '/about/alexis-cutout.webp', width: 720, height: 1198 };
 const sky = toBackground(HERO_SKY);
+// Each copy pins its own theme's sky, so both prints can exist at once while the photo is reprinted.
+// On the sky itself: the reprint script owns the night copy's style attribute.
+const daySky = `${declarations(skyVars(DAY))} background: ${sky};`;
+const nightSky = `${declarations(skyVars(NIGHT))} background: ${sky};`;
+const dayInk = duotoneTables(DAY.duotone);
+const nightInk = duotoneTables(NIGHT.duotone);
+// The night figure is moonlit: printed in its own inks, apart from the sky behind it.
+const moonInk = duotoneTables(NIGHT.figure ?? NIGHT.duotone);
 
 // Three scissor edges, slightly off-square, and a torn bottom. Fixed seed: the same edge on every build.
 let seed = 11;
@@ -20,11 +29,11 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 <div class="print" data-print data-testid="print">
 	<div class="print__paper" style={{ clipPath: clip }}>
 		<div class="print__copy print__copy--day">
-			<div class="print__sky" style={{ background: sky }} aria-hidden="true"></div>
+			<div class="print__sky" style={daySky} aria-hidden="true"></div>
 			<img class="print__photo" src={PHOTO.src} width={PHOTO.width} height={PHOTO.height} alt={ABOUT_INTRO.photoAlt} loading="lazy" decoding="async" />
 		</div>
 		<div class="print__copy print__copy--night" aria-hidden="true" data-print-night data-testid="print-night">
-			<div class="print__sky" style={{ background: sky }}></div>
+			<div class="print__sky" style={nightSky}></div>
 			<img class="print__photo" src={PHOTO.src} width={PHOTO.width} height={PHOTO.height} alt="" loading="lazy" decoding="async" />
 		</div>
 		<div class="print__texture" aria-hidden="true">
@@ -40,20 +49,29 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 	<svg class="print__defs" width="0" height="0" aria-hidden="true" focusable="false">
 		<filter id="about-ink-day" color-interpolation-filters="sRGB">
 			<feColorMatrix type="saturate" values="0" />
-			<!-- --g-deep → --g3 → paper cream -->
+			<!-- The day duotone inks, from the palette module -->
 			<feComponentTransfer>
-				<feFuncR type="table" tableValues="0.118 0.937 0.984" />
-				<feFuncG type="table" tableValues="0.133 0.541 0.953" />
-				<feFuncB type="table" tableValues="0.400 0.408 0.902" />
+				<feFuncR type="table" tableValues={dayInk.r} />
+				<feFuncG type="table" tableValues={dayInk.g} />
+				<feFuncB type="table" tableValues={dayInk.b} />
 			</feComponentTransfer>
 		</filter>
 		<filter id="about-ink-night" color-interpolation-filters="sRGB">
 			<feColorMatrix type="saturate" values="0" />
-			<!-- #0e1138 → #6a2a5e → #e0603f → warm cream -->
+			<!-- The night duotone inks, from the palette module -->
 			<feComponentTransfer>
-				<feFuncR type="table" tableValues="0.055 0.416 0.878 1.000" />
-				<feFuncG type="table" tableValues="0.067 0.165 0.376 0.851" />
-				<feFuncB type="table" tableValues="0.220 0.369 0.247 0.659" />
+				<feFuncR type="table" tableValues={nightInk.r} />
+				<feFuncG type="table" tableValues={nightInk.g} />
+				<feFuncB type="table" tableValues={nightInk.b} />
+			</feComponentTransfer>
+		</filter>
+		<filter id="about-ink-moon" color-interpolation-filters="sRGB">
+			<feColorMatrix type="saturate" values="0" />
+			<!-- The night figure's moonlit inks, from the palette module -->
+			<feComponentTransfer>
+				<feFuncR type="table" tableValues={moonInk.r} />
+				<feFuncG type="table" tableValues={moonInk.g} />
+				<feFuncB type="table" tableValues={moonInk.b} />
 			</feComponentTransfer>
 		</filter>
 		<!-- Reprint mask: alpha = SLOPE · noise + offset. Only used while the script runs, and it sets the matrix. -->
@@ -86,27 +104,23 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 		overflow: hidden;
 	}
 
-	/* Each copy pins its own sky palette (the same values as the global themes in global.css),
-	   so both prints can exist at once while the photo is reprinted. */
+	/* Each copy pins its own sky values inline, on its .print__sky, from the palette module. */
 	.print__copy--day {
-		--g-deep: #1e2266;
-		--g1: #54398f;
-		--g2: #b2548a;
-		--g3: #ef8a68;
-		--g4: #f8b77a;
-		--g5: #ffe08a;
 		filter: url(#about-ink-day) contrast(1.08);
 	}
 
+	/* At night the sky and the figure are inked apart, so the figure stays moonlit against the dim sky.
+	   The copy's own filter is left to the reprint's dissolve. */
 	.print__copy--night {
-		--g-deep: #0e1138;
-		--g1: #2c1d55;
-		--g2: #6a2a5e;
-		--g3: #b8414c;
-		--g4: #e0603f;
-		--g5: #ff9a4a;
-		filter: url(#about-ink-night) contrast(1.08);
 		opacity: 0;
+	}
+
+	.print__copy--night .print__sky {
+		filter: url(#about-ink-night) contrast(1.08);
+	}
+
+	.print__copy--night .print__photo {
+		filter: url(#about-ink-moon) contrast(1.08);
 	}
 
 	:global([data-theme="dark"]) .print__copy--night {
@@ -205,7 +219,8 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 	// fractalNoise (baseFrequency 0.55, 2 octaves) spans roughly 0.15–0.85:
 	const OFFSET_HIDDEN = -SLOPE * 0.88;
 	const OFFSET_SHOWN = 1 - SLOPE * 0.12;
-	const NIGHT_FILTER = 'url(#about-ink-night) contrast(1.08) url(#about-dissolve)';
+	// Over the inked sky and figure (see .print__copy--night), so the reprint shows the same moonlit print.
+	const NIGHT_FILTER = 'url(#about-dissolve)';
 
 	type PrintParts = { print: HTMLElement; night: HTMLElement; dissolveMatrix: Element };
 

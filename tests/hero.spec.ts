@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { rgbToOklch } from '../src/lib/oklch';
 import { SITE } from '../src/site.config';
 import { aboutSection, expectTheme, hero, navbar, skipWithoutBlog, texture } from './site';
 const heroSky = (page: Page) => hero(page).getByTestId('sky');
@@ -178,6 +179,26 @@ test.describe('hero', () => {
 			const near = (a: number[], b: number[], tolerance: number) => a.every((v, i) => Math.abs(v - b[i]) <= tolerance);
 			expect(near(above, below, 8), `just above ${above} vs just below ${below}`).toBe(true);
 			if (page.viewportSize()!.width > 800) expect(near(above, surface, 8), `just above ${above} vs --surface ${surface}`).toBe(true);
+		});
+
+		test('in dark, the fade from the ember horizon into the page never passes through brown', async ({ page }) => {
+			await page.emulateMedia({ colorScheme: 'dark' });
+			await page.goto('/');
+			await expectTheme(page, 'dark');
+			// The pile rests over the fade; hide it to see the whole strip.
+			await page.addStyleTag({ content: '[aria-label="About me"] { visibility: hidden; }' });
+			const fade = (await hero(page).getByTestId('horizon').boundingBox())!;
+			const width = page.viewportSize()!.width;
+			const browns: string[] = [];
+			for (const x of [0.1, 0.5, 0.9].map((f) => Math.round(width * f - 20))) {
+				for (let i = 0; i <= 12; i++) {
+					const y = Math.round(fade.y - 32 + ((fade.height + 30) * i) / 12);
+					const [l, c, h] = rgbToOklch((await meanColour(page, x, y)).map((v) => v / 255) as [number, number, number]);
+					// Brown: mid lightness, little chroma, a hue between orange and yellow.
+					if (l > 0.25 && l < 0.6 && c > 0.02 && c < 0.09 && h > 40 && h < 90) browns.push(`(${x}, ${y}) ${l.toFixed(2)}/${c.toFixed(3)}/${h.toFixed(0)}`);
+				}
+			}
+			expect(browns).toEqual([]);
 		});
 	});
 
