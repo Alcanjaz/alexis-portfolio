@@ -122,6 +122,53 @@ body {
 }
 
 /*
+ * The hero sky's copies of the palette (see Sky.astro). Registered as colours so they can transition:
+ * the sky is a gradient, which can't, but the colours inside it can. The initial values are the day
+ * ones and only matter before a copy is set.
+ */
+@property --sky-g-deep {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #1e2266;
+}
+
+@property --sky-g1 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #54398f;
+}
+
+@property --sky-g2 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #b2548a;
+}
+
+@property --sky-g3 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #ef8a68;
+}
+
+@property --sky-g4 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #f8b77a;
+}
+
+@property --sky-g5 {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #ffe08a;
+}
+
+@property --sky-surface {
+	syntax: '<color>';
+	inherits: true;
+	initial-value: #fbf6ee;
+}
+
+/*
  * The toggle sets data-theme-fading only while the theme changes, so this global fade never
  * overrides components' own transitions the rest of the time.
  */
@@ -136,7 +183,14 @@ body {
 			border-color var(--theme-fade),
 			outline-color var(--theme-fade),
 			fill var(--theme-fade),
-			stroke var(--theme-fade) !important;
+			stroke var(--theme-fade),
+			--sky-g-deep var(--theme-fade),
+			--sky-g1 var(--theme-fade),
+			--sky-g2 var(--theme-fade),
+			--sky-g3 var(--theme-fade),
+			--sky-g4 var(--theme-fade),
+			--sky-g5 var(--theme-fade),
+			--sky-surface var(--theme-fade) !important;
 	}
 }
 

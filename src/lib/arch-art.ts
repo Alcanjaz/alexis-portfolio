@@ -105,12 +105,16 @@ function seededRandom(seed: number): () => number {
 	};
 }
 
-export function toBackground({ angle, glows, sky }: SkyArt): string {
+// `colour` says how a palette variable is written: `var(--g3)` unless the caller reads a copy of it.
+export function toBackground(
+	{ angle, glows, sky }: SkyArt,
+	colour: (name: PaletteVar) => string = (name) => `var(${name})`
+): string {
 	const radials = glows.map(
 		({ size: [w, h], at: [x, y], color, fade }) =>
-			`radial-gradient(${w}% ${h}% at ${x}% ${y}%, var(${color}), transparent ${fade}%)`
+			`radial-gradient(${w}% ${h}% at ${x}% ${y}%, ${colour(color)}, transparent ${fade}%)`
 	);
-	const vertical = `linear-gradient(${angle}deg, ${sky.map(({ color, at }) => `var(${color}) ${at}%`).join(', ')})`;
+	const vertical = `linear-gradient(${angle}deg, ${sky.map(({ color, at }) => `${colour(color)} ${at}%`).join(', ')})`;
 	return [...radials, vertical].join(', ');
 }
 

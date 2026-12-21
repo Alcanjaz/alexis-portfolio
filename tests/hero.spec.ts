@@ -173,6 +173,38 @@ test.describe('hero', () => {
 		});
 	});
 
+	test('when the theme changes, the sky and its fade ease with the page instead of snapping', async ({ page }) => {
+		await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
+		await page.goto('/');
+		await expectTheme(page, 'light');
+		const frames = await page.evaluate(async () => {
+			const rgb = (text: string) => text.match(/rgb\([^)]*\)/g)!.map((c) => c.match(/\d+/g)!.slice(0, 3).map(Number));
+			const fade = document.querySelector('[data-testid="horizon"]')!;
+			const sky = document.querySelector('[data-testid="sky"]')!;
+			const toggle = [...document.querySelectorAll('button')].find((b) => b.getAttribute('aria-pressed') !== null)!;
+			const start = performance.now();
+			toggle.click();
+			const rows: { page: number[]; fadeEnd: number[]; skyTop: number[] }[] = [];
+			while (performance.now() - start < 400) {
+				await new Promise((resolve) => requestAnimationFrame(resolve));
+				rows.push({
+					page: rgb(getComputedStyle(document.body).backgroundColor)[0],
+					fadeEnd: rgb(getComputedStyle(fade).backgroundImage).at(-1)!,
+					skyTop: rgb(getComputedStyle(sky).backgroundImage)[0]
+				});
+			}
+			return rows;
+		});
+		// Some frames are in between: the page is neither the day colour nor the night one.
+		const midway = frames.filter((f) => f.page[0] > 40 && f.page[0] < 240);
+		expect(midway.length).toBeGreaterThan(2);
+		// In those frames the fade ends on the colour the page has, and the sky has not jumped to night.
+		for (const f of midway) {
+			expect(Math.abs(f.fadeEnd[0] - f.page[0]), `fade ${f.fadeEnd} vs page ${f.page}`).toBeLessThan(40);
+			expect(f.skyTop[2], `sky top ${f.skyTop}`).toBeGreaterThan(60);
+		}
+	});
+
 	test.describe('on a phone', () => {
 		test.skip(({ isMobile }) => !isMobile, 'phone layout only');
 
