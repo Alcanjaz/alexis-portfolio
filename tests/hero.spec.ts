@@ -197,7 +197,7 @@ test.describe('hero', () => {
 				await new Promise((resolve) => requestAnimationFrame(resolve));
 				rows.push({
 					page: rgb(getComputedStyle(document.body).backgroundColor)[0],
-					fadeEnd: rgb(getComputedStyle(fade).backgroundImage).at(-1)!,
+					fadeEnd: rgb(getComputedStyle(fade).backgroundColor)[0],
 					skyTop: rgb(getComputedStyle(sky).backgroundImage)[0]
 				});
 			}
