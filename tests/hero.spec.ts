@@ -119,6 +119,60 @@ test.describe('hero', () => {
 		expect(sky.width).toBe(pageWidth);
 	});
 
+	test.describe('horizon', () => {
+		// The mean colour of a thin strip, in screenshot pixels (so it includes the grain).
+		const meanColour = async (page: Page, x: number, y: number, width = 40) => {
+			const png = await page.screenshot({ clip: { x, y, width, height: 2 }, animations: 'disabled' });
+			return page.evaluate(async (src) => {
+				const img = new Image();
+				img.src = src;
+				await img.decode();
+				const canvas = document.createElement('canvas');
+				[canvas.width, canvas.height] = [img.width, img.height];
+				const ctx = canvas.getContext('2d')!;
+				ctx.drawImage(img, 0, 0);
+				const { data } = ctx.getImageData(0, 0, img.width, img.height);
+				const sum = [0, 0, 0];
+				for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) sum[c] += data[i + c];
+				return sum.map((v) => v / (data.length / 4));
+			}, `data:image/png;base64,${png.toString('base64')}`);
+		};
+
+		test('the sky fades into the page over its last 6 rem, and only the hero sky does', async ({ page }) => {
+			await page.goto('/');
+			const sky = (await heroSky(page).boundingBox())!;
+			const fade = (await hero(page).getByTestId('horizon').boundingBox())!;
+			const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+			expect(fade.height).toBeCloseTo(6 * rem, 0);
+			expect(fade.y + fade.height).toBeCloseTo(sky.y + sky.height, 0);
+			// The arches and the print use the same sky art and must not fade.
+			await expect(page.getByTestId('horizon')).toHaveCount(1);
+		});
+
+		test('in light, the bottom of the hero is the page colour: no seam under the sky', async ({ page }) => {
+			await page.emulateMedia({ colorScheme: 'light' });
+			await page.goto('/');
+			await expectTheme(page, 'light');
+			const surface = await page.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.color = getComputedStyle(document.documentElement).getPropertyValue('--surface');
+				document.body.append(probe);
+				const rgb = getComputedStyle(probe).color.match(/\d+/g)!.map(Number);
+				probe.remove();
+				return rgb.slice(0, 3);
+			});
+			const heroBox = (await hero(page).boundingBox())!;
+			const bottom = heroBox.y + heroBox.height;
+			// Beside the pile: the left margin (a phone has none, so there the page below the hero is the reference).
+			const x = page.viewportSize()!.width > 800 ? 20 : 2;
+			const above = await meanColour(page, x, bottom - 4);
+			const below = await meanColour(page, x, bottom + 2);
+			const near = (a: number[], b: number[], tolerance: number) => a.every((v, i) => Math.abs(v - b[i]) <= tolerance);
+			expect(near(above, below, 8), `just above ${above} vs just below ${below}`).toBe(true);
+			if (page.viewportSize()!.width > 800) expect(near(above, surface, 8), `just above ${above} vs --surface ${surface}`).toBe(true);
+		});
+	});
+
 	test.describe('on a phone', () => {
 		test.skip(({ isMobile }) => !isMobile, 'phone layout only');
 

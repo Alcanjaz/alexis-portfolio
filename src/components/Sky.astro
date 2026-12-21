@@ -1,12 +1,20 @@
 ---
 // Covers its parent, which must be positioned.
+// `horizon` is for the home hero only: the sky fades into the page over its last stretch. The other
+// skies (the link preview card) end at their edge.
 import Grain from './Grain.astro';
 import { HERO_SKY, toBackground } from '../lib/arch-art';
 
+interface Props {
+	horizon?: boolean;
+}
+
+const { horizon = false } = Astro.props;
 const background = toBackground(HERO_SKY);
 ---
 
 <div class="sky" style={{ background }} aria-hidden="true" data-testid="sky">
+	{horizon && <div class="sky__horizon" data-testid="horizon"></div>}
 	<Grain />
 </div>
 
@@ -16,5 +24,15 @@ const background = toBackground(HERO_SKY);
 		inset: 0;
 		z-index: -1;
 		overflow: hidden;
+	}
+
+	/* The last ~6 rem fade into the page colour, under the grain (which keeps its strength) and under the
+	   note pile. Written as an OKLCH gradient so the fade never turns brown on its way to a dark page. */
+	.sky__horizon {
+		position: absolute;
+		inset: auto 0 0;
+		height: 6rem;
+		/* Starts as the page colour at no opacity, not as `transparent`: its hue would drift the fade pink. */
+		background: linear-gradient(in oklch, oklch(from var(--surface) l c h / 0), var(--surface));
 	}
 </style>
