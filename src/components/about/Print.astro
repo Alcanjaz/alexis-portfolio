@@ -14,6 +14,8 @@ const sky = toBackground(HERO_SKY);
 const daySky = `${declarations(skyVars(DAY))} background: ${sky};`;
 const nightSky = `${declarations(skyVars(NIGHT))} background: ${sky};`;
 const dayInk = duotoneTables(DAY.duotone);
+// The figure is printed apart from its sky in both themes: plain ink on cream by day, moonlit by night.
+const plainInk = duotoneTables(DAY.figure ?? DAY.duotone);
 const nightInk = duotoneTables(NIGHT.duotone);
 // The night figure is moonlit: printed in its own inks, apart from the sky behind it.
 const moonInk = duotoneTables(NIGHT.figure ?? NIGHT.duotone);
@@ -37,9 +39,6 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 			<img class="print__photo" src={PHOTO.src} width={PHOTO.width} height={PHOTO.height} alt="" loading="lazy" decoding="async" />
 		</div>
 		<div class="print__texture" aria-hidden="true">
-			<svg class="print__fibres" focusable="false" preserveAspectRatio="none">
-				<rect width="100%" height="100%" filter="url(#about-fibres)" />
-			</svg>
 			<Grain />
 		</div>
 	</div>
@@ -54,6 +53,15 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 				<feFuncR type="table" tableValues={dayInk.r} />
 				<feFuncG type="table" tableValues={dayInk.g} />
 				<feFuncB type="table" tableValues={dayInk.b} />
+			</feComponentTransfer>
+		</filter>
+		<filter id="about-ink-plain" color-interpolation-filters="sRGB">
+			<feColorMatrix type="saturate" values="0" />
+			<!-- The day figure's plain inks, from the palette module -->
+			<feComponentTransfer>
+				<feFuncR type="table" tableValues={plainInk.r} />
+				<feFuncG type="table" tableValues={plainInk.g} />
+				<feFuncB type="table" tableValues={plainInk.b} />
 			</feComponentTransfer>
 		</filter>
 		<filter id="about-ink-night" color-interpolation-filters="sRGB">
@@ -104,9 +112,15 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 		overflow: hidden;
 	}
 
-	/* Each copy pins its own sky values inline, on its .print__sky, from the palette module. */
-	.print__copy--day {
+	/* Each copy pins its own sky values inline, on its .print__sky, from the palette module. The sky and
+	   the figure are inked apart: by day the figure is plain ink on cream, so the face keeps its own tones
+	   instead of going navy and coral. */
+	.print__copy--day .print__sky {
 		filter: url(#about-ink-day) contrast(1.08);
+	}
+
+	.print__copy--day .print__photo {
+		filter: url(#about-ink-plain) contrast(1.05);
 	}
 
 	/* At night the sky and the figure are inked apart, so the figure stays moonlit against the dim sky.
@@ -148,14 +162,6 @@ const clip = `polygon(0.8% 1%, 99% 0, 99.4% 92%, ${torn.join(', ')}, 0.6% 94%)`;
 		pointer-events: none;
 	}
 
-	.print__fibres {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		mix-blend-mode: multiply;
-		opacity: var(--fibre-opacity);
-	}
 
 	.print__defs {
 		position: absolute;

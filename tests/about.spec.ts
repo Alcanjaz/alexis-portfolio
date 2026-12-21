@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { duotoneTables, NIGHT } from '../src/lib/palette';
+import { DAY, duotoneTables, NIGHT } from '../src/lib/palette';
 import { ABOUT_INTRO, SITE } from '../src/site.config';
 import { aboutSection as about, expectTheme, texture, THEMES, themeToggle as toggle, type Theme } from './site';
 
@@ -199,7 +199,7 @@ test.describe('the night print comes from the palette module', () => {
 		expect(stops.print).toEqual(stops.hero);
 	});
 
-	test('its duotone tables are the module’s night inks', async ({ page }) => {
+	test('its duotone tables are the module’s inks', async ({ page }) => {
 		await page.goto('/');
 		const tables = (id: string) =>
 			page.evaluate(
@@ -207,6 +207,7 @@ test.describe('the night print comes from the palette module', () => {
 				id
 			);
 		const expected = (inks: ReturnType<typeof duotoneTables>) => [inks.r, inks.g, inks.b];
+		expect(await tables('about-ink-plain')).toEqual(expected(duotoneTables(DAY.figure!)));
 		expect(await tables('about-ink-night')).toEqual(expected(duotoneTables(NIGHT.duotone)));
 		expect(await tables('about-ink-moon')).toEqual(expected(duotoneTables(NIGHT.figure!)));
 	});

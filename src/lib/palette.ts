@@ -16,7 +16,7 @@ export interface Palette {
 	inks: { ink: Oklch; muted: Oklch; accent: Oklch; stickyInk: Oklch; stickyMuted: Oklch };
 	/** The print's duotone, darkest to lightest: the photo's greys are mapped onto these stops. */
 	duotone: Oklch[];
-	/** When set, the figure is printed in these inks instead, apart from its sky (night: moonlit). */
+	/** When set, the figure is printed in these inks instead, apart from its sky (day: plain ink on cream; night: moonlit). */
 	figure?: Oklch[];
 }
 
@@ -67,6 +67,10 @@ export const DAY: Palette = {
 	duotone: [
 		[0.297, 0.117, 274],
 		[0.735, 0.132, 39.3],
+		[0.967, 0.019, 80]
+	],
+	figure: [
+		[0.197, 0.013, 56],
 		[0.967, 0.019, 80]
 	]
 };
