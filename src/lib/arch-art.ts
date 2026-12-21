@@ -1,4 +1,4 @@
-export type PaletteVar = '--g-deep' | '--g1' | '--g2' | '--g3' | '--g4' | '--g5';
+export type PaletteVar = '--g-deep' | '--g1' | '--g2' | '--g3' | '--g4' | '--g5' | '--glow-sun' | '--glow-halo';
 
 export interface Glow {
 	size: [number, number];
@@ -31,8 +31,8 @@ export const SIGNATURE_ART: SkyArt = {
 export const HERO_SKY: SkyArt = {
 	angle: 180,
 	glows: [
-		{ size: [45, 30], at: [50, 108], color: '--g5', fade: 72 },
-		{ size: [110, 38], at: [50, 104], color: '--g3', fade: 72 }
+		{ size: [45, 30], at: [50, 108], color: '--glow-sun', fade: 72 },
+		{ size: [110, 38], at: [50, 104], color: '--glow-halo', fade: 72 }
 	],
 	sky: [
 		{ color: '--g-deep', at: 0 },

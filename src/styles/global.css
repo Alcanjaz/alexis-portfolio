@@ -29,20 +29,7 @@
 :root {
 	color-scheme: light;
 
-	--g-deep: #1e2266;
-	--g1: #54398f;
-	--g2: #b2548a;
-	--g3: #ef8a68;
-	--g4: #f8b77a;
-	--g5: #ffe08a;
-
-	--on-sky: #fbf3e6;
-	--on-sky-secondary: #dcd3ea;
-
-	--surface: #fbf6ee;
-	--text-primary: #1a1410;
-	--text-secondary: #6b5f52;
-	--line: #ddd1c1;
+	/* Colours (page, sky, papers, inks) come from src/lib/palette.ts, through PaletteStyle.astro. */
 
 	--content-width: 68rem;
 	--gutter: 1.5rem;
@@ -56,18 +43,6 @@
 
 :root[data-theme="dark"] {
 	color-scheme: dark;
-
-	--g-deep: #0e1138;
-	--g1: #2c1d55;
-	--g2: #6a2a5e;
-	--g3: #b8414c;
-	--g4: #e0603f;
-	--g5: #ff9a4a;
-
-	--surface: #15100d;
-	--text-primary: #f3ede4;
-	--text-secondary: #b7aa9c;
-	--line: #3d342d;
 }
 
 html {

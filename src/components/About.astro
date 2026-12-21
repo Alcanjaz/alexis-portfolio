@@ -54,27 +54,8 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 
 <style>
 	.about {
-		/* Paper colours. The theme fade animates these, since they land on background-color and color. */
-		--ink: #1a1410;
-		--muted: #6b5f52;
-		/* The quote on the sheet and the ticks on the graph paper. */
-		--rule-strong: rgba(26, 20, 16, 0.32);
+		/* Paper colours, rules and inks are on :root, from src/lib/palette.ts. */
 		--fibre-opacity: 0.55;
-
-		--sheet: #f6eedf;
-		--accent: #9c4879;
-		--sheet-rule: rgba(84, 57, 143, 0.14);
-		--card: #fbf8f1;
-		--card-red: rgba(196, 72, 72, 0.5);
-		--card-rule: rgba(70, 110, 180, 0.2);
-		--receipt: #fffdf8;
-		--graph: #f3f5ef;
-		--graph-grid: rgba(30, 34, 102, 0.12);
-		--sticky: #f9c98f;
-		--sticky-ink: #1a1410;
-		--sticky-muted: #5a4634;
-		--sticky-rule: rgba(26, 20, 16, 0.35);
-		--postcard: #efe4cf;
 
 		/* The pile sits on the sky's horizon: pulled up over the hero's bottom edge, above it in the stack. */
 		position: relative;
@@ -86,25 +67,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 	}
 
 	:global([data-theme="dark"]) .about {
-		--ink: #fbf3e6;
-		--muted: #b9b3d6;
-		--rule-strong: rgba(251, 243, 230, 0.3);
 		--fibre-opacity: 0.3;
-
-		--sheet: #1a1d4e;
-		--accent: #f8b77a;
-		--sheet-rule: rgba(251, 243, 230, 0.08);
-		--card: #22254f;
-		--card-red: rgba(248, 183, 122, 0.35);
-		--card-rule: rgba(251, 243, 230, 0.08);
-		--receipt: #2a2340;
-		--graph: #182046;
-		--graph-grid: rgba(251, 243, 230, 0.07);
-		--sticky: #6a2a5e;
-		--sticky-ink: #fbf3e6;
-		--sticky-muted: #ecd3e2;
-		--sticky-rule: rgba(251, 243, 230, 0.35);
-		--postcard: #1f1b3f;
 	}
 
 	.about__defs {

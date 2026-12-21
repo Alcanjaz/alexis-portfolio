@@ -1,3 +1,5 @@
+import { DAY, themeColor } from './lib/palette';
+
 export const SITE = {
   title: 'Alexis Schmoker',
   role: 'Senior UI Engineer · React & TypeScript',
@@ -132,5 +134,5 @@ export const OG_CARD = {
   devPath: '/_og-card'
 };
 
-// The browser chrome's colour on phones: the top of the light sky (--g-deep), in both themes for now.
-export const THEME_COLOR = '#1e2266';
+// The browser chrome's colour on phones: the top of the light sky, in both themes for now.
+export const THEME_COLOR = themeColor(DAY);
