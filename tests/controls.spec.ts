@@ -152,7 +152,12 @@ test.describe('hover states', () => {
 			expect(await hoverableStyles(button)).toEqual(rest);
 		}
 
-		// So can the theme toggle, twice, to end in the theme it started in.
+		// So can the theme toggle, twice, to end in the theme it started in. Taps scroll the page up, and the
+		// header's colour depends on whether the page is at its top (it sits over the sky there), so start at
+		// the top: the page can't scroll further and the colour can't change under the comparison.
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await expect(page.locator('html')).toHaveAttribute('data-at-top', '');
+		await settled(page);
 		const toggle = themeToggle(page);
 		const rest = await hoverableStyles(toggle);
 		await toggle.tap();
