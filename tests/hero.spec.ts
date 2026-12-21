@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { SITE } from '../src/site.config';
 import { aboutSection, expectTheme, hero, navbar, skipWithoutBlog, texture } from './site';
 const heroSky = (page: Page) => hero(page).getByTestId('sky');
@@ -147,6 +147,14 @@ test.describe('hero', () => {
 			expect(fade.y + fade.height).toBeCloseTo(sky.y + sky.height, 0);
 			// The arches and the print use the same sky art and must not fade.
 			await expect(page.getByTestId('horizon')).toHaveCount(1);
+		});
+
+		test('the sky grain fades out with the sky, so the hero edge is not a line while the theme changes', async ({ page }) => {
+			await page.goto('/');
+			const mask = (grain: Locator) => grain.first().evaluate((el) => getComputedStyle(el).maskImage);
+			expect(await mask(heroSky(page).locator('.grain'))).toContain('linear-gradient');
+			// The paper's grain keeps its full strength.
+			expect(await mask(aboutSection(page).locator('.grain'))).toBe('none');
 		});
 
 		test('in light, the bottom of the hero is the page colour: no seam under the sky', async ({ page }) => {

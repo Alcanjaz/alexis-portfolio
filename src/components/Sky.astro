@@ -16,7 +16,7 @@ const { horizon = false } = Astro.props;
 const background = toBackground(HERO_SKY, (name) => `var(--sky-${name.slice(2)})`);
 ---
 
-<div class="sky" style={{ background }} aria-hidden="true" data-testid="sky">
+<div class:list={['sky', { 'sky--horizon': horizon }]} style={{ background }} aria-hidden="true" data-testid="sky">
 	{horizon && <div class="sky__horizon" data-testid="horizon"></div>}
 	<Grain />
 </div>
@@ -44,5 +44,12 @@ const background = toBackground(HERO_SKY, (name) => `var(--sky-${name.slice(2)})
 		height: 6rem;
 		/* Starts as the page colour at no opacity, not as `transparent`: its hue would drift the fade pink. */
 		background: linear-gradient(in oklch, oklch(from var(--sky-surface) l c h / 0), var(--sky-surface));
+	}
+
+	/* The grain fades out over the same stretch. Left at full strength it brightens the page colour at the
+	   hero's last pixels, and the hero's bottom edge shows as a line, most of all halfway through a theme
+	   change, when the page is mid-grey. */
+	.sky--horizon :global(.grain) {
+		mask-image: linear-gradient(to bottom, #000 calc(100% - 6rem), transparent);
 	}
 </style>
