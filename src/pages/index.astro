@@ -27,7 +27,7 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		</svg>
 		<div class="hero__text content-width">
 			<p class="text-label hero__role">
-				{SITE.role.split(' · ').map((part, i) => <>{i > 0 && ' · '}<span class="hero__role-part">{part}</span></>)}
+				{SITE.role.split(' · ').map((part, i) => <>{i > 0 && ' '}<span class="hero__role-part">{i > 0 && '· '}{part}</span></>)}
 			</p>
 			<h1 id="hero-headline" class="text-hero hero__headline">{SITE.headline}</h1>
 			<p class="hero__line" data-rotator>
@@ -115,7 +115,8 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		color: var(--on-sky-secondary);
 	}
 
-	/* On a phone the line wraps between its parts, never inside one. */
+	/* On a phone the line wraps between its parts, never inside one. Each "·" belongs to the part after
+	   it, so a wrapped line never ends in a dot. */
 	.hero__role-part {
 		white-space: nowrap;
 	}
@@ -127,11 +128,13 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 		text-wrap: balance;
 	}
 
+	/* Lora italic at the h2 step: clearly smaller than the headline, and a different voice from it. */
 	.hero__line {
 		margin: 2rem 0 0;
-		font-family: var(--font-display);
-		font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
-		line-height: 1.2;
+		font-family: var(--font-body);
+		font-style: italic;
+		font-size: var(--fs-h2);
+		line-height: 1.3;
 		color: var(--on-sky-secondary);
 	}
 
@@ -149,6 +152,18 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 	.hero__word[data-active],
 	.hero__word[data-leaving] {
 		visibility: visible;
+	}
+
+	/* With reduced motion nothing rotates: the line shows the word the animation would rest on. This is
+	   CSS, so there is no flash of the first word before a script moves it. */
+	@media (prefers-reduced-motion: reduce) {
+		.hero__word[data-active] {
+			visibility: hidden;
+		}
+
+		.hero__word:last-child {
+			visibility: visible;
+		}
 	}
 
 	/* Focus rings on the sky: the global near-black ring can't be seen on the navy. */
@@ -311,8 +326,9 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 </script>
 
 <script>
-	// The hero's words take turns, each one dissolving into the next grain by grain. With reduced motion
-	// the first word just stays. Paused while the tab is hidden.
+	// The hero's words take turns, each one dissolving into the next grain by grain, once: the line rests
+	// on the last word and no timer runs after that. With reduced motion nothing runs (the CSS already
+	// shows the last word). Paused while the tab is hidden.
 	const HOLD = 2600; // ms a word stays whole
 	const DISSOLVE = 900; // ms: the old word dissolves out in the first half, the new one in during the second
 	// The noise's alpha sits roughly between 0.2 and 0.8; with slope 20 these intercepts take the mask
@@ -338,7 +354,7 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 			if (!rotator!.isConnected) return;
 			if (document.hidden) return void (timer = window.setTimeout(swap, HOLD));
 			const leaving = words[index];
-			index = (index + 1) % words.length;
+			index += 1;
 			const entering = words[index];
 			leaving.removeAttribute('data-active');
 			leaving.setAttribute('data-leaving', '');
@@ -360,7 +376,8 @@ const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 
 				if (t < 1) return void (frame = requestAnimationFrame(step));
 				leaving.removeAttribute('data-leaving');
 				leaving.style.filter = entering.style.filter = '';
-				timer = window.setTimeout(swap, HOLD);
+				// The last word stays.
+				if (index < words.length - 1) timer = window.setTimeout(swap, HOLD);
 			};
 			frame = requestAnimationFrame(step);
 		}

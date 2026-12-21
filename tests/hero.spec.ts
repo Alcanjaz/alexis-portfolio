@@ -35,13 +35,79 @@ test.describe('hero', () => {
 		expect(after.height).toBe(before.height);
 	});
 
-	test('with reduced motion the first word stays put', async ({ page }) => {
+	test('the line plays once: it ends on the last word and no word changes after that', async ({ page }) => {
+		await page.clock.install();
+		await page.goto('/');
+		const line = hero(page).locator('[data-rotator]');
+		const active = line.locator('[data-word][data-active]');
+		await expect(active).toHaveText(SITE.words[0]);
+
+		const before = (await line.boundingBox())!;
+		// Every hold plus every dissolve, with room to spare.
+		await page.clock.runFor(30_000);
+		await expect(active).toHaveText(SITE.words.at(-1)!);
+		await expect(line.locator('[data-word][data-leaving]')).toHaveCount(0);
+		const after = (await line.boundingBox())!;
+		expect(after.height).toBe(before.height);
+
+		await page.clock.runFor(60_000);
+		await expect(active).toHaveText(SITE.words.at(-1)!);
+		// Nothing is left running: no pending word change and no filter on the words.
+		expect(await line.locator('[data-word]').evaluateAll((words) => words.map((w) => (w as HTMLElement).style.filter))).toEqual(
+			SITE.words.map(() => '')
+		);
+	});
+
+	test('the line is Lora italic, smaller than the headline, with the lead dimmer than the word', async ({ page }) => {
+		await page.goto('/');
+		const line = hero(page).locator('[data-rotator]');
+		const styles = await line.evaluate((el) => {
+			const cs = getComputedStyle(el);
+			return { family: cs.fontFamily, style: cs.fontStyle, size: parseFloat(cs.fontSize), color: cs.color };
+		});
+		const headline = await hero(page).getByRole('heading', { level: 1 }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+		const wordColor = await line.locator('[data-word][data-active]').evaluate((el) => getComputedStyle(el).color);
+		expect(styles.family).toMatch(/Lora/);
+		expect(styles.style).toBe('italic');
+		expect(styles.size).toBeGreaterThanOrEqual(24);
+		expect(styles.size).toBeLessThanOrEqual(28);
+		expect(styles.size).toBeLessThan(headline);
+		expect(styles.color).not.toBe(wordColor);
+	});
+
+	test('with reduced motion the line shows the last word from the start and never changes', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/');
-		const active = hero(page).locator('[data-word][data-active]');
-		await expect(active).toHaveText(SITE.words[0]);
+		const shown = hero(page).locator('[data-word]:visible');
+		await expect(shown).toHaveCount(1);
+		await expect(shown).toHaveText(SITE.words.at(-1)!);
 		await page.waitForTimeout(4000);
-		await expect(active).toHaveText(SITE.words[0]);
+		await expect(shown).toHaveText(SITE.words.at(-1)!);
+	});
+
+	test('the role line never wraps with a dot at the end of a line', async ({ page }) => {
+		await page.goto('/');
+		for (const width of [320, 360, 390, 412, 480, 600]) {
+			await page.setViewportSize({ width, height: 800 });
+			const dotsAreFollowed = await hero(page).locator('.hero__role').evaluate((role) => {
+				// Every visible character in reading order, with the line (top) it sits on.
+				const chars: { char: string; top: number }[] = [];
+				const walker = document.createTreeWalker(role, NodeFilter.SHOW_TEXT);
+				for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+					for (let i = 0; i < node.data.length; i++) {
+						const range = document.createRange();
+						range.setStart(node, i);
+						range.setEnd(node, i + 1);
+						chars.push({ char: node.data[i], top: range.getBoundingClientRect().top });
+					}
+				}
+				const letters = chars.filter((c) => c.char.trim());
+				const dots = letters.flatMap((c, i) => (c.char === '·' ? [i] : []));
+				// A dot shares its line with the letter after it.
+				return dots.length > 0 && dots.every((i) => letters[i].top === letters[i + 1].top);
+			});
+			expect(dotsAreFollowed, `at ${width}px`).toBe(true);
+		}
 	});
 
 	test('the sky spans the full width of the page', async ({ page }) => {
