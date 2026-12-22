@@ -44,7 +44,7 @@ All commands are run from the root of the project, from a terminal:
 
 ## 🖼️ Link preview card
 
-When the site's link is shared, the preview shows `public/og-card.png`: the hero's sky with the headline, name and role. It is a static file, so re-render it whenever the headline, name or role in `src/site.config.ts` changes:
+When the site's link is shared, the preview shows `public/og-card.png`: the "Drop me a line" postcard with the portrait print, lying on the hero's sky. It is a static file, so re-render it whenever the portrait, the postcard's heading or the domain changes:
 
 ```sh
 pnpm og-card

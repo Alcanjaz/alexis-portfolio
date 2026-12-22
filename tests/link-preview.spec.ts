@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { OG_CARD } from '../src/site.config';
+import { OG_CARD, SITE } from '../src/site.config';
 
 const meta = (page: Page, key: string) => page.locator(`head meta[property="${key}"], head meta[name="${key}"]`);
 const content = (page: Page, key: string) => meta(page, key).getAttribute('content');
@@ -28,6 +28,16 @@ test.describe('link preview', () => {
 		expect(await content(page, 'og:image:width')).toBe(String(OG_CARD.width));
 		expect(await content(page, 'og:image:height')).toBe(String(OG_CARD.height));
 		expect(await content(page, 'og:image:alt')).toBeTruthy();
+	});
+
+	test('the canonical URL is og:url, and the home page says who the site is about', async ({ page }) => {
+		await page.goto('/');
+		expect(await page.locator('head link[rel="canonical"]').getAttribute('href')).toBe(await content(page, 'og:url'));
+
+		const person = JSON.parse((await page.locator('head script[type="application/ld+json"]').textContent())!);
+		expect(person['@type']).toBe('Person');
+		expect(person.name).toBe(SITE.title);
+		expect(isAbsolute(person.image), `image ${person.image}`).toBe(true);
 	});
 
 	test('the og image is a 1200×630 PNG', async ({ page }) => {
