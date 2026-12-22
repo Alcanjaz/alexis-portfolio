@@ -8,7 +8,6 @@ import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Sky from '../components/Sky.astro';
 import Grain from '../components/Grain.astro';
-import Stamp from '../components/Stamp.astro';
 import Print from '../components/about/Print.astro';
 import PaletteStyle from '../components/PaletteStyle.astro';
 import { ABOUT_CONTACT, OG_CARD } from '../site.config';
@@ -36,9 +35,36 @@ import { ABOUT_CONTACT, OG_CARD } from '../site.config';
 				<Grain />
 				<div class="postcard__message">
 					<p class="postcard__heading">{ABOUT_CONTACT.heading}</p>
+					<p class="postcard__where">Córdoba · remote</p>
 				</div>
 				<div class="postcard__address">
-					<Stamp class="postcard__stamp" postmark />
+					<!-- The favicon's stamp (public/favicon.svg on the favicon branch): cream perforated paper
+					     with the arch window, the day sunset and the sun on the horizon. -->
+					<svg class="postcard__stamp" viewBox="2 0 28 32" aria-hidden="true" focusable="false">
+						<defs>
+							<linearGradient id="og-stamp-sky" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0" stop-color="#1e2266" /><stop offset=".34" stop-color="#54398f" />
+								<stop offset=".62" stop-color="#b2548a" /><stop offset=".85" stop-color="#ef8a68" /><stop offset="1" stop-color="#f8b77a" />
+							</linearGradient>
+							<radialGradient id="og-stamp-glow" cx="16" cy="29" r="11" gradientUnits="userSpaceOnUse">
+								<stop offset="0" stop-color="#ffe08a" stop-opacity=".9" /><stop offset="1" stop-color="#ef8a68" stop-opacity="0" />
+							</radialGradient>
+							<mask id="og-stamp-perf">
+								<rect x="2" y="0" width="28" height="32" fill="#fff" />
+								<g fill="#000">
+									{[2, 6, 10, 14, 18, 22, 26, 30].map((x) => (<><circle cx={x} cy="0" r="1.15" /><circle cx={x} cy="32" r="1.15" /></>))}
+									{[2, 6, 10, 14, 18, 22, 26, 30].map((y) => (<><circle cx="2" cy={y} r="1.15" /><circle cx="30" cy={y} r="1.15" /></>))}
+								</g>
+							</mask>
+							<clipPath id="og-stamp-win"><path d="M6.5 29V15.5a9.5 9.5 0 0 1 19 0V29Z" /></clipPath>
+						</defs>
+						<rect x="2" y="0" width="28" height="32" fill="#fbf3e6" mask="url(#og-stamp-perf)" />
+						<g clip-path="url(#og-stamp-win)">
+							<rect x="6" y="5" width="20" height="25" fill="url(#og-stamp-sky)" />
+							<rect x="6" y="5" width="20" height="25" fill="url(#og-stamp-glow)" />
+							<circle cx="16" cy="29" r="4.6" fill="#ffe08a" />
+						</g>
+					</svg>
 					<span class="postcard__line postcard__domain">{OG_CARD.domain}</span>
 				</div>
 				<div class="postcard__print"><Print /></div>
@@ -127,6 +153,8 @@ import { ABOUT_CONTACT, OG_CARD } from '../site.config';
 	}
 
 	.postcard__message {
+		display: flex;
+		flex-direction: column;
 		padding-right: 40px;
 		border-right: 2px solid var(--rule-strong);
 	}
@@ -139,19 +167,25 @@ import { ABOUT_CONTACT, OG_CARD } from '../site.config';
 		text-wrap: balance;
 	}
 
+	.postcard__where {
+		margin: auto 0 0;
+		font-family: var(--font-display);
+		font-size: 32px;
+		color: var(--muted);
+	}
+
 	.postcard__address {
 		display: flex;
 		flex-direction: column;
 		padding-left: 40px;
 	}
 
-	.postcard__address :global(.postcard__stamp) {
-		--stamp-perf: 14px;
-		--stamp-paper: var(--sheet);
+	.postcard__stamp {
 		align-self: flex-end;
-		width: 118px;
-		height: 144px;
-		color: var(--ink);
+		width: 122px;
+		height: 140px;
+		transform: rotate(3deg);
+		filter: drop-shadow(0 1px 1.5px rgba(26, 20, 16, 0.3));
 	}
 
 	.postcard__domain {

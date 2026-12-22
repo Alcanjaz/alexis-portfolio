@@ -131,7 +131,7 @@ export const OG_CARD = {
   href: '/og-card.png',
   width: 1200,
   height: 630,
-  alt: `A postcard on a sunset sky with a taped photo of ${SITE.title}, a stamp and “${ABOUT_CONTACT.heading}”, addressed to alexisch.dev.`,
+  alt: `A postcard on a sunset sky with a taped photo of ${SITE.title}, an arch stamp and “${ABOUT_CONTACT.heading}” from Córdoba, addressed to alexisch.dev.`,
   devPath: '/_og-card'
 };
 
