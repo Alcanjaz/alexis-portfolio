@@ -13,7 +13,7 @@ interface Props {
 	overSky?: boolean;
 }
 
-const { title = SITE.title, description = SITE.description, overSky = false } = Astro.props;
+const { title = SITE.pageTitle, description = SITE.description, overSky = false } = Astro.props;
 
 // Absolute, from `site` in astro.config.mjs: link previews don't resolve relative URLs.
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -30,6 +30,7 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<title>{title}</title>
+		<link rel="canonical" href={pageUrl} />
 		<meta name="theme-color" content={THEME_COLOR.light} data-light={THEME_COLOR.light} data-dark={THEME_COLOR.dark} />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
@@ -40,6 +41,7 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 		<meta property="og:image:height" content={String(OG_CARD.height)} />
 		<meta property="og:image:alt" content={OG_CARD.alt} />
 		<meta name="twitter:card" content="summary_large_image" />
+		<slot name="head" />
 		{/* Only the headline face is preloaded; the rest swap in behind metric-matched fallbacks. */}
 		<Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
 		<Font cssVariable="--font-body" />

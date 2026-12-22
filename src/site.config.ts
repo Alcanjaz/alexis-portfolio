@@ -1,10 +1,13 @@
-import { DAY, NIGHT, themeColor } from './lib/palette';
+import { DAY, NIGHT, themeColor } from './lib/palette.ts';
 
 export const SITE = {
   title: 'Alexis Schmoker',
   role: 'Senior UI Engineer · React & TypeScript',
   headline: 'I write code the next person can read without hating me.',
-  description: 'Alexis Schmoker, Senior UI Engineer: React, TypeScript, Node and the guardrails that make AI-written code safe to merge.',
+  // The home page's <title> and meta description (and their og copies). Each says one thing: the title
+  // the name and role, the description what the work is. The link preview card adds neither.
+  pageTitle: 'Alexis Schmoker · Senior UI Engineer',
+  description: 'Senior UI Engineer working remotely from Córdoba. React, TypeScript, Node, and the guardrails that make AI-written code safe to merge.',
   // The hero's line: `lead` stays put and the words take turns after it. Screen readers hear it once,
   // as one sentence.
   lead: '7+ years of',
@@ -120,17 +123,15 @@ export const GITHUB = { label: 'GitHub', href: 'https://github.com/alcanjaz' };
 
 export const SOCIAL_LINKS = [GITHUB];
 
-// "Senior UI Engineer", without the stack.
-const ROLE_TITLE = SITE.role.split(' · ')[0];
-
 // The link preview card: a static PNG in public/, rendered from the dev-only page at `devPath` by
-// `pnpm og-card` (scripts/render-og-card.ts). Re-render it when the headline, name or role changes.
+// `pnpm og-card` (scripts/render-og-card.ts). Re-render it when the portrait, the postcard's heading
+// or the domain changes.
 export const OG_CARD = {
-  byline: `${SITE.title} · ${ROLE_TITLE}`,
+  domain: 'alexisch.dev',
   href: '/og-card.png',
   width: 1200,
   height: 630,
-  alt: `${SITE.headline} ${SITE.title}, ${ROLE_TITLE}, over a sunset sky.`,
+  alt: `A postcard on a sunset sky with a taped photo of ${SITE.title}, a stamp and “${ABOUT_CONTACT.heading}”, addressed to alexisch.dev.`,
   devPath: '/_og-card'
 };
 

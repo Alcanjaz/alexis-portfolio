@@ -4,12 +4,26 @@ import Sky from '../components/Sky.astro';
 import About from '../components/About.astro';
 import PostEntry from '../components/PostEntry.astro';
 import { getPublishedPosts } from '../lib/posts';
-import { BLOG_ENABLED, CONTACT, RESUME, SITE } from '../site.config';
+import { BLOG_ENABLED, CONTACT, GITHUB, RESUME, SITE } from '../site.config';
 
 const [featured, ...rows] = BLOG_ENABLED ? (await getPublishedPosts()).slice(0, 3) : [];
+
+// Structured data for search engines: who the site is about, so a search for the name can show the
+// role, place and profiles.
+const person = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: SITE.title,
+	jobTitle: SITE.role.split(' · ')[0],
+	url: Astro.site?.href,
+	image: new URL('/about/alexis-cutout.webp', Astro.site).href,
+	address: { '@type': 'PostalAddress', addressLocality: 'Córdoba', addressCountry: 'AR' },
+	sameAs: [GITHUB.href]
+};
 ---
 
 <Layout overSky>
+	<script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
 	<section class="hero" aria-labelledby="hero-headline">
 		<Sky horizon />
 		<!-- The words' grain dissolve: noise, thresholded into a mask. The script sweeps each `feFuncA`'s

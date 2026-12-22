@@ -1,12 +1,17 @@
 ---
-// The link preview card's source: the hero's light sky, grain, the name and role, and the headline,
-// at exactly 1200×630. Served only by `astro dev` (see astro.config.mjs) and screenshotted by
-// scripts/render-og-card.ts into public/. Not part of the production build.
+// The link preview card's source: a pile of notes on the hero's sunset sky, with the "Drop me a line"
+// postcard on top, the portrait print taped over it, a stamp and the site's domain. No name or role:
+// the preview's title and description carry those. Exactly 1200×630. Served only by `astro dev`
+// (see astro.config.mjs) and screenshotted by scripts/render-og-card.ts into public/. Not part of the
+// production build.
 import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Sky from '../components/Sky.astro';
+import Grain from '../components/Grain.astro';
+import Stamp from '../components/Stamp.astro';
+import Print from '../components/about/Print.astro';
 import PaletteStyle from '../components/PaletteStyle.astro';
-import { OG_CARD, SITE } from '../site.config';
+import { ABOUT_CONTACT, OG_CARD } from '../site.config';
 ---
 
 <!doctype html>
@@ -22,8 +27,22 @@ import { OG_CARD, SITE } from '../site.config';
 	<body>
 		<div class="card" style={{ width: `${OG_CARD.width}px`, height: `${OG_CARD.height}px` }}>
 			<Sky />
-			<p class="text-label card__name">{OG_CARD.byline}</p>
-			<p class="text-hero card__headline">{SITE.headline}</p>
+
+			<div class="paper paper--sheet"><Grain /></div>
+			<div class="paper paper--sticky"><Grain /></div>
+			<div class="paper paper--card"><Grain /></div>
+
+			<div class="paper postcard">
+				<Grain />
+				<div class="postcard__message">
+					<p class="postcard__heading">{ABOUT_CONTACT.heading}</p>
+				</div>
+				<div class="postcard__address">
+					<Stamp class="postcard__stamp" postmark />
+					<span class="postcard__line postcard__domain">{OG_CARD.domain}</span>
+				</div>
+				<div class="postcard__print"><Print /></div>
+			</div>
 		</div>
 	</body>
 </html>
@@ -33,31 +52,144 @@ import { OG_CARD, SITE } from '../site.config';
 		margin: 0;
 	}
 
-	/* Laid out like the hero: left-aligned, a little above the middle, with the horizon's glow below. */
 	.card {
 		position: relative;
 		isolation: isolate;
 		overflow: hidden;
+		background-color: var(--g-deep);
+		color: var(--ink);
+	}
+
+	/* The notes under the postcard: the ruled sheet, the sticky and the index card, only their edges
+	   showing. */
+	.paper {
+		position: absolute;
+		isolation: isolate;
+		overflow: hidden;
+		box-shadow:
+			0 1px 2px rgba(26, 20, 16, 0.1),
+			0 18px 40px -16px rgba(14, 17, 56, 0.55);
+	}
+
+	.paper :global(.grain) {
+		opacity: 0.35;
+	}
+
+	.paper--sheet {
+		left: 210px;
+		top: 34px;
+		width: 760px;
+		height: 540px;
+		background:
+			repeating-linear-gradient(transparent 0 35px, var(--sheet-rule) 35px 36px),
+			var(--sheet);
+		transform: rotate(4deg);
+	}
+
+	.paper--sticky {
+		right: 92px;
+		top: 30px;
+		width: 230px;
+		height: 230px;
+		background: var(--sticky);
+		transform: rotate(9deg);
+	}
+
+	.paper--card {
+		left: 96px;
+		bottom: 28px;
+		width: 420px;
+		height: 260px;
+		background:
+			linear-gradient(var(--card-red) 0 0) 0 52px / 100% 2px no-repeat,
+			repeating-linear-gradient(transparent 0 31px, var(--card-rule) 31px 32px) 0 54px / 100% 100% no-repeat,
+			var(--card);
+		transform: rotate(-7deg);
+	}
+
+	/* The postcard on top: the message on the left, the stamp and the address line on the right. */
+	.postcard {
+		left: 150px;
+		top: 95px;
+		width: 900px;
+		height: 440px;
 		box-sizing: border-box;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		padding: 48px 48px 56px;
+		background: var(--postcard);
+		transform: rotate(-2deg);
+		overflow: visible;
+	}
+
+	.postcard > :global(.grain) {
+		overflow: hidden;
+	}
+
+	.postcard__message {
+		padding-right: 40px;
+		border-right: 2px solid var(--rule-strong);
+	}
+
+	.postcard__heading {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 78px;
+		line-height: 1;
+		text-wrap: balance;
+	}
+
+	.postcard__address {
 		display: flex;
 		flex-direction: column;
-		justify-content: center;
-		padding: 0 96px 96px;
-		background-color: var(--g-deep);
-		color: var(--on-sky);
+		padding-left: 40px;
 	}
 
-	.card__name {
-		margin: 0;
-		font-size: 22px;
-		color: var(--on-sky-secondary);
+	.postcard__address :global(.postcard__stamp) {
+		--stamp-perf: 14px;
+		--stamp-paper: var(--sheet);
+		align-self: flex-end;
+		width: 118px;
+		height: 144px;
+		color: var(--ink);
 	}
 
-	.card__headline {
-		margin-top: 28px;
-		max-width: 18ch;
-		font-size: 76px;
-		line-height: 1.05;
-		text-wrap: balance;
+	.postcard__domain {
+		display: flex;
+		align-items: flex-end;
+		margin-top: auto;
+		min-height: 58px;
+		padding-bottom: 8px;
+		border-bottom: 2px solid var(--rule-strong);
+		font-family: var(--font-mono);
+		font-size: 30px;
+	}
+
+	/* The portrait print, big and taped across the postcard's divider, its top off the card. */
+	.postcard__print {
+		position: absolute;
+		left: 440px;
+		top: -60px;
+		width: 270px;
+	}
+
+	.postcard__print :global(.print) {
+		margin-top: 0;
+		transform: rotate(4deg);
+	}
+
+	.postcard__print :global(.tape) {
+		width: 110px;
+		height: 32px;
+	}
+
+	.postcard__print :global(.tape--top) {
+		top: -8px;
+		left: -36px;
+	}
+
+	.postcard__print :global(.tape--bottom) {
+		right: -36px;
+		bottom: 10px;
 	}
 </style>

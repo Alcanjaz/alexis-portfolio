@@ -2,7 +2,7 @@
 // from here at build time: the page tokens and paper colours (as custom properties on :root, see
 // PaletteStyle.astro), the sky stops the hero, stamps and the print share, the print's pinned day and
 // night skies, the duotone ink tables, and theme-color.
-import { toCss, toHex, type Oklch } from './oklch';
+import { toCss, toHex, type Oklch } from './oklch.ts';
 
 export interface Palette {
 	page: { surface: Oklch; line: Oklch; textPrimary: Oklch; textSecondary: Oklch; onSky: Oklch; onSkySecondary: Oklch };
