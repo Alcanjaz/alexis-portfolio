@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
-import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 import mdx from '@astrojs/mdx';
@@ -42,7 +41,7 @@ export default defineConfig({
   // Makes og URLs absolute (Layout.astro).
   site: 'https://alexisch.dev',
 
-  integrations: [react(), mdx(), ogCardPage],
+  integrations: [mdx(), ogCardPage],
 
   // Downloaded from Fontsource at build time and self-hosted under /_astro/fonts, with metric-matched
   // fallbacks. Layout.astro preloads only Trocchi's latin subset.
