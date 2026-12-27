@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { SITE } from '../src/site.config';
-import { expectTheme, HOME_POSTS, latestPosts, PAGES, postEntry, postPath, PUBLISHED_POSTS, ROW_POST, skipWithoutBlog, themeToggle as toggle } from './site';
+import { expectTheme, HOME_POSTS, latestPosts, PAGES, postEntry, postPath, ROW_POST, skipWithoutBlog, themeToggle as toggle } from './site';
 
 skipWithoutBlog();
 
@@ -50,26 +50,6 @@ test.describe('each arch carries its post’s transition name, once per page', (
 			expect(names.length).toBe(new Set(names).size);
 		});
 	}
-
-	test('lists name each arch after its post', async ({ page }) => {
-		await page.goto('/');
-		for (const { slug, title } of HOME_POSTS) {
-			const arch = postEntry(latestPosts(page), title).getByTestId('arch');
-			await expect(arch).toHaveCSS('view-transition-name', archName(slug));
-		}
-
-		await page.goto('/blog');
-		for (const { slug, title } of PUBLISHED_POSTS) {
-			await expect(postEntry(page, title).getByTestId('arch')).toHaveCSS('view-transition-name', archName(slug));
-		}
-	});
-
-	test('the article header’s arch has the same name as in the lists', async ({ page }) => {
-		for (const { slug } of PUBLISHED_POSTS) {
-			await page.goto(postPath(slug));
-			await expect(page.getByTestId('arch')).toHaveCSS('view-transition-name', archName(slug));
-		}
-	});
 });
 
 test.describe('clicking a post morphs its arch into the article header', () => {

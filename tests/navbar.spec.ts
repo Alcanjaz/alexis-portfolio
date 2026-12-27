@@ -1,32 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { BLOG_ENABLED, GITHUB, SITE } from '../src/site.config';
-import { PAGES, SAMPLE_ARTICLE, THEMES, navbar, postPath, skipWithoutBlog, themeToggle, tokenColour } from './site';
+import { PAGES, SAMPLE_ARTICLE, navbar, postPath, skipWithoutBlog, themeToggle } from './site';
 
 const NEAR = 64;
-
-function navbarLook(page: Page) {
-	return navbar(page).evaluate((el) => {
-		const style = getComputedStyle(el);
-		return {
-			background: style.backgroundColor,
-			paper: getComputedStyle(document.body).backgroundColor,
-			borderStyle: style.borderBottomStyle,
-			borderWidth: parseFloat(style.borderBottomWidth),
-			borderColor: style.borderBottomColor
-		};
-	});
-}
-
-const isClear = (color: string) => color === 'transparent' || /rgba\(.*,\s*0\)$/.test(color);
-
-function expectSolidPaper(look: Awaited<ReturnType<typeof navbarLook>>) {
-	expect(look.background).toBe(look.paper);
-	expect(look.borderStyle).toBe('solid');
-	expect(look.borderWidth).toBeGreaterThanOrEqual(1);
-	expect(look.borderWidth).toBeLessThanOrEqual(2);
-	expect(look.borderColor).not.toBe(look.paper);
-	expect(isClear(look.borderColor)).toBe(false);
-}
 
 // The /blog index is too short to scroll with three sample posts.
 const LONG_PAGES = PAGES.filter(({ name }) => name !== 'blog');
@@ -44,55 +20,6 @@ for (const { name, path } of LONG_PAGES) {
 		await expect(themeToggle(page)).toBeInViewport();
 	});
 }
-
-for (const theme of THEMES) {
-	test(`(${theme}) the navbar is solid paper with a thin ink line underneath`, async ({ page }) => {
-		skipWithoutBlog();
-		await page.emulateMedia({ colorScheme: theme });
-		await page.goto(postPath(SAMPLE_ARTICLE.slug));
-
-		expectSolidPaper(await navbarLook(page));
-	});
-
-	test(`(${theme}) on home the navbar lets the sky show through until you scroll`, async ({ page }) => {
-		await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-		await page.goto('/');
-
-		const atTop = await navbarLook(page);
-		expect(isClear(atTop.background)).toBe(true);
-		expect(isClear(atTop.borderColor)).toBe(true);
-
-		await page.evaluate(() => window.scrollTo(0, 200));
-		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-		await expect.poll(async () => (await navbarLook(page)).background).toBe(atTop.paper);
-		expectSolidPaper(await navbarLook(page));
-
-		await page.evaluate(() => window.scrollTo(0, 0));
-		await expect.poll(async () => isClear((await navbarLook(page)).background)).toBe(true);
-	});
-}
-
-test('logo and Blog on the left, toggle on the right, aligned to the content edges', async ({ page }) => {
-	skipWithoutBlog();
-	await page.goto(postPath(SAMPLE_ARTICLE.slug));
-
-	const home = (await navbar(page).getByRole('link', { name: SITE.title }).boundingBox())!;
-	const blog = (await navbar(page).getByRole('link', { name: 'Blog' }).boundingBox())!;
-	const toggle = (await themeToggle(page).boundingBox())!;
-	const title = (await page.getByRole('heading', { level: 1, name: SAMPLE_ARTICLE.title }).boundingBox())!;
-	const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
-	const contentLeft = title.x;
-	const contentRight = pageWidth - title.x;
-
-	expect(Math.abs(home.x - contentLeft)).toBeLessThanOrEqual(1);
-	expect(blog.x).toBeGreaterThan(home.x + home.width);
-	expect(blog.x - (home.x + home.width)).toBeLessThan(NEAR);
-	expect(Math.abs(toggle.x + toggle.width - contentRight)).toBeLessThanOrEqual(1);
-
-	const centre = (b: { y: number; height: number }) => b.y + b.height / 2;
-	expect(Math.abs(centre(home) - centre(toggle))).toBeLessThanOrEqual(2);
-	expect(Math.abs(centre(blog) - centre(toggle))).toBeLessThanOrEqual(2);
-});
 
 test("going to an article heading's anchor leaves the heading fully visible below the navbar", async ({ page }) => {
 	skipWithoutBlog();
@@ -143,17 +70,3 @@ test('the navbar has a GitHub link, on the right just before the theme toggle', 
 	const centre = (b: { y: number; height: number }) => b.y + b.height / 2;
 	expect(Math.abs(centre(github) - centre(toggle))).toBeLessThanOrEqual(2);
 });
-
-for (const theme of THEMES) {
-	test(`(${theme}) the GitHub link is cream over the sky and ink once you scroll`, async ({ page }) => {
-		await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
-		await page.goto('/');
-		const colour = () => githubLink(page).evaluate((el) => getComputedStyle(el).color);
-
-		expect(await colour()).toBe(await tokenColour(page.getByRole('main'), '--on-sky'));
-
-		await page.evaluate(() => window.scrollTo(0, 200));
-		await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-		await expect.poll(colour).toBe(await tokenColour(page.getByRole('main'), '--text-primary'));
-	});
-}

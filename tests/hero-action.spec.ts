@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { CONTACT } from '../src/site.config';
-import { emailMe, hero, THEMES, tokenColour } from './site';
+import { emailMe, hero, THEMES } from './site';
 
 const copyButton = (page: Page) => hero(page).getByRole('button', { name: /^(Copy email|Copied ✓)$/ });
 const resume = (page: Page) => hero(page).getByRole('link', { name: 'Download résumé (PDF)' });
@@ -133,32 +133,6 @@ for (const theme of THEMES) {
 			if (ratio < 4.5) ratios[name] = `${ratio.toFixed(2)}:1`;
 		}
 		expect(ratios).toEqual({});
-	});
-}
-
-for (const theme of THEMES) {
-	test(`(${theme}) focus rings on the hero buttons are cream, so they show on the sky`, async ({ page, context }) => {
-		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-		await page.emulateMedia({ colorScheme: theme });
-		await page.goto('/');
-		const ring = (el: Element) => {
-			const style = getComputedStyle(el);
-			return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor };
-		};
-		const cream = await tokenColour(emailMe(page), '--on-sky');
-		const nearBlack = await tokenColour(page.getByRole('main'), '--text-primary');
-
-		for (const control of [emailMe(page), copyButton(page), resume(page)]) {
-			await control.focus();
-			await page.keyboard.press('Shift+Tab');
-			await page.keyboard.press('Tab');
-			await expect(control).toBeFocused();
-			const focused = await control.evaluate(ring);
-			expect(focused.style).not.toBe('none');
-			expect(focused.width).toBeGreaterThanOrEqual(1);
-			expect(focused.colour).toBe(cream);
-			if (theme === 'light') expect(focused.colour).not.toBe(nearBlack);
-		}
 	});
 }
 

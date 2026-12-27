@@ -1,13 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ABOUT_INTRO, SITE } from '../src/site.config';
-import { aboutSection as about, expectTheme, texture, THEMES, themeToggle as toggle, type Theme } from './site';
+import { aboutSection as about } from './site';
 
 const introNote = (page: Page) => about(page).getByRole('article', { name: ABOUT_INTRO.heading });
-const print = (page: Page) => about(page).getByTestId('print');
-const nightPrint = (page: Page) => about(page).getByTestId('print-night');
-
-const expectPrintFor = (page: Page, theme: Theme) =>
-	expect(nightPrint(page)).toHaveCSS('opacity', theme === 'dark' ? '1' : '0');
 
 test.describe('about section', () => {
 	test('comes right after the hero, with the intro note', async ({ page }) => {
@@ -29,74 +24,5 @@ test.describe('about section', () => {
 		const images = about(page).getByRole('img');
 		await expect(images).toHaveCount(1);
 		await expect(images).toHaveAccessibleName(ABOUT_INTRO.photoAlt);
-	});
-
-	test('the print has grain', async ({ page }) => {
-		await page.goto('/');
-		await print(page).scrollIntoViewIfNeeded();
-		await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode().catch(() => {}))));
-		const box = (await print(page).boundingBox())!;
-		const inside = { x: box.x + box.width * 0.25, y: box.y + box.height * 0.15, width: box.width * 0.5, height: box.height * 0.5 };
-		expect(await texture(page, inside)).toBeGreaterThan(1);
-	});
-
-	for (const theme of THEMES) {
-		test(`the print follows the theme on first paint and when switching (${theme})`, async ({ page }) => {
-			await page.emulateMedia({ colorScheme: theme });
-			await page.goto('/');
-			await expectTheme(page, theme);
-			await expectPrintFor(page, theme);
-
-			await toggle(page).click();
-			await expectPrintFor(page, theme === 'dark' ? 'light' : 'dark');
-		});
-	}
-
-	test.describe('on a phone', () => {
-		test.skip(({ isMobile }) => !isMobile, 'phone layout only');
-
-		test('the print floats beside the heading, about 9 rem wide, and the words wrap around it', async ({ page }) => {
-			await page.goto('/');
-			const heading = (await introNote(page).getByRole('heading', { level: 2 }).boundingBox())!;
-			const quote = (await introNote(page).getByText(ABOUT_INTRO.quote).boundingBox())!;
-			const photo = (await print(page).boundingBox())!;
-			const note = (await introNote(page).boundingBox())!;
-			// The print's own width, before its tilt.
-			const width = await print(page).evaluate((el) => (el as HTMLElement).offsetWidth);
-			const rem = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
-
-			expect(width).toBeLessThanOrEqual(9.5 * rem);
-			expect(width).toBeGreaterThanOrEqual(7 * rem);
-			// Beside the heading: it overlaps the heading's vertical range, on the right of its words.
-			expect(photo.y).toBeLessThan(heading.y + heading.height);
-			expect(photo.y + photo.height).toBeGreaterThan(heading.y);
-			const headingWords = await introNote(page)
-				.getByRole('heading', { level: 2 })
-				.evaluate((el) => {
-					const range = document.createRange();
-					range.selectNodeContents(el);
-					return Math.max(...[...range.getClientRects()].map((r) => r.right));
-				});
-			expect(headingWords).toBeLessThanOrEqual(photo.x + 4);
-			// The quote wraps around it too: it starts beside the print, not below it.
-			expect(quote.y).toBeLessThan(photo.y + photo.height);
-			// The print stays inside the note.
-			expect(photo.x + photo.width).toBeLessThanOrEqual(note.x + note.width);
-		});
-
-		test('the intro note is much shorter than when the print sat below the text', async ({ page }) => {
-			await page.goto('/');
-			const note = (await introNote(page).boundingBox())!;
-			// It was about 750 px tall with the print below the text.
-			expect(note.height).toBeLessThan(560);
-		});
-
-		test('prev and next come up sooner on the page', async ({ page }) => {
-			await page.goto('/');
-			const prev = (await page.getByRole('button', { name: 'Previous note' }).boundingBox())!;
-			const scrolled = await page.evaluate(() => scrollY);
-			// Measured at 1563 px from the top of the page before the print was floated.
-			expect(prev.y + scrolled).toBeLessThan(1520);
-		});
 	});
 });

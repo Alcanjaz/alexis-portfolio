@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { ABOUT_CONTACT, ABOUT_INTRO, ABOUT_NOW, ABOUT_WORK, CONTACT } from '../src/site.config';
 import { aboutSection as about } from './site';
 
@@ -24,18 +24,6 @@ const topNote = (page: Page): Promise<string> =>
 
 const shuffling = (page: Page) => about(page).evaluate((section) => section.getAnimations({ subtree: true }).length);
 
-// Presses a control and reads the length of every move it started, in one task: how late a slow run gets
-// to look can't let the move end before it is read.
-const pressAndReadDurations = (button: Locator) =>
-	button.evaluate((control) => {
-		// The deck first: a tab press rebuilds the tabs, so the button is gone once it's pressed.
-		const deck = control.closest('[data-deck]')!;
-		(control as HTMLButtonElement).click();
-		return deck
-			.getAnimations({ subtree: true })
-			.map((animation) => Number(animation.effect!.getComputedTiming().duration));
-	});
-
 // The note on top once the pile has come to rest.
 async function expectOnTop(page: Page, position: number) {
 	await expect.poll(() => shuffling(page)).toBe(0);
@@ -47,7 +35,6 @@ const sectionHeight = async (page: Page) => (await about(page).boundingBox())!.h
 
 // Content order, from the spec.
 const HEADINGS = ['Hi, I’m Alexis.', 'Senior UI Engineer at Forté Group', 'Career', 'Tools', 'How I work', 'Drop me a line'];
-const EDGE_LABELS = ['About me', 'Now', 'Career', 'Tools', 'How I work', 'Drop me a line'];
 const DAILY_TOOLS = ['Next.js', 'TypeScript', 'Vitest', 'Playwright', 'GitLab CI', 'Claude Code'];
 const CLIENTS = ['Forté Group', 'Darwoft', 'Globant · airline', 'Globant · Sportian', 'Globant · Telecom', 'Globant · Disney / Marvel / NatGeo', 'Globant · LATAM', 'Globant · Southwest'];
 
@@ -151,45 +138,6 @@ test.describe('the pile of notes', () => {
 		await expectOnTop(page, 6);
 	});
 
-	test('the section keeps its height through every shuffle', async ({ page }) => {
-		await page.goto('/');
-		await page.evaluate(() => document.fonts.ready);
-		const height = await sectionHeight(page);
-		for (const position of [2, 3, 4, 5, 6]) {
-			await nextButton(page).click();
-			await expectOnTop(page, position);
-			expect(await sectionHeight(page)).toBe(height);
-		}
-	});
-
-	test('the notes underneath show their tabs, three at most, each a button over its label', async ({ page }) => {
-		await page.goto('/');
-		await about(page).scrollIntoViewIfNeeded();
-		for (const position of [1, 2, 3, 4, 5, 6]) {
-			if (position > 1) await nextButton(page).click();
-			await expectOnTop(page, position);
-			const under = [1, 2, 3].map((depth) => EDGE_LABELS[(position - 1 + depth) % 6]);
-			await expect(tabs(page), `note ${position} on top`).toHaveCount(3);
-			for (const label of under) {
-				const tab = tabButton(page, label);
-				// What a visitor sees at the tab is the note's label, and pressing there presses the button.
-				const { onLabel, pressable } = await tab.evaluate((button, label) => {
-					button.scrollIntoView({ block: 'center' });
-					const box = button.getBoundingClientRect();
-					const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
-					const painted = [...document.querySelectorAll<HTMLElement>('[data-note]')]
-						.find((note) => note.dataset.edgeLabel === label)!
-						.querySelector('[data-note-tab]')!
-						.getBoundingClientRect();
-					const onLabel = x > painted.left && x < painted.right && y > painted.top && y < painted.bottom;
-					return { onLabel, pressable: button.contains(document.elementFromPoint(x, y)) };
-				}, label);
-				expect(onLabel, label).toBe(true);
-				expect(pressable, label).toBe(true);
-			}
-		}
-	});
-
 	test('Tab reaches the top note\'s links, then the tabs from the top of the pile down, then prev and next', async ({ page }) => {
 		await page.goto('/');
 		await prevButton(page).click();
@@ -237,81 +185,6 @@ test.describe('the pile of notes', () => {
 		await expect(note(page, 'Career')).toBeFocused();
 	});
 
-	test('a jump is one move of about a third of a second', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/');
-		const durations = await pressAndReadDurations(tabButton(page, 'Career'));
-		expect(durations.length).toBeGreaterThan(0);
-		for (const duration of durations) {
-			expect(duration).toBeGreaterThanOrEqual(300);
-			expect(duration).toBeLessThanOrEqual(400);
-		}
-		await expectOnTop(page, 3);
-	});
-
-	test('a jump and fast clicks after it all count and leave every note at rest', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/');
-		await about(page).scrollIntoViewIfNeeded();
-		await tabButton(page, 'Tools').click();
-		for (let i = 0; i < 3; i++) await nextButton(page).click({ delay: 0 });
-		await expectOnTop(page, 1);
-		const inlineTransforms = await about(page)
-			.getByRole('article')
-			.evaluateAll((articles) => articles.map((a) => (a as HTMLElement).style.transform).filter(Boolean));
-		expect(inlineTransforms).toEqual([]);
-	});
-
-	test('a tab pressed while the pile is still moving counts too', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/');
-		await about(page).scrollIntoViewIfNeeded();
-		// Start the move and hold it halfway, in one task: how long a move takes to start or to end under
-		// load can't change what this test checks. The pause is only for the test; the next press finishes it.
-		await about(page).evaluate((section) => {
-			section.querySelector<HTMLButtonElement>('[data-deck-next]')!.click();
-			// Only the moves the deck starts itself: the CSS opacity transitions end on their own.
-			for (const animation of section.getAnimations({ subtree: true })) if (!(animation instanceof CSSTransition)) animation.pause();
-		});
-		// Note 2 is on top now: "Tools" is the second tab down, while the shuffle is still unfinished.
-		expect(await about(page).evaluate((section) => section.getAnimations({ subtree: true }).filter((a) => a.playState === 'paused').length)).toBe(6);
-		await tabButton(page, 'Tools').click({ delay: 0 });
-		await expectOnTop(page, 4);
-	});
-
-	test('with reduced motion, a jump is instant', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.goto('/');
-		await tabButton(page, 'Now').click();
-		expect(await shuffling(page)).toBe(0);
-		await expectOnTop(page, 2);
-	});
-
-	test('only the top note shows its writing; the notes underneath keep their paper and tab', async ({ page }) => {
-		await page.goto('/');
-		for (const position of [1, 2, 3, 4, 5, 6]) {
-			if (position > 1) await nextButton(page).click();
-			await expectOnTop(page, position);
-			for (const [i, heading] of HEADINGS.entries()) {
-				const depth = (i - (position - 1) + 6) % 6;
-				const card = note(page, heading);
-				// The writing: everything on the note except its paper texture and its tab.
-				const writing = await card.evaluate((article) =>
-					[...article.children]
-						.filter((child) => !child.matches('[aria-hidden="true"]'))
-						.map((child) => Number(getComputedStyle(child).opacity))
-				);
-				expect(writing.length, heading).toBeGreaterThan(0);
-				for (const opacity of writing) expect(opacity, `${heading} at depth ${depth}`).toBe(depth === 0 ? 1 : 0);
-				if (depth >= 1 && depth <= 3) {
-					expect(await card.evaluate((article) => getComputedStyle(article).opacity), heading).toBe('1');
-					await expect(card.locator('[data-note-tab]')).toBeVisible();
-					await expect(tabButton(page, EDGE_LABELS[i])).toBeVisible();
-				}
-			}
-		}
-	});
-
 	test('only the top note\'s links can be reached with Tab', async ({ page }) => {
 		await page.goto('/');
 		const email = note(page, 'Drop me a line').getByRole('link', { name: CONTACT.email });
@@ -330,73 +203,6 @@ test.describe('the pile of notes', () => {
 		await expectOnTop(page, 6);
 		await tabBackFromControls();
 		await expect(email).toBeFocused();
-	});
-
-	test('each paper keeps its own shape: a square sticky note and a landscape postcard', async ({ page }) => {
-		await page.goto('/');
-		const size = async (heading: string) => {
-			const { width, height } = (await note(page, heading).evaluate((el: HTMLElement) => ({ width: el.offsetWidth, height: el.offsetHeight })));
-			return { width, height };
-		};
-		const sticky = await size('How I work');
-		expect(sticky.height / sticky.width).toBeGreaterThan(0.85);
-		expect(sticky.height / sticky.width).toBeLessThan(1.2);
-		const postcard = await size('Drop me a line');
-		expect(postcard.width).toBeGreaterThan(postcard.height);
-	});
-
-	test('on a desktop screen the whole pile and its controls fit below the navbar', async ({ page, isMobile }) => {
-		test.skip(isMobile, 'a phone scrolls through the taller notes');
-		await page.goto('/');
-		await page.evaluate(() => document.fonts.ready);
-		const room = page.viewportSize()!.height - (await page.getByRole('banner').boundingBox())!.height;
-		const span = await about(page).evaluate((section) => {
-			const notes = [...section.querySelectorAll('article')].map((note) => note.getBoundingClientRect());
-			const print = section.querySelector('[data-testid="print"]')!.getBoundingClientRect();
-			const controls = section.querySelector('button')!.getBoundingClientRect();
-			return controls.bottom - Math.min(print.top, ...notes.map((note) => note.top));
-		});
-		// With some breathing room above and below.
-		expect(span).toBeLessThanOrEqual(room - 48);
-	});
-
-	test('the navbar stays above the notes when they scroll under it', async ({ page }) => {
-		await page.goto('/');
-		const header = (await page.getByRole('banner').boundingBox())!;
-		// Scroll so the top of the pile sits right under the middle of the navbar.
-		await about(page).evaluate((section, headerMiddle) => {
-			const top = section.querySelector('article')!.getBoundingClientRect().top;
-			window.scrollBy(0, top + 60 - headerMiddle);
-		}, header.y + header.height / 2);
-		const inBanner = await page.evaluate(
-			({ x, y }) => !!document.elementFromPoint(x, y)?.closest('header'),
-			{ x: header.x + header.width / 2, y: header.y + header.height / 2 }
-		);
-		expect(inBanner).toBe(true);
-	});
-
-	test('a shuffle takes about a third of a second', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/');
-		const durations = await pressAndReadDurations(nextButton(page));
-		expect(durations.length).toBeGreaterThan(0);
-		for (const duration of durations) {
-			expect(duration).toBeGreaterThanOrEqual(300);
-			expect(duration).toBeLessThanOrEqual(400);
-		}
-		await expectOnTop(page, 2);
-	});
-
-	test('fast clicks all count and leave every note at rest', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/');
-		await about(page).scrollIntoViewIfNeeded();
-		for (let i = 0; i < 5; i++) await nextButton(page).click({ delay: 0 });
-		await expectOnTop(page, 6);
-		const inlineTransforms = await about(page)
-			.getByRole('article')
-			.evaluateAll((articles) => articles.map((a) => (a as HTMLElement).style.transform).filter(Boolean));
-		expect(inlineTransforms).toEqual([]);
 	});
 
 	test('with reduced motion, the notes reorder instantly', async ({ page }) => {

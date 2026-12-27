@@ -13,6 +13,7 @@
     "astro": "astro",
     "test": "playwright test",
     "test:install": "playwright install chromium",
+    "test:screenshots": "playwright test screenshots --update-snapshots",
     "typecheck": "astro check",
     "og-card": "node --experimental-strip-types scripts/render-og-card.ts",
     "textures": "node --experimental-strip-types scripts/render-textures.ts"

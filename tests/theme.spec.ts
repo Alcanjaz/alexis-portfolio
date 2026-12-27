@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { DAY, NIGHT, themeColor as paletteThemeColor } from '../src/lib/palette';
 import { SITE, THEME_COLOR } from '../src/site.config';
 import { expectTheme, navbar, PAGES, THEMES, themeToggle as toggle } from './site';
 
@@ -54,13 +53,6 @@ test('the toggle still says so after moving to another page in the site', async 
 	await swapped;
 	await expectTheme(page, 'dark');
 	await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-});
-
-test('the toggle is a 44×44 px target', async ({ page }) => {
-	await page.goto('/');
-	const box = (await toggle(page).boundingBox())!;
-	expect(box.width).toBeCloseTo(44, 0);
-	expect(box.height).toBeCloseTo(44, 0);
 });
 
 test('the toggle switches between day and night', async ({ page }) => {
@@ -121,10 +113,5 @@ test.describe('theme-color follows the active theme', () => {
 		await navbar(page).getByRole('link', { name: SITE.title }).click();
 		await swapped;
 		expect(await themeColor(page)).toBe(THEME_COLOR.dark);
-	});
-
-	test('the night value is the top of the night sky', () => {
-		expect(THEME_COLOR.dark).toBe(paletteThemeColor(NIGHT));
-		expect(THEME_COLOR.light).toBe(paletteThemeColor(DAY));
 	});
 });

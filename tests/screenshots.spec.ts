@@ -1,19 +1,24 @@
 import { expect, test } from '@playwright/test';
-import { expectTheme, PAGES, SCREENSHOT_DIR, THEMES } from './site';
+import { expectTheme, PAGES, THEMES } from './site';
 
-// Not a visual regression test: saves every page × theme × viewport for human review.
+// Visual regression: every page in both themes, on the desktop and phone projects, compared with the
+// committed images in screenshots.spec.ts-snapshots/. These stand in for exact checks on colours, sizes,
+// shapes and grain. After a change you mean to make, run `pnpm test:screenshots` to rewrite the images
+// and look at them in the diff before committing.
 for (const { name, path } of PAGES) {
 	for (const theme of THEMES) {
-		test(`screenshot: ${name} (${theme})`, async ({ page }, testInfo) => {
-			await page.emulateMedia({ colorScheme: theme });
+		test(`${name} looks as before (${theme})`, async ({ page }) => {
+			// Reduced motion shows the hero's rotating line on its last word, so every run captures the same frame.
+			await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
 			await page.goto(path);
 			await expectTheme(page, theme);
 			await expect(page.getByRole('main')).toBeVisible();
 			await page.evaluate(() => document.fonts.ready);
 
-			await page.screenshot({
-				path: `${SCREENSHOT_DIR}/${testInfo.project.name}/${name}-${theme}.png`,
-				fullPage: true
+			await expect(page).toHaveScreenshot(`${name}-${theme}.png`, {
+				fullPage: true,
+				animations: 'disabled',
+				maxDiffPixelRatio: 0.002
 			});
 		});
 	}
