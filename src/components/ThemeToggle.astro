@@ -59,15 +59,14 @@
 
 <script>
 	const STORAGE_KEY = 'theme';
-	// Must outlast `--theme-fade` in global.css so the fade finishes before the attribute is removed.
-	const FADE_MS = 300;
 
-	let fadeTimer: number | undefined;
-
-	function fadeColours(root: HTMLElement) {
-		root.setAttribute('data-theme-fading', '');
-		window.clearTimeout(fadeTimer);
-		fadeTimer = window.setTimeout(() => root.removeAttribute('data-theme-fading'), FADE_MS);
+	// Changes the theme with every transition off, so the page switches in one step. Reading a style in
+	// between applies the change before the transitions come back.
+	function withoutTransitions(root: HTMLElement, change: () => void) {
+		root.setAttribute('data-theme-switching', '');
+		change();
+		void getComputedStyle(root).color;
+		requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-theme-switching')));
 	}
 
 	// Delegated on document: ClientRouter replaces the button on every navigation and this script
@@ -77,15 +76,8 @@
 
 		const root = document.documentElement;
 		const isDark = root.getAttribute('data-theme') === 'dark';
-		fadeColours(root);
-
-		if (isDark) {
-			root.removeAttribute('data-theme');
-			localStorage.setItem(STORAGE_KEY, 'light');
-		} else {
-			root.setAttribute('data-theme', 'dark');
-			localStorage.setItem(STORAGE_KEY, 'dark');
-		}
+		withoutTransitions(root, () => (isDark ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', 'dark')));
+		localStorage.setItem(STORAGE_KEY, isDark ? 'light' : 'dark');
 		for (const toggle of document.querySelectorAll('[data-theme-toggle]')) toggle.setAttribute('aria-pressed', String(!isDark));
 	});
 </script>

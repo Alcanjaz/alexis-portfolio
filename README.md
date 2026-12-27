@@ -41,6 +41,7 @@ All commands are run from the root of the project, from a terminal:
 | `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `pnpm astro -- --help` | Get help using the Astro CLI                     |
 | `pnpm og-card`         | Re-renders the link preview card, `public/og-card.png` |
+| `pnpm textures`        | Re-renders the paper textures and the portrait's day and night prints, `src/assets/` |
 
 ## 🖼️ Link preview card
 
@@ -51,6 +52,14 @@ pnpm og-card
 ```
 
 The script (`scripts/render-og-card.ts`) starts `astro dev`, screenshots the card page (`src/og/OgCard.astro`, served at `/_og-card` in dev only) at 1200×630 with Playwright's Chromium, and writes the PNG. Run `pnpm test:install` first if Chromium isn't installed. The card page is never part of `pnpm build`.
+
+## 🎞️ Textures and the portrait print
+
+The grain, the paper fibres and the tinted portrait are images in `src/assets/`, not live SVG filters: Safari recalculates such filters on every repaint, which made the site stutter on iPhones. Re-render them whenever the portrait (`public/about/alexis-cutout.webp`) or the palette's surface, sky, glow, duotone or figure colours change:
+
+```sh
+pnpm textures
+```
 
 ## 👀 Want to learn more?
 

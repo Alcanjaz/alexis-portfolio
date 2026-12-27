@@ -38,7 +38,6 @@
 	   note reaches up over the sky's horizon. */
 	--pile-peek: 5rem;
 	--pile-overlap: 3rem;
-	--theme-fade: 250ms ease;
 }
 
 :root[data-theme="dark"] {
@@ -97,83 +96,14 @@ body {
 }
 
 /*
- * The hero sky's copies of the palette (see Sky.astro). Registered as colours so they can transition:
- * the sky is a gradient, which can't, but the colours inside it can. The initial values are the day
- * ones and only matter before a copy is set.
+ * A theme change is instant. The toggle sets data-theme-switching while it changes the theme, so the
+ * components' own colour transitions (the navbar, the links) don't trail behind the page.
  */
-@property --sky-g-deep {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #1e2266;
-}
-
-@property --sky-g1 {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #54398f;
-}
-
-@property --sky-g2 {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #b2548a;
-}
-
-@property --sky-g3 {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #ef8a68;
-}
-
-@property --sky-g4 {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #f8b77a;
-}
-
-@property --sky-g5 {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #ffe08a;
-}
-
-@property --sky-glow-sun {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #ffe08a;
-}
-
-@property --sky-glow-halo {
-	syntax: '<color>';
-	inherits: true;
-	initial-value: #ef8a68;
-}
-
-/*
- * The toggle sets data-theme-fading only while the theme changes, so this global fade never
- * overrides components' own transitions the rest of the time.
- */
-@media (prefers-reduced-motion: no-preference) {
-	:root[data-theme-fading],
-	:root[data-theme-fading] *,
-	:root[data-theme-fading] *::before,
-	:root[data-theme-fading] *::after {
-		transition:
-			background-color var(--theme-fade),
-			color var(--theme-fade),
-			border-color var(--theme-fade),
-			outline-color var(--theme-fade),
-			fill var(--theme-fade),
-			stroke var(--theme-fade),
-			--sky-g-deep var(--theme-fade),
-			--sky-g1 var(--theme-fade),
-			--sky-g2 var(--theme-fade),
-			--sky-g3 var(--theme-fade),
-			--sky-g4 var(--theme-fade),
-			--sky-g5 var(--theme-fade),
-			--sky-glow-sun var(--theme-fade),
-			--sky-glow-halo var(--theme-fade) !important;
-	}
+:root[data-theme-switching],
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+	transition: none !important;
 }
 
 .text-hero {

@@ -1,7 +1,8 @@
 // The site's colours, one palette per theme, written in OKLCH. Everything colour-related is generated
 // from here at build time: the page tokens and paper colours (as custom properties on :root, see
-// PaletteStyle.astro), the sky stops the hero, stamps and the print share, the print's pinned day and
-// night skies, the duotone ink tables, and theme-color.
+// PaletteStyle.astro), the sky stops the hero and stamps share, and theme-color. The portrait's day and
+// night prints are images made from it: run `pnpm textures` after changing the surface, sky, glows,
+// duotone or figure colours.
 import { toCss, toHex, type Oklch } from './oklch.ts';
 
 export interface Palette {

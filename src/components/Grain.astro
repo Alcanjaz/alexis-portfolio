@@ -1,24 +1,16 @@
 ---
 // Covers its parent, which must be positioned and clip with `overflow: hidden`.
-import { nextGrainFilterId } from '../lib/grain';
-
-const filterId = nextGrainFilterId();
+// The grain is an image (scripts/render-textures.ts), never a live feTurbulence filter: Safari
+// recalculates those on every repaint.
 ---
 
-<svg class="grain" aria-hidden="true" focusable="false" preserveAspectRatio="none">
-	<filter id={filterId}>
-		<feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
-		<feColorMatrix type="saturate" values="0.2" />
-	</filter>
-	<rect width="100%" height="100%" filter={`url(#${filterId})`} />
-</svg>
+<div class="grain" aria-hidden="true"></div>
 
 <style>
 	.grain {
 		position: absolute;
 		inset: 0;
-		width: 100%;
-		height: 100%;
+		background: image-set(url('../assets/textures/grain.webp') 1x, url('../assets/textures/grain@2x.webp') 2x) 0 0 / 128px 128px;
 		mix-blend-mode: overlay;
 		opacity: 0.75;
 		pointer-events: none;

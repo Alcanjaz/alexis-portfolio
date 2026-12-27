@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PAGES, THEMES } from './site';
+import { PAGES } from './site';
 
 for (const { name, path } of PAGES) {
 	test(`${name}: no glass — nothing is blurred or pinned behind the page`, async ({ page }) => {
@@ -18,6 +18,24 @@ for (const { name, path } of PAGES) {
 		});
 
 		expect(offenders).toEqual([]);
+	});
+}
+
+// Safari recalculates a live noise filter on every repaint: textures drawn that way took a theme switch
+// down to 3 fps on an iPhone. Textures are images (scripts/render-textures.ts).
+for (const { name, path } of PAGES) {
+	test(`${name}: no texture is drawn by a live SVG filter`, async ({ page }) => {
+		// Reduced motion, so the hero's words, which use one for a moment while they change, are at rest.
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto(path);
+
+		const filtered = await page.evaluate(() =>
+			[...document.querySelectorAll('body *')]
+				.filter((el) => getComputedStyle(el).filter.includes('url('))
+				.map((el) => `${el.tagName.toLowerCase()}.${el.getAttribute('class')}`)
+		);
+
+		expect(filtered).toEqual([]);
 	});
 }
 

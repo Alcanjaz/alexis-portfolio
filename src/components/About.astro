@@ -14,14 +14,6 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 ---
 
 <section class="about content-width" aria-label="About me">
-	<svg class="about__defs" width="0" height="0" aria-hidden="true" focusable="false">
-		<!-- Long, thin streaks of warm brown: paper fibres, multiplied over the print and every note. -->
-		<filter id="about-fibres" color-interpolation-filters="sRGB">
-			<feTurbulence type="fractalNoise" baseFrequency="0.015 0.35" numOctaves="2" seed="7" />
-			<feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.25  3 0 0 0 -1.6" />
-		</filter>
-	</svg>
-
 	<div class="about__deck" data-deck>
 		<div class="about__pile" data-pile>
 			{NOTES.map((Note, depth) => <Note depth={depth} />)}
@@ -68,13 +60,6 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 
 	:global([data-theme="dark"]) .about {
 		--fibre-opacity: 0.3;
-	}
-
-	.about__defs {
-		position: absolute;
-		width: 0;
-		height: 0;
-		overflow: hidden;
 	}
 
 	/* One grid cell for all six notes: the pile never changes height when shuffled. Bottom room for the
