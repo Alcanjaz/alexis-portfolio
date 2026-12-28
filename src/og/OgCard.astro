@@ -11,6 +11,9 @@ import Grain from '../components/Grain.astro';
 import Print from '../components/about/Print.astro';
 import PaletteStyle from '../components/PaletteStyle.astro';
 import { ABOUT_CONTACT, OG_CARD } from '../site.config';
+
+// The notes under the postcard: the ruled sheet, the sticky and the index card, only their edges showing.
+const paper = 'absolute isolate overflow-hidden [box-shadow:0_1px_2px_rgba(26,20,16,0.1),0_18px_40px_-16px_rgba(14,17,56,0.55)] [&_.grain]:opacity-[0.35]';
 ---
 
 <!doctype html>
@@ -23,24 +26,35 @@ import { ABOUT_CONTACT, OG_CARD } from '../site.config';
 		<Font cssVariable="--font-display" />
 		<Font cssVariable="--font-mono" />
 	</head>
-	<body>
-		<div class="card" style={{ width: `${OG_CARD.width}px`, height: `${OG_CARD.height}px` }}>
+	<body class="m-0">
+		<div class="relative isolate overflow-hidden bg-g-deep text-ink" style={{ width: `${OG_CARD.width}px`, height: `${OG_CARD.height}px` }}>
 			<Sky />
 
-			<div class="paper paper--sheet"><Grain /></div>
-			<div class="paper paper--sticky"><Grain /></div>
-			<div class="paper paper--card"><Grain /></div>
-
-			<div class="paper postcard">
+			<div class:list={[paper, 'top-[34px] left-[210px] h-[540px] w-[760px] [transform:rotate(4deg)] [background:repeating-linear-gradient(transparent_0_35px,var(--sheet-rule)_35px_36px),var(--sheet)]']}>
 				<Grain />
-				<div class="postcard__message">
-					<p class="postcard__heading">{ABOUT_CONTACT.heading}</p>
-					<p class="postcard__where">Córdoba · remote</p>
+			</div>
+			<div class:list={[paper, 'top-[30px] right-[92px] size-[230px] [transform:rotate(9deg)] [background:var(--sticky)]']}><Grain /></div>
+			<div
+				class:list={[
+					paper,
+					'bottom-[28px] left-[96px] h-[260px] w-[420px] [transform:rotate(-7deg)]',
+					'[background:linear-gradient(var(--card-red)_0_0)_0_52px/100%_2px_no-repeat,repeating-linear-gradient(transparent_0_31px,var(--card-rule)_31px_32px)_0_54px/100%_100%_no-repeat,var(--card)]'
+				]}
+			>
+				<Grain />
+			</div>
+
+			{/* The postcard on top: the message on the left, the stamp and the address line on the right. */}
+			<div class:list={[paper, 'top-[95px] left-[150px] grid h-[440px] w-[900px] grid-cols-[1fr_1fr] overflow-visible bg-(--postcard) px-[48px] pt-[48px] pb-[56px] [transform:rotate(-2deg)] [&>.grain]:overflow-hidden']}>
+				<Grain />
+				<div class="flex flex-col border-r-2 border-rule-strong pr-[40px]">
+					<p class="m-0 font-display text-[78px] leading-none text-balance">{ABOUT_CONTACT.heading}</p>
+					<p class="mt-auto mb-0 font-display text-[32px] text-muted">Córdoba · remote</p>
 				</div>
-				<div class="postcard__address">
+				<div class="flex flex-col pl-[40px]">
 					<!-- The favicon's stamp (public/favicon.svg): cream perforated paper
 					     with the arch window, the day sunset and the sun on the horizon. -->
-					<svg class="postcard__stamp" viewBox="2 0 28 32" aria-hidden="true" focusable="false">
+					<svg class="h-[140px] w-[122px] self-end [transform:rotate(3deg)] [filter:drop-shadow(0_1px_1.5px_rgba(26,20,16,0.3))]" viewBox="2 0 28 32" aria-hidden="true" focusable="false">
 						<defs>
 							<linearGradient id="og-stamp-sky" x1="0" y1="0" x2="0" y2="1">
 								<stop offset="0" stop-color="#1e2266" /><stop offset=".34" stop-color="#54398f" />
@@ -65,165 +79,15 @@ import { ABOUT_CONTACT, OG_CARD } from '../site.config';
 							<circle cx="16" cy="29" r="4.6" fill="#ffe08a" />
 						</g>
 					</svg>
-					<span class="postcard__line postcard__domain">{OG_CARD.domain}</span>
+					<span class="mt-auto flex min-h-[58px] items-end border-b-2 border-rule-strong pb-[8px] font-mono text-[30px]">{OG_CARD.domain}</span>
 				</div>
-				<div class="postcard__print"><Print /></div>
+				{/* The portrait print, big and taped across the postcard's divider, its top off the card. */}
+				<div
+					class="absolute -top-[60px] left-[440px] w-[270px] [&_.print]:mt-0 [&_.print]:[transform:rotate(4deg)] [&_.tape]:h-[32px] [&_.tape]:w-[110px] [&_.tape-bottom]:right-[-36px] [&_.tape-bottom]:bottom-[10px] [&_.tape-top]:top-[-8px] [&_.tape-top]:left-[-36px]"
+				>
+					<Print />
+				</div>
 			</div>
 		</div>
 	</body>
 </html>
-
-<style>
-	body {
-		margin: 0;
-	}
-
-	.card {
-		position: relative;
-		isolation: isolate;
-		overflow: hidden;
-		background-color: var(--g-deep);
-		color: var(--ink);
-	}
-
-	/* The notes under the postcard: the ruled sheet, the sticky and the index card, only their edges
-	   showing. */
-	.paper {
-		position: absolute;
-		isolation: isolate;
-		overflow: hidden;
-		box-shadow:
-			0 1px 2px rgba(26, 20, 16, 0.1),
-			0 18px 40px -16px rgba(14, 17, 56, 0.55);
-	}
-
-	.paper :global(.grain) {
-		opacity: 0.35;
-	}
-
-	.paper--sheet {
-		left: 210px;
-		top: 34px;
-		width: 760px;
-		height: 540px;
-		background:
-			repeating-linear-gradient(transparent 0 35px, var(--sheet-rule) 35px 36px),
-			var(--sheet);
-		transform: rotate(4deg);
-	}
-
-	.paper--sticky {
-		right: 92px;
-		top: 30px;
-		width: 230px;
-		height: 230px;
-		background: var(--sticky);
-		transform: rotate(9deg);
-	}
-
-	.paper--card {
-		left: 96px;
-		bottom: 28px;
-		width: 420px;
-		height: 260px;
-		background:
-			linear-gradient(var(--card-red) 0 0) 0 52px / 100% 2px no-repeat,
-			repeating-linear-gradient(transparent 0 31px, var(--card-rule) 31px 32px) 0 54px / 100% 100% no-repeat,
-			var(--card);
-		transform: rotate(-7deg);
-	}
-
-	/* The postcard on top: the message on the left, the stamp and the address line on the right. */
-	.postcard {
-		left: 150px;
-		top: 95px;
-		width: 900px;
-		height: 440px;
-		box-sizing: border-box;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		padding: 48px 48px 56px;
-		background: var(--postcard);
-		transform: rotate(-2deg);
-		overflow: visible;
-	}
-
-	.postcard > :global(.grain) {
-		overflow: hidden;
-	}
-
-	.postcard__message {
-		display: flex;
-		flex-direction: column;
-		padding-right: 40px;
-		border-right: 2px solid var(--rule-strong);
-	}
-
-	.postcard__heading {
-		margin: 0;
-		font-family: var(--font-display);
-		font-size: 78px;
-		line-height: 1;
-		text-wrap: balance;
-	}
-
-	.postcard__where {
-		margin: auto 0 0;
-		font-family: var(--font-display);
-		font-size: 32px;
-		color: var(--muted);
-	}
-
-	.postcard__address {
-		display: flex;
-		flex-direction: column;
-		padding-left: 40px;
-	}
-
-	.postcard__stamp {
-		align-self: flex-end;
-		width: 122px;
-		height: 140px;
-		transform: rotate(3deg);
-		filter: drop-shadow(0 1px 1.5px rgba(26, 20, 16, 0.3));
-	}
-
-	.postcard__domain {
-		display: flex;
-		align-items: flex-end;
-		margin-top: auto;
-		min-height: 58px;
-		padding-bottom: 8px;
-		border-bottom: 2px solid var(--rule-strong);
-		font-family: var(--font-mono);
-		font-size: 30px;
-	}
-
-	/* The portrait print, big and taped across the postcard's divider, its top off the card. */
-	.postcard__print {
-		position: absolute;
-		left: 440px;
-		top: -60px;
-		width: 270px;
-	}
-
-	.postcard__print :global(.print) {
-		margin-top: 0;
-		transform: rotate(4deg);
-	}
-
-	.postcard__print :global(.tape) {
-		width: 110px;
-		height: 32px;
-	}
-
-	.postcard__print :global(.tape--top) {
-		top: -8px;
-		left: -36px;
-	}
-
-	.postcard__print :global(.tape--bottom) {
-		right: -36px;
-		bottom: 10px;
-	}
-</style>

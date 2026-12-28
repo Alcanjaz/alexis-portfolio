@@ -3,20 +3,25 @@ import { CONTACT, SOCIAL_LINKS } from '../site.config';
 
 const year = new Date().getFullYear();
 const emailHref = `mailto:${CONTACT.email}`;
+
+const link =
+	'hit-area text-primary underline decoration-transparent decoration-1 underline-offset-[0.2em] focus-visible:decoration-current hover-fine:decoration-current motion-safe:[transition:text-decoration-color_200ms_ease]';
 ---
 
-<footer class="site-footer">
+<footer class="border-t border-line">
 	<div class="content-width">
-		<p class="text-label site-footer__line">
+		{/* Wrapped rows sit far enough apart that the links' 44 px hit areas don't overlap. A row gap only
+		    shows once the line wraps, so the one-line footer is unchanged. */}
+		<p class="text-label m-0 flex flex-wrap items-baseline gap-x-3 gap-y-[calc(44px_-_1lh)] py-5">
 			<span>© {year}</span>
 			<span aria-hidden="true">·</span>
-			<a class="site-footer__link site-footer__email hit-area" href={emailHref}>{CONTACT.email}</a>
+			<a class:list={[link, 'tracking-[0.04em] normal-case']} href={emailHref}>{CONTACT.email}</a>
 			{
-				SOCIAL_LINKS.map((link) => (
+				SOCIAL_LINKS.map((social) => (
 					<>
 						<span aria-hidden="true">·</span>
-						<a class="site-footer__link hit-area" href={link.href}>
-							{link.label}
+						<a class={link} href={social.href}>
+							{social.label}
 						</a>
 					</>
 				))
@@ -24,49 +29,3 @@ const emailHref = `mailto:${CONTACT.email}`;
 		</p>
 	</div>
 </footer>
-
-<style>
-	.site-footer {
-		border-top: 1px solid var(--line);
-	}
-
-	.site-footer__line {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		/* Wrapped rows sit far enough apart that the links' 44 px hit areas (.hit-area) don't overlap.
-		   A row gap only shows once the line wraps, so the one-line footer is unchanged. */
-		gap: calc(44px - 1lh) 0.75rem;
-		margin: 0;
-		padding-block: 1.25rem;
-	}
-
-	.site-footer__link {
-		color: var(--text-primary);
-		text-decoration-line: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		text-decoration-color: transparent;
-	}
-
-	.site-footer__link:focus-visible {
-		text-decoration-color: currentColor;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.site-footer__link:hover {
-			text-decoration-color: currentColor;
-		}
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.site-footer__link {
-			transition: text-decoration-color 200ms ease;
-		}
-	}
-
-	.site-footer__email {
-		text-transform: none;
-		letter-spacing: 0.04em;
-	}
-</style>

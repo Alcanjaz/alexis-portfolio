@@ -21,7 +21,7 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="en" data-over-sky={overSky || undefined}>
+<html lang="en" class="min-h-full w-full" data-over-sky={overSky || undefined}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -93,31 +93,11 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 			})();
 		</script>
 	</head>
-	<body>
+	<body class="flex min-h-svh w-full flex-col">
 		<Header overSky={overSky} />
-		<main>
+		<main class="flex-1">
 			<slot />
 		</main>
 		<Footer />
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		min-height: 100%;
-	}
-
-	body {
-		min-height: 100vh;
-		min-height: 100svh;
-		display: flex;
-		flex-direction: column;
-	}
-
-	main {
-		flex: 1;
-	}
-</style>

@@ -1,6 +1,6 @@
 ---
-// Sizes and the hover rule live here rather than in parent classes: Astro scopes a parent's styles
-// to the parent, so they would never reach this root. A clickable parent opts in with `data-arch-host`.
+// The shape and the hover rule are the `arch` utility (global.css); the sizes are here. A clickable
+// parent opts in to the hover rule with `data-arch-host`.
 import Grain from './Grain.astro';
 import { artFor, toBackground } from '../lib/arch-art';
 
@@ -15,64 +15,19 @@ interface Props {
 const { seed, variant, transitionName } = Astro.props;
 
 const background = toBackground(artFor(seed));
+
+const SIZES: Record<ArchVariant, string> = {
+	featured: 'aspect-[4/5] w-[min(100%,22rem)] max-md:w-[min(100%,12rem)]',
+	row: 'aspect-[3/4] w-18',
+	article: 'aspect-[3/4] w-[min(100%,20rem)] max-md:w-[min(60%,12rem)]'
+};
 ---
 
 <div
-	class:list={['arch', `arch--${variant}`]}
+	class:list={['arch', SIZES[variant]]}
 	style={{ background, viewTransitionName: transitionName }}
 	aria-hidden="true"
 	data-testid="arch"
 >
 	<Grain />
 </div>
-
-<style>
-	.arch {
-		position: relative;
-		overflow: hidden;
-		flex-shrink: 0;
-		box-sizing: border-box;
-		/* Oversized radii clamp to width/2: an exact semicircle at any size. */
-		border-radius: 9999px 9999px 0 0;
-		aspect-ratio: 3 / 4;
-	}
-
-	:global([data-arch-host]:has(:focus-visible)) .arch {
-		filter: saturate(1.35) brightness(1.06);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		:global([data-arch-host]:hover) .arch {
-			filter: saturate(1.35) brightness(1.06);
-		}
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.arch {
-			transition: filter 200ms ease;
-		}
-	}
-
-	.arch--featured {
-		width: min(100%, 22rem);
-		aspect-ratio: 4 / 5;
-	}
-
-	.arch--row {
-		width: 4.5rem;
-	}
-
-	.arch--article {
-		width: min(100%, 20rem);
-	}
-
-	@media (max-width: 47.99rem) {
-		.arch--featured {
-			width: min(100%, 12rem);
-		}
-
-		.arch--article {
-			width: min(60%, 12rem);
-		}
-	}
-</style>

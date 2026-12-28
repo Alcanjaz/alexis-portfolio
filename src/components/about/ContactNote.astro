@@ -7,130 +7,31 @@ import { ABOUT_CONTACT, CONTACT } from '../../site.config';
 interface Props {
 	depth: number;
 }
+
+const addressLine = 'm-0 block min-h-9 border-b border-rule-strong';
 ---
 
 <Note paper="postcard" headingId="about-contact-heading" edgeLabel={ABOUT_CONTACT.edgeLabel} depth={Astro.props.depth}>
-	<div class="postcard">
-		<div class="message">
-			<h2 id="about-contact-heading" class="text-h2 heading">{ABOUT_CONTACT.heading}</h2>
-			{ABOUT_CONTACT.lines.map((line) => <p class="text-body line">{line}</p>)}
+	{/* Still a landscape card at phone width: the message beside the stamp, then one address line, with
+	    the extra lines dropped. */}
+	<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] px-10 pt-8 pb-14 max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[auto_1fr] max-md:px-5 max-md:pt-5 max-md:pb-11">
+		<div class="border-r border-rule-strong pr-8 max-md:border-r-0 max-md:pt-0 max-md:pr-18 max-md:pb-3 max-md:pl-0">
+			<h2 id="about-contact-heading" class="text-h2 m-0">{ABOUT_CONTACT.heading}</h2>
+			{ABOUT_CONTACT.lines.map((line) => <p class="text-body mt-4 max-md:mt-[0.4rem] max-md:fs-md max-md:leading-[1.45]">{line}</p>)}
 		</div>
-		<div class="address">
-			<Stamp class="stamp" postmark />
-			<p class="address__line">
-				<a class="email hit-area" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+		<div class="flex flex-col pl-8 max-md:p-0">
+			<Stamp
+				class="self-end text-ink [--stamp-paper:var(--paper)] max-md:absolute max-md:top-5 max-md:right-5 max-md:[--stamp-height:4rem] max-md:[--stamp-width:3.25rem]"
+				postmark
+			/>
+			<p class:list={[addressLine, 'mt-auto pt-6 max-md:min-h-0 max-md:pb-[0.3rem]']}>
+				<a
+					class="hit-area text-inherit font-mono fs-sm underline decoration-1 underline-offset-[0.2em] wrap-anywhere focus-visible:decoration-2 focus-visible:outline-ink hover-fine:decoration-2"
+					href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a
+				>
 			</p>
-			<span class="address__line" aria-hidden="true"></span>
-			<span class="address__line" aria-hidden="true"></span>
+			<span class:list={[addressLine, 'max-md:hidden']} aria-hidden="true"></span>
+			<span class:list={[addressLine, 'max-md:hidden']} aria-hidden="true"></span>
 		</div>
 	</div>
 </Note>
-
-<style>
-	.postcard {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		box-sizing: border-box;
-		padding: 2rem 2.5rem 3.5rem;
-	}
-
-	.message {
-		padding-right: 2rem;
-		border-right: 1px solid var(--rule-strong);
-	}
-
-	.heading {
-		margin: 0;
-	}
-
-	.line {
-		margin: 1rem 0 0;
-	}
-
-	.address {
-		display: flex;
-		flex-direction: column;
-		padding-left: 2rem;
-	}
-
-	.stamp {
-		--stamp-paper: var(--paper);
-		align-self: flex-end;
-		color: var(--ink);
-	}
-
-	.address__line {
-		display: block;
-		margin: 0;
-		min-height: 2.25rem;
-		border-bottom: 1px solid var(--rule-strong);
-	}
-
-	.stamp + .address__line {
-		margin-top: auto;
-		padding-top: 1.5rem;
-	}
-
-	.email {
-		color: inherit;
-		font-family: var(--font-mono);
-		font-size: var(--fs-sm);
-		text-decoration-line: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		overflow-wrap: anywhere;
-	}
-
-	.email:focus-visible {
-		text-decoration-thickness: 2px;
-		outline-color: var(--ink);
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.email:hover {
-			text-decoration-thickness: 2px;
-		}
-	}
-
-	/* Still a landscape card at phone width: the message beside the stamp, then one address line, with
-	   the extra lines dropped. */
-	@media (max-width: 47.999rem) {
-		.postcard {
-			grid-template-columns: minmax(0, 1fr);
-			grid-template-rows: auto 1fr;
-			padding: 1.25rem 1.25rem 2.75rem;
-		}
-
-		.message {
-			padding: 0 4.5rem 0.75rem 0;
-			border-right: 0;
-		}
-
-		.line {
-			margin-top: 0.4rem;
-			font-size: var(--fs-md);
-			line-height: 1.45;
-		}
-
-		.address {
-			padding: 0;
-		}
-
-		.stamp {
-			position: absolute;
-			top: 1.25rem;
-			right: 1.25rem;
-			width: 3.25rem;
-			height: 4rem;
-		}
-
-		.stamp + .address__line {
-			min-height: 0;
-			padding-bottom: 0.3rem;
-		}
-
-		span.address__line {
-			display: none;
-		}
-	}
-</style>

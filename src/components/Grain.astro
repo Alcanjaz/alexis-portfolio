@@ -1,18 +1,6 @@
 ---
-// Covers its parent, which must be positioned and clip with `overflow: hidden`.
-// The grain is an image (scripts/render-textures.ts), never a live feTurbulence filter: Safari
-// recalculates those on every repaint.
+// Covers its parent, which must be positioned and clip with `overflow: hidden`. The `grain` utility
+// is in global.css.
 ---
 
 <div class="grain" aria-hidden="true"></div>
-
-<style>
-	.grain {
-		position: absolute;
-		inset: 0;
-		background: image-set(url('../assets/textures/grain.webp') 1x, url('../assets/textures/grain@2x.webp') 2x) 0 0 / 128px 128px;
-		mix-blend-mode: overlay;
-		opacity: 0.75;
-		pointer-events: none;
-	}
-</style>

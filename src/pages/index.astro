@@ -20,15 +20,29 @@ const person = {
 	address: { '@type': 'PostalAddress', addressLocality: 'Córdoba', addressCountry: 'AR' },
 	sameAs: [GITHUB.href]
 };
+
+// The text actions beside the filled button: "Copy email" and the résumé. Cream, sentence case,
+// underlined on hover and focus. A translucent navy backing keeps the cream at AA where the light sky
+// turns pink and orange behind them.
+const quiet = 'min-h-[44px] items-center bg-[color-mix(in_srgb,var(--g-deep)_55%,transparent)] px-4 tracking-[0.04em] text-on-sky normal-case';
+const underlined = 'underline decoration-transparent decoration-1 underline-offset-[0.2em]';
 ---
 
 <Layout overSky>
 	<script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
-	<section class="hero" aria-labelledby="hero-headline">
+	{/*
+	The hero stops short of the first screen's bottom so the note pile peeks in on the horizon. On a
+	phone the text sits just above the horizon and the pile's overlap, and the empty sky is above it.
+	Focus rings are cream here: the global near-black ring can't be seen on the navy.
+*/}
+<section
+	class="relative isolate -mt-(--header-height) flex min-h-[calc(100svh_-_var(--pile-peek))] flex-col justify-center bg-g-deep pt-(--header-height) text-on-sky max-md:justify-end [&_:focus-visible]:outline-on-sky"
+	aria-labelledby="hero-headline"
+>
 		<Sky horizon />
 		<!-- The words' grain dissolve: noise, thresholded into a mask. The script sweeps each `feFuncA`'s
 		     intercept, so the grains switch on (or off) a few at a time. -->
-		<svg class="hero__defs" width="0" height="0" aria-hidden="true" focusable="false">
+		<svg class="absolute size-0 overflow-hidden" width="0" height="0" aria-hidden="true" focusable="false">
 			{['in', 'out'].map((way, i) => (
 				<filter id={`hero-grain-${way}`} x="-5%" y="-20%" width="110%" height="140%">
 					<feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" seed={i + 4} result="noise" />
@@ -39,27 +53,34 @@ const person = {
 				</filter>
 			))}
 		</svg>
-		<div class="hero__text content-width">
-			<p class="text-label hero__role">
-				{SITE.role.split(' · ').map((part, i) => <>{i > 0 && ' '}<span class="hero__role-part">{i > 0 && '· '}{part}</span></>)}
+		<div class="content-width pt-12 pb-[calc(var(--pile-overlap)_+_clamp(2rem,8vh,5rem))]">
+			{/* On a phone the line wraps between its parts, never inside one. Each "·" belongs to the part after
+			    it, so a wrapped line never ends in a dot. */}
+			<p class="text-label m-0 text-on-sky-secondary">
+				{SITE.role.split(' · ').map((part, i) => <>{i > 0 && ' '}<span class="whitespace-nowrap">{i > 0 && '· '}{part}</span></>)}
 			</p>
-			<h1 id="hero-headline" class="text-hero hero__headline">{SITE.headline}</h1>
-			<p class="hero__line" data-rotator>
+			{/* A sentence, not a name: smaller than the display size, and wrapped into even lines. */}
+			<h1 id="hero-headline" class="text-hero mt-5 max-w-[18ch] text-balance">{SITE.headline}</h1>
+			{/* Lora italic at the h2 step: clearly smaller than the headline, and a different voice from it. */}
+			<p class="mt-8 font-body fs-h2 leading-[1.3] text-on-sky-secondary italic" data-rotator>
 				<span class="sr-only">{SITE.lead} {SITE.words.slice(0, -1).join(', ')} and {SITE.words.at(-1)}.</span>
 				<span aria-hidden="true">
 					{SITE.lead}{' '}
-					<span class="hero__words">
-						{SITE.words.map((word, i) => <span class="hero__word" data-word data-active={i === 0 || undefined}>{word}</span>)}
+					{/* Every word sits in the same grid cell, so the line never changes size as they take turns. With
+					    reduced motion nothing rotates: the line shows the word the animation would rest on. This is
+					    CSS, so there is no flash of the first word before a script moves it. */}
+					<span class="inline-grid">
+						{SITE.words.map((word, i) => <span class="invisible text-on-sky [grid-area:1/1] data-active:visible data-leaving:visible motion-reduce:data-active:invisible motion-reduce:last:visible" data-word data-active={i === 0 || undefined}>{word}</span>)}
 					</span>
 				</span>
 			</p>
-			<div class="hero__actions">
-				<a class="hero__email" href={`mailto:${CONTACT.email}`}>Email me<span aria-hidden="true">→</span></a>
+			<div class="mt-10 flex flex-wrap items-center gap-3 font-mono fs-sm leading-[1.4] tracking-[0.14em] uppercase">
+				<a class="inline-flex min-h-[44px] items-center gap-[0.75em] bg-on-sky px-5 py-2.5 text-g-deep no-underline hover-fine:bg-[color-mix(in_srgb,var(--on-sky),white_60%)] motion-safe:[transition:background-color_150ms_ease,transform_100ms_ease-out] motion-safe:active:[transform:scale(0.97)]" href={`mailto:${CONTACT.email}`}>Email me<span aria-hidden="true">→</span></a>
 				<!-- Shown by the script only where the Clipboard API is available. Both labels share one grid
 				     cell, so the button keeps its width when they swap. -->
-				<button type="button" class="hero__copy hero__quiet" data-copy-email={CONTACT.email} hidden>
-					<span class="hero__copy-label" data-label="idle">Copy email</span>
-					<span class="hero__copy-label" data-label="done">Copied ✓</span>
+				<button type="button" class:list={[quiet, "group inline-grid cursor-pointer border-0 [font:inherit]"]} data-copy-email={CONTACT.email} hidden>
+					<span class:list={[underlined, "[grid-area:1/1] group-focus-visible:decoration-current group-data-copied:invisible fine:group-hover:decoration-current"]} data-label="idle">Copy email</span>
+					<span class:list={[underlined, "[grid-area:1/1] group-focus-visible:decoration-current fine:group-hover:decoration-current [.group:not([data-copied])_&]:invisible"]} data-label="done">Copied ✓</span>
 				</button>
 				<script is:inline>
 					// Shown as soon as it's parsed, before the first paint, so revealing it never pushes the
@@ -68,7 +89,7 @@ const person = {
 						document.querySelector('[data-copy-email]').hidden = false;
 					}
 				</script>
-				<a class="hero__resume hero__quiet" href={RESUME.href} download={RESUME.fileName}>Download résumé (PDF)</a>
+				<a class:list={[quiet, underlined, "inline-flex focus-visible:decoration-current hover-fine:decoration-current"]} href={RESUME.href} download={RESUME.fileName}>Download résumé (PDF)</a>
 				<span class="sr-only" role="status" data-copy-status></span>
 			</div>
 		</div>
@@ -78,14 +99,14 @@ const person = {
 
 	{
 		BLOG_ENABLED && (
-		<section class="recent-posts content-width" aria-labelledby="recent-posts-title">
-			<h2 id="recent-posts-title" class="text-h2 recent-posts__title">Latest posts</h2>
+		<section class="content-width pt-12 pb-16" aria-labelledby="recent-posts-title">
+			<h2 id="recent-posts-title" class="text-h2 m-0 mb-6">Latest posts</h2>
 			{
 				featured ? (
 					<>
 						<PostEntry {...featured} variant="featured" />
 						{rows.length > 0 && (
-							<ul class="recent-posts__rows">
+							<ul class="m-0 list-none p-0">
 								{rows.map((entry) => (
 									<li>
 										<PostEntry {...entry} variant="row" />
@@ -102,217 +123,6 @@ const person = {
 		)
 	}
 </Layout>
-
-<style>
-	.hero {
-		position: relative;
-		isolation: isolate;
-		margin-top: calc(-1 * var(--header-height));
-		padding-top: var(--header-height);
-		/* Stops short of the first screen's bottom so the note pile peeks in on the horizon. */
-		min-height: calc(100vh - var(--pile-peek));
-		min-height: calc(100svh - var(--pile-peek));
-		box-sizing: border-box;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		background-color: var(--g-deep);
-		color: var(--on-sky);
-	}
-
-	.hero__text {
-		padding-block: 3rem calc(var(--pile-overlap) + clamp(2rem, 8vh, 5rem));
-	}
-
-	/* Phones: the text sits just above the horizon and the pile's overlap, and the empty sky is above it. */
-	@media (max-width: 47.999rem) {
-		.hero {
-			justify-content: flex-end;
-		}
-	}
-
-	.hero__role {
-		margin: 0;
-		color: var(--on-sky-secondary);
-	}
-
-	/* On a phone the line wraps between its parts, never inside one. Each "·" belongs to the part after
-	   it, so a wrapped line never ends in a dot. */
-	.hero__role-part {
-		white-space: nowrap;
-	}
-
-	/* A sentence, not a name: smaller than the display size, and wrapped into even lines. */
-	.hero__headline {
-		margin-top: 1.25rem;
-		max-width: 18ch;
-		text-wrap: balance;
-	}
-
-	/* Lora italic at the h2 step: clearly smaller than the headline, and a different voice from it. */
-	.hero__line {
-		margin: 2rem 0 0;
-		font-family: var(--font-body);
-		font-style: italic;
-		font-size: var(--fs-h2);
-		line-height: 1.3;
-		color: var(--on-sky-secondary);
-	}
-
-	/* Every word sits in the same grid cell, so the line never changes size as they take turns. */
-	.hero__words {
-		display: inline-grid;
-	}
-
-	.hero__word {
-		grid-area: 1 / 1;
-		color: var(--on-sky);
-		visibility: hidden;
-	}
-
-	.hero__word[data-active],
-	.hero__word[data-leaving] {
-		visibility: visible;
-	}
-
-	/* With reduced motion nothing rotates: the line shows the word the animation would rest on. This is
-	   CSS, so there is no flash of the first word before a script moves it. */
-	@media (prefers-reduced-motion: reduce) {
-		.hero__word[data-active] {
-			visibility: hidden;
-		}
-
-		.hero__word:last-child {
-			visibility: visible;
-		}
-	}
-
-	/* Focus rings on the sky: the global near-black ring can't be seen on the navy. */
-	.hero :focus-visible {
-		outline-color: var(--on-sky);
-	}
-
-	.hero__actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.75rem;
-		margin-top: 2.5rem;
-		font-family: var(--font-mono);
-		font-size: var(--fs-sm);
-		line-height: 1.4;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-
-	.hero__email {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.75em;
-		min-height: 44px;
-		box-sizing: border-box;
-		padding: 0.625rem 1.25rem;
-		background-color: var(--on-sky);
-		color: var(--g-deep);
-		text-decoration: none;
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.hero__email {
-			transition:
-				background-color 150ms ease,
-				transform 100ms ease-out;
-		}
-
-		.hero__email:active {
-			transform: scale(0.97);
-		}
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.hero__email:hover {
-			background-color: color-mix(in srgb, var(--on-sky), white 60%);
-		}
-	}
-
-	/* The text actions beside the filled button: "Copy email" and the résumé. Cream, sentence case,
-	   underlined on hover and focus. A translucent navy backing keeps the cream at AA where the light
-	   sky turns pink and orange behind them. */
-	.hero__quiet {
-		align-items: center;
-		min-height: 44px;
-		box-sizing: border-box;
-		padding-inline: 1rem;
-		background-color: color-mix(in srgb, var(--g-deep) 55%, transparent);
-		color: var(--on-sky);
-		letter-spacing: 0.04em;
-		text-transform: none;
-	}
-
-	.hero__resume,
-	.hero__copy-label {
-		text-decoration-line: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-		text-decoration-color: transparent;
-	}
-
-	.hero__resume {
-		display: inline-flex;
-	}
-
-	.hero__resume:focus-visible {
-		text-decoration-color: currentColor;
-	}
-
-	.hero__copy:not([hidden]) {
-		display: inline-grid;
-		border: 0;
-		font: inherit;
-		cursor: pointer;
-	}
-
-	.hero__copy-label {
-		grid-area: 1 / 1;
-	}
-
-	.hero__copy[data-copied] [data-label='idle'],
-	.hero__copy:not([data-copied]) [data-label='done'] {
-		visibility: hidden;
-	}
-
-	.hero__copy:focus-visible .hero__copy-label {
-		text-decoration-color: currentColor;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.hero__resume:hover,
-		.hero__copy:hover .hero__copy-label {
-			text-decoration-color: currentColor;
-		}
-	}
-
-	.hero__defs {
-		position: absolute;
-		width: 0;
-		height: 0;
-		overflow: hidden;
-	}
-
-	.recent-posts {
-		padding-block: 3rem 4rem;
-	}
-
-	.recent-posts__title {
-		margin: 0 0 1.5rem;
-	}
-
-	.recent-posts__rows {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-</style>
 
 <script>
 	// "Copy email": offered only where the Clipboard API is. A copy swaps the label to "Copied ✓" for a

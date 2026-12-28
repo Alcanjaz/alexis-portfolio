@@ -10,90 +10,29 @@ interface Props {
 ---
 
 <Note paper="sheet" headingId="about-intro-heading" edgeLabel={ABOUT_INTRO.edgeLabel} depth={Astro.props.depth}>
-	<div class="intro">
-		<div class="text">
+	{/*
+		Phones: one column. The print floats top-right beside the heading, still tilted, and the label,
+		heading, quote and bio wrap around it. The print is laid over a float of its size, so it stays after
+		the words in reading order. It's 9 rem wide, narrowing on the smallest phones so "Alexis." still
+		fits beside it.
+	*/}
+	<div class="grid grid-cols-[minmax(0,1fr)_17rem] items-start gap-12 px-12 pt-10 pb-12 max-md:relative max-md:block max-md:px-6 max-md:pt-8 max-md:pb-12 max-md:[--print-gap:0.5rem] max-md:[--print-width:min(9rem,36vw)]">
+		<div class="max-md:flow-root">
 			<!-- Phones: an empty float the print's size, so the words wrap around the print that sits over it. -->
-			<span class="print-gap" aria-hidden="true"></span>
-			<p class="text-label label">{ABOUT_INTRO.label}</p>
-			<h2 id="about-intro-heading" class="text-h1 heading">{ABOUT_INTRO.heading}</h2>
-			<p class="text-quote quote">{ABOUT_INTRO.quote}</p>
-			<p class="text-body bio">{ABOUT_INTRO.bio}</p>
+			{/* Its height is the print's 3 : 4 paper, plus its tilt and shadow. */}
+			<span
+				class="hidden max-md:float-right max-md:block max-md:h-[calc(var(--print-width)_*_4_/_3_+_0.75rem)] max-md:w-[calc(var(--print-width)_+_var(--print-gap))]"
+				aria-hidden="true"></span
+			>
+			<p class="text-label m-0 text-muted">{ABOUT_INTRO.label}</p>
+			{/* A word that doesn't fit beside the print would drop below it, so on the narrowest phones the
+			    heading gives up a little of its 40 px. */}
+			<h2 id="about-intro-heading" class="text-h1 mt-4 max-md:text-[length:min(var(--fs-h1),10vw)]">{ABOUT_INTRO.heading}</h2>
+			<p class="text-quote mt-6 max-w-[30rem] text-accent">{ABOUT_INTRO.quote}</p>
+			<p class="text-body mt-5 max-w-[36rem]">{ABOUT_INTRO.bio}</p>
 		</div>
-		<div class="print-slot">
+		<div class="max-md:absolute max-md:top-8 max-md:right-6 max-md:w-(--print-width)">
 			<Print />
 		</div>
 	</div>
 </Note>
-
-<style>
-	.intro {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) 17rem;
-		gap: 3rem;
-		align-items: start;
-		padding: 2.5rem 3rem 3rem;
-	}
-
-	.label {
-		margin: 0;
-		color: var(--muted);
-	}
-
-	.heading {
-		margin: 1rem 0 0;
-	}
-
-	.quote {
-		margin: 1.5rem 0 0;
-		max-width: 30rem;
-		color: var(--accent);
-	}
-
-	.bio {
-		margin: 1.25rem 0 0;
-		max-width: 36rem;
-	}
-
-	.print-gap {
-		display: none;
-	}
-
-	/* Phones: one column. The print floats top-right beside the heading, still tilted, and the label,
-	   heading, quote and bio wrap around it. The print is laid over a float of its size, so it stays
-	   after the words in reading order. */
-	@media (max-width: 47.999rem) {
-		.intro {
-			/* 9 rem, narrowing on the smallest phones so "Alexis." still fits beside it. */
-			--print-width: min(9rem, 36vw);
-			--print-gap: 0.5rem;
-			position: relative;
-			display: block;
-			padding: 2rem 1.5rem 3rem;
-		}
-
-		.text {
-			display: flow-root;
-		}
-
-		/* A word that doesn't fit beside the print would drop below it, so on the narrowest phones the
-		   heading gives up a little of its 40 px. */
-		.heading {
-			font-size: min(var(--fs-h1), 10vw);
-		}
-
-		.print-gap {
-			display: block;
-			float: right;
-			width: calc(var(--print-width) + var(--print-gap));
-			/* The print's 3 : 4 paper, plus its tilt and shadow. */
-			height: calc(var(--print-width) * 4 / 3 + 0.75rem);
-		}
-
-		.print-slot {
-			position: absolute;
-			top: 2rem;
-			right: 1.5rem;
-			width: var(--print-width);
-		}
-	}
-</style>

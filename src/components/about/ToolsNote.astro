@@ -9,18 +9,18 @@ interface Props {
 ---
 
 <Note paper="graph" headingId="about-tools-heading" edgeLabel={ABOUT_TOOLS.edgeLabel} depth={Astro.props.depth}>
-	<div class="tools">
-		<h2 id="about-tools-heading" class="text-h2 heading">{ABOUT_TOOLS.heading}</h2>
-		<div class="groups">
+	<div class="px-10 pt-8 pb-14 max-md:px-6 max-md:pt-6 max-md:pb-14">
+		<h2 id="about-tools-heading" class="text-h2 m-0">{ABOUT_TOOLS.heading}</h2>
+		<div class="mt-7 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-x-8 gap-y-6 max-md:grid-cols-2 max-md:gap-x-4 max-md:gap-y-5">
 			{
 				ABOUT_TOOLS.groups.map((group) => (
-					<div class="group">
-						<h3 class="text-label group__name">{group.name}</h3>
-						<ul class="group__tools">
+					<div>
+						<h3 class="text-label m-0 text-muted">{group.name}</h3>
+						<ul class="mt-2 list-none p-0 fs-md leading-normal">
 							{group.tools.map((tool) => (
-								<li class:list={['tool', { 'tool--daily': tool.daily }]}>
+								<li class:list={{ 'font-semibold': tool.daily }}>
 									{tool.name}
-									{tool.daily && <span class="tick" aria-hidden="true">✓</span>}
+									{tool.daily && <span class="ml-[0.35rem] text-accent" aria-hidden="true">✓</span>}
 									{tool.daily && <span class="sr-only"> ({ABOUT_TOOLS.dailyLabel})</span>}
 								</li>
 							))}
@@ -31,53 +31,3 @@ interface Props {
 		</div>
 	</div>
 </Note>
-
-<style>
-	.tools {
-		padding: 2rem 2.5rem 3.5rem;
-	}
-
-	.heading {
-		margin: 0;
-	}
-
-	.groups {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-		gap: 1.5rem 2rem;
-		margin-top: 1.75rem;
-	}
-
-	.group__name {
-		margin: 0;
-		color: var(--muted);
-	}
-
-	.group__tools {
-		margin: 0.5rem 0 0;
-		padding: 0;
-		list-style: none;
-		font-size: var(--fs-md);
-		line-height: 1.5;
-	}
-
-	.tool--daily {
-		font-weight: 600;
-	}
-
-	.tick {
-		margin-left: 0.35rem;
-		color: var(--accent);
-	}
-
-	@media (max-width: 47.999rem) {
-		.tools {
-			padding: 1.5rem 1.5rem 3.5rem;
-		}
-
-		.groups {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1.25rem 1rem;
-		}
-	}
-</style>
