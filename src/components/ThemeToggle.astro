@@ -4,7 +4,7 @@
 {/* A finger-sized target; the negative margin keeps the icon where a 32 px button put it. */}
 <button
 	type="button"
-	class="-mr-1.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-none border-0 bg-transparent p-0 text-primary hover-fine:bg-[color-mix(in_srgb,currentColor_8%,transparent)]"
+	class="-mr-1.5 inline-flex size-11 cursor-pointer touch-manipulation items-center justify-center rounded-none border-0 bg-transparent p-0 text-primary hover-fine:bg-[color-mix(in_srgb,currentColor_8%,transparent)]"
 	data-theme-toggle
 	aria-label="Switch theme"
 	aria-pressed="false"
@@ -48,7 +48,10 @@
 		const root = document.documentElement;
 		const isDark = root.getAttribute('data-theme') === 'dark';
 		withoutTransitions(root, () => (isDark ? root.removeAttribute('data-theme') : root.setAttribute('data-theme', 'dark')));
-		localStorage.setItem(STORAGE_KEY, isDark ? 'light' : 'dark');
+		// Throws where the browser blocks site data: the choice then lasts only on this page.
+		try {
+			localStorage.setItem(STORAGE_KEY, isDark ? 'light' : 'dark');
+		} catch {}
 		for (const toggle of document.querySelectorAll('[data-theme-toggle]')) toggle.setAttribute('aria-pressed', String(!isDark));
 	});
 </script>
