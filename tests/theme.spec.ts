@@ -55,6 +55,21 @@ test('the toggle still says so after moving to another page in the site', async 
 	await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('with site storage blocked, the system setting still counts and the toggle still works', async ({ page }) => {
+	// What browsers do with cookies and site data turned off: reading `localStorage` throws.
+	await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('Denied', 'SecurityError'); } }));
+	const errors: Error[] = [];
+	page.on('pageerror', (error) => errors.push(error));
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.goto('/');
+	await expectTheme(page, 'dark');
+
+	await toggle(page).click();
+	await expectTheme(page, 'light');
+	await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
+	expect(errors).toEqual([]);
+});
+
 test('the toggle switches between day and night', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.goto('/');

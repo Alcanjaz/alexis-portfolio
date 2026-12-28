@@ -12,9 +12,10 @@ import { ABOUT_INTRO } from '../site.config';
 
 const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote];
 
-// Pressing a button pushes it in slightly, so the tap feels acknowledged.
+// Pressing a button pushes it in slightly, so the tap feels acknowledged. `touch-manipulation`: quick
+// taps through the pile must not count as a double-tap zoom.
 const deckButton =
-	'cursor-pointer rounded-none border border-secondary bg-transparent px-3 py-2 font-mono fs-sm tracking-[0.06em] text-primary hover-fine:border-primary motion-safe:[transition:transform_100ms_ease-out] motion-safe:active:[transform:scale(0.97)]';
+	'cursor-pointer touch-manipulation rounded-none border border-secondary bg-transparent px-3 py-2 font-mono fs-sm tracking-[0.06em] text-primary hover-fine:border-primary motion-safe:[transition:transform_100ms_ease-out] motion-safe:active:[transform:scale(0.97)]';
 ---
 
 {/*

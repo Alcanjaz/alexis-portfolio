@@ -58,13 +58,15 @@ const cardUrl = new URL(OG_CARD.href, Astro.site).href;
 			(function () {
 				var root = document.documentElement;
 				var applyTheme = function () {
+					// Reading localStorage throws where the browser blocks site data: the system setting decides then.
+					var stored = null;
 					try {
-						var stored = localStorage.getItem('theme');
-						var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-						if (theme === 'dark') {
-							root.setAttribute('data-theme', 'dark');
-						}
+						stored = localStorage.getItem('theme');
 					} catch (e) {}
+					var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+					if (theme === 'dark') {
+						root.setAttribute('data-theme', 'dark');
+					}
 					var isDark = root.getAttribute('data-theme') === 'dark';
 					document.querySelectorAll('[data-theme-toggle]').forEach(function (toggle) {
 						toggle.setAttribute('aria-pressed', String(isDark));

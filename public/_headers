@@ -1,0 +1,4 @@
+# Cloudflare's rules for static assets. Every file in /_astro has a hash in its name, so a browser can
+# keep it for a year without asking again. Everything else keeps the default: ask before reusing it.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
