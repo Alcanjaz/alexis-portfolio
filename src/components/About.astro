@@ -11,25 +11,44 @@ import ContactNote from './about/ContactNote.astro';
 import { ABOUT_INTRO } from '../site.config';
 
 const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote];
+
+// Pressing a button pushes it in slightly, so the tap feels acknowledged.
+const deckButton =
+	'cursor-pointer rounded-none border border-secondary bg-transparent px-3 py-2 font-mono fs-sm tracking-[0.06em] text-primary hover-fine:border-primary motion-safe:[transition:transform_100ms_ease-out] motion-safe:active:[transform:scale(0.97)]';
 ---
 
-<section class="about content-width" aria-label="About me">
-	<div class="about__deck" data-deck>
-		<div class="about__pile" data-pile>
+{/*
+	The pile sits on the sky's horizon: pulled up over the hero's bottom edge, above it in the stack. The
+	tilts, the overhanging print and a note sliding off must never widen the page.
+*/}
+<section
+	class="content-width relative z-1 -mt-(--pile-overlap) overflow-x-clip pt-0 pb-20 [--fibre-opacity:0.55] max-md:pb-16 dark:[--fibre-opacity:0.3]"
+	aria-label="About me"
+>
+	<div data-deck>
+		{/*
+			One grid cell for all six notes: the pile never changes height when shuffled. Room at the bottom
+			for the notes peeking out underneath: less on desktop, since the notes sit closer, while phones keep
+			the room for their tabs' 44 px hit areas. The notes' z-indexes stay inside the pile, so the sticky
+			navbar still passes over it. Sideways swipes shuffle; vertical ones still scroll the page.
+		*/}
+		<div class="relative isolate grid pb-[4.75rem] [touch-action:pan-y] md:pb-[3.6rem] [&>[data-note][data-depth='0']]:cursor-pointer" data-pile>
 			{NOTES.map((Note, depth) => <Note depth={depth} />)}
 			<!-- The tabs a visitor can press: the script adds a button per note and lays it over the label the
 			     note shows under the pile. They come after the notes, so Tab reaches the top note's links first,
 			     and the script keeps them in pile order. Without JavaScript nothing is piled up, and there are none. -->
-			<div class="about__tabs" data-deck-tabs></div>
+			{/* Above every note, so a tab's 44 px hit area is never under the paper of the note above it. Each
+			    tab lies where its label rests: while the pile moves, a press lands where the label is going. */}
+			<div class="pointer-events-none absolute inset-0 z-7" data-deck-tabs></div>
 		</div>
 
-		<div class="about__controls" data-deck-controls>
-			<button type="button" class="about__button hit-area" data-deck-prev aria-label="Previous note">← prev</button>
-			<p class="text-label about__counter" aria-live="polite" data-testid="counter" data-deck-counter>
+		<div class="mt-6 flex items-center justify-center gap-6 md:mt-4" data-deck-controls>
+			<button type="button" class:list={[deckButton, 'hit-area']} data-deck-prev aria-label="Previous note">← prev</button>
+			<p class="text-label m-0 min-w-16 text-center tabular-nums" aria-live="polite" data-testid="counter" data-deck-counter>
 				<span aria-hidden="true">1 / {NOTES.length}</span>
 				<span class="sr-only">Note 1 of {NOTES.length}: {ABOUT_INTRO.edgeLabel}</span>
 			</p>
-			<button type="button" class="about__button hit-area" data-deck-next aria-label="Next note">next →</button>
+			<button type="button" class:list={[deckButton, 'hit-area']} data-deck-next aria-label="Next note">next →</button>
 		</div>
 	</div>
 
@@ -43,124 +62,6 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		</style>
 	</noscript>
 </section>
-
-<style>
-	.about {
-		/* Paper colours, rules and inks are on :root, from src/lib/palette.ts. */
-		--fibre-opacity: 0.55;
-
-		/* The pile sits on the sky's horizon: pulled up over the hero's bottom edge, above it in the stack. */
-		position: relative;
-		z-index: 1;
-		margin-top: calc(-1 * var(--pile-overlap));
-		padding-block: 0 5rem;
-		/* The tilts, the overhanging print and a note sliding off must never widen the page. */
-		overflow-x: clip;
-	}
-
-	:global([data-theme="dark"]) .about {
-		--fibre-opacity: 0.3;
-	}
-
-	/* One grid cell for all six notes: the pile never changes height when shuffled. Bottom room for the
-	   notes peeking out underneath. */
-	.about__pile {
-		position: relative;
-		display: grid;
-		/* The notes' z-indexes stay inside the pile, so the sticky navbar still passes over it. */
-		isolation: isolate;
-		padding-bottom: 4.75rem;
-		/* Sideways swipes shuffle; vertical ones still scroll the page. */
-		touch-action: pan-y;
-	}
-
-	/* Desktop: less room under the pile, since the notes sit closer. Phones keep the room for their
-	   tabs' 44 px hit areas. */
-	@media (min-width: 48rem) {
-		.about__pile {
-			padding-bottom: 3.6rem;
-		}
-	}
-
-	.about__pile > :global([data-note][data-depth="0"]) {
-		cursor: pointer;
-	}
-
-	/* Above every note, so a tab's 44 px hit area is never under the paper of the note above it. Each tab
-	   lies where its label rests: while the pile moves, a press lands where the label is going. */
-	.about__tabs {
-		position: absolute;
-		inset: 0;
-		z-index: 7;
-		pointer-events: none;
-	}
-
-	/* Made by the script, so outside this component's scoped styles. */
-	.about__tabs :global(.about__tab) {
-		position: absolute;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		pointer-events: auto;
-		cursor: pointer;
-	}
-
-	.about__controls {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 1.5rem;
-		margin-top: 1.5rem;
-	}
-
-	@media (min-width: 48rem) {
-		.about__controls {
-			margin-top: 1rem;
-		}
-	}
-
-	.about__counter {
-		margin: 0;
-		min-width: 4rem;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.about__button {
-		padding: 0.5rem 0.75rem;
-		border: 1px solid var(--text-secondary);
-		border-radius: 0;
-		background: transparent;
-		color: var(--text-primary);
-		font-family: var(--font-mono);
-		font-size: var(--fs-sm);
-		letter-spacing: 0.06em;
-		cursor: pointer;
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		.about__button:hover {
-			border-color: var(--text-primary);
-		}
-	}
-
-	/* Pressing a button pushes it in slightly, so the tap feels acknowledged. */
-	@media (prefers-reduced-motion: no-preference) {
-		.about__button {
-			transition: transform 100ms ease-out;
-		}
-
-		.about__button:active {
-			transform: scale(0.97);
-		}
-	}
-
-	@media (max-width: 47.999rem) {
-		.about {
-			padding-block: 0 4rem;
-		}
-	}
-</style>
 
 <script>
 	// The deck: which note is on top. Each note gets `data-depth` (0 on top) and CSS maps depth to a pose.
@@ -218,7 +119,7 @@ const NOTES = [IntroNote, NowNote, CareerNote, ToolsNote, WorkNote, ContactNote]
 		const tabs = notes.map((note) => {
 			const tab = document.createElement('button');
 			tab.type = 'button';
-			tab.className = 'about__tab hit-area';
+			tab.className = 'hit-area pointer-events-auto absolute cursor-pointer border-0 bg-transparent p-0';
 			tab.setAttribute('aria-label', `Show note: ${note.dataset.edgeLabel}`);
 			return tab;
 		});

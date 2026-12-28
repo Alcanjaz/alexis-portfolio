@@ -9,49 +9,12 @@ interface Props {
 ---
 
 <Note paper="card" headingId="about-now-heading" edgeLabel={ABOUT_NOW.edgeLabel} depth={Astro.props.depth}>
-	<div class="now">
-		<p class="text-label label">{ABOUT_NOW.label}</p>
-		<h2 id="about-now-heading" class="text-h2 heading">{ABOUT_NOW.heading}</h2>
-		<ul class="items">
-			{ABOUT_NOW.items.map((item) => <li class="text-body">{item}</li>)}
+	<div class="px-10 pt-6 pb-14 max-md:px-6 max-md:pt-5 max-md:pb-14">
+		<p class="text-label m-0 text-muted">{ABOUT_NOW.label}</p>
+		{/* Sits in the card's blank top band, above the red rule. */}
+		<h2 id="about-now-heading" class="text-h2 mt-2">{ABOUT_NOW.heading}</h2>
+		<ul class="mt-9 list-[square] pl-5 marker:text-muted">
+			{ABOUT_NOW.items.map((item) => <li class="text-body max-w-[44rem] fs-md leading-[30px]">{item}</li>)}
 		</ul>
 	</div>
 </Note>
-
-<style>
-	.now {
-		padding: 1.5rem 2.5rem 3.5rem;
-	}
-
-	.label {
-		margin: 0;
-		color: var(--muted);
-	}
-
-	/* Sits in the card's blank top band, above the red rule. */
-	.heading {
-		margin: 0.5rem 0 0;
-	}
-
-	.items {
-		margin: 2.25rem 0 0;
-		padding-left: 1.25rem;
-		list-style: square;
-	}
-
-	.items li {
-		max-width: 44rem;
-		font-size: var(--fs-md);
-		line-height: 30px;
-	}
-
-	.items li::marker {
-		color: var(--muted);
-	}
-
-	@media (max-width: 47.999rem) {
-		.now {
-			padding: 1.25rem 1.5rem 3.5rem;
-		}
-	}
-</style>

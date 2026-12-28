@@ -23,10 +23,10 @@ const titleId = 'post-title';
 ---
 
 <Layout title={`${title} — ${SITE.title}`} description={description}>
-	<article class="post content-width" aria-labelledby={titleId}>
-		<header class="post__header">
-			<div class="post__heading">
-				<p class="text-label post__meta">
+	<article class="content-width pt-12 pb-20 max-md:pt-8" aria-labelledby={titleId}>
+		<header class="grid grid-cols-[minmax(0,1fr)_minmax(0,20rem)] items-end gap-12 border-b border-line pb-10 max-md:grid-cols-[minmax(0,1fr)] max-md:gap-7">
+			<div class="min-w-0 max-w-[46rem]">
+				<p class="text-label m-0">
 					<time datetime={isoDay(pubDate)}>{longDate(pubDate)}</time> · <span>{remarkPluginFrontmatter.readingTimeMinutes} min</span>{
 						tags.map((tag) => (
 							<>
@@ -36,72 +36,16 @@ const titleId = 'post-title';
 						))
 					}
 				</p>
-				<h1 id={titleId} class="text-article-title post__title">{title}</h1>
-				<p class="text-lead post__description">{description}</p>
+				<h1 id={titleId} class="text-article-title mt-4">{title}</h1>
+				<p class="text-lead mt-5 max-w-[36rem] max-md:fs-body">{description}</p>
 			</div>
-			<div class="post__art">
+			<div class="max-md:-order-1">
 				<Arch seed={post.id} variant="article" transitionName={archTransitionName(post.id)} />
 			</div>
 		</header>
 
-		<div class="prose post__body">
+		<div class="prose mt-10">
 			<Content />
 		</div>
 	</article>
 </Layout>
-
-<style>
-	.post {
-		padding-block: 3rem 5rem;
-	}
-
-	.post__header {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
-		align-items: end;
-		gap: 3rem;
-		padding-bottom: 2.5rem;
-		border-bottom: 1px solid var(--line);
-	}
-
-	.post__heading {
-		min-width: 0;
-		max-width: 46rem;
-	}
-
-	.post__meta {
-		margin: 0;
-	}
-
-	.post__title {
-		margin: 1rem 0 0;
-	}
-
-	.post__description {
-		margin: 1.25rem 0 0;
-		max-width: 36rem;
-	}
-
-	.post__body {
-		margin-top: 2.5rem;
-	}
-
-	@media (max-width: 47.99rem) {
-		.post {
-			padding-top: 2rem;
-		}
-
-		.post__header {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 1.75rem;
-		}
-
-		.post__art {
-			order: -1;
-		}
-
-		.post__description {
-			font-size: var(--fs-body);
-		}
-	}
-</style>

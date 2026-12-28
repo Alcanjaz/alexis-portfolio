@@ -13,33 +13,7 @@ const { horizon = false } = Astro.props;
 const background = toBackground(HERO_SKY);
 ---
 
-<div class:list={['sky', { 'sky--horizon': horizon }]} style={{ background }} aria-hidden="true" data-testid="sky">
-	{horizon && <div class="sky__horizon" data-testid="horizon"></div>}
+<div class:list={['absolute inset-0 -z-1 overflow-hidden', { 'horizon-grain': horizon }]} style={{ background }} aria-hidden="true" data-testid="sky">
+	{horizon && <div class="horizon-fade" data-testid="horizon"></div>}
 	<Grain />
 </div>
-
-<style>
-	.sky {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		overflow: hidden;
-	}
-
-	/* The last 12 rem fade into the page colour, under the grain and under the note pile. The colour is a
-	   plain background-color and the ramp is a mask. */
-	.sky__horizon {
-		position: absolute;
-		inset: auto 0 0;
-		height: 12rem;
-		background-color: var(--surface);
-		/* Eased, not linear: a straight ramp ended in a visible band, most of all under the night's red horizon. */
-		mask-image: linear-gradient(in oklch, transparent, rgb(0 0 0 / 0.1) 25%, rgb(0 0 0 / 0.5) 55%, rgb(0 0 0 / 0.9) 82%, #000);
-	}
-
-	/* The grain fades out over the same stretch. Left at full strength it brightens the page colour at the
-	   hero's last pixels, and the hero's bottom edge shows as a line. */
-	.sky--horizon :global(.grain) {
-		mask-image: linear-gradient(to bottom, #000 calc(100% - 12rem), transparent);
-	}
-</style>
