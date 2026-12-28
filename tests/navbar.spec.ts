@@ -4,8 +4,8 @@ import { PAGES, SAMPLE_ARTICLE, navbar, postPath, skipWithoutBlog, themeToggle }
 
 const NEAR = 64;
 
-// The /blog index is too short to scroll with three sample posts.
-const LONG_PAGES = PAGES.filter(({ name }) => name !== 'blog');
+// The 404 page, and the /blog index with three sample posts, are too short to scroll.
+const LONG_PAGES = PAGES.filter(({ name }) => name !== 'blog' && name !== 'not-found');
 
 for (const { name, path } of LONG_PAGES) {
 	test(`${name}: the navbar stays at the top after scrolling down`, async ({ page }) => {

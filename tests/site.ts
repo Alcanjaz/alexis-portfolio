@@ -57,8 +57,12 @@ export const SAMPLE_ARTICLE = PUBLISHED_POSTS[PUBLISHED_POSTS.length - 1];
 
 export const CODE_POST = PUBLISHED_POSTS[1];
 
+// Any path the site doesn't have.
+export const UNKNOWN_PATH = '/no-such-page';
+
 export const PAGES = [
 	{ name: 'home', path: '/' },
+	{ name: 'not-found', path: UNKNOWN_PATH },
 	...(BLOG_ENABLED
 		? [
 				{ name: 'blog', path: '/blog' },
