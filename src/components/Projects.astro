@@ -1,0 +1,122 @@
+---
+// "Projects": one full-screen scene each. The picture is torn off along the bottom, and the words are on
+// the paper under it. Where the screen has room for a whole scene (the `pinned` variant in global.css)
+// each one sticks under the navbar and the next slides over it; elsewhere they just follow each other.
+import Grain from './Grain.astro';
+import Picture from './projects/Picture.astro';
+import Words from './projects/Words.astro';
+import { tear } from '../lib/tear';
+import { PROJECTS } from '../site.config';
+
+const PAPERS = ['paper-sheet', 'paper-card-back', 'paper-graph'];
+
+// Every torn edge has its own shape. A phone's has fewer, longer steps.
+const torn = (seed: number, [depth, step]: number[], [phoneDepth, phoneStep]: number[]) => ({
+	'--tear': tear(seed, depth, step),
+	'--tear-phone': tear(seed, phoneDepth, phoneStep)
+});
+---
+
+<section
+	class="[--fibre-opacity:0.55] [--paper-grain:0.3] [--paper-width:100%] [--scene:calc(100svh_-_var(--header-height))] dark:[--fibre-opacity:0.3]"
+	aria-labelledby="projects-title"
+	data-projects
+>
+	<div class="content-width flex items-baseline justify-between pt-8 pb-9">
+		<h2 id="projects-title" class="text-h1 m-0">Projects</h2>
+		<p class="text-label m-0">{PROJECTS.length} scenes</p>
+	</div>
+	<div data-reel>
+		{PROJECTS.map((project, i) => (
+			<article class="relative pinned:sticky pinned:top-(--header-height) pinned:h-(--scene)" aria-labelledby={`project-${project.id}`} data-scene>
+				{/* The torn edge a scene brings with it as it slides over the last one. */}
+				<div class="torn-edge absolute inset-x-0 -top-[9px] h-3 bg-[color-mix(in_oklch,var(--card),white_30%)] dark:bg-[color-mix(in_oklch,var(--card),white_14%)]" style={torn(i + 3, [9, 0.7], [7, 2.6])} aria-hidden="true" />
+				<div class:list={['relative isolate flex h-full min-h-(--scene) flex-col justify-end overflow-hidden', project.trailer ? 'bg-[#08060f]' : 'bg-g-deep']}>
+					<Picture project={project} />
+					{/* The picture paper's pale core, showing where it tore. */}
+					<div class="torn-edge relative z-1 -mb-[21px] h-[26px] shrink-0 bg-[color-mix(in_oklch,var(--card),white_45%)] dark:bg-[color-mix(in_oklch,var(--card),white_16%)]" style={torn(i + 40, [20, 0.9], [13, 3])} aria-hidden="true" />
+					{/* The shadow is on the parent of the clipped paper, so it follows the tear. */}
+					<div class="relative z-1 shrink-0 [filter:drop-shadow(0_-3px_5px_rgb(14_12_30_/_0.32))]">
+						<div class:list={['torn-edge relative isolate bg-paper text-ink', PAPERS[i % PAPERS.length]]} style={torn(i + 20, [18, 0.9], [11, 3])}>
+							<div class="note-texture" aria-hidden="true">
+								<div class="note-fibres"></div>
+								<Grain />
+							</div>
+							<Words project={project} number={i + 1} headingId={`project-${project.id}`} />
+						</div>
+					</div>
+				</div>
+			</article>
+		))}
+	</div>
+</section>
+
+<script>
+	// Trailers play, silently and in a loop, only while enough of them can be seen. With reduced motion
+	// they wait for a click, and once paused by hand they stay paused.
+	const ENOUGH = 0.35; // of the picture's height
+	const STEPS = Array.from({ length: 21 }, (_, i) => i / 20);
+
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	function setUpTrailer(video: HTMLVideoElement): () => void {
+		const scene = video.closest<HTMLElement>('[data-scene]')!;
+		const next = scene.nextElementSibling;
+		const toggle = scene.querySelector<HTMLButtonElement>('[data-trailer-toggle]')!;
+		const label = toggle.getAttribute('aria-label')!;
+		let wanted = !reducedMotion.matches;
+
+		// Measured, not taken from the observer: a scene that the next one has slid over still counts as in
+		// view to the browser.
+		const canBeSeen = () => {
+			const { top, bottom, height } = video.getBoundingClientRect();
+			const end = Math.min(bottom, window.innerHeight, next?.getBoundingClientRect().top ?? Infinity);
+			return end - Math.max(top, 0) >= height * ENOUGH;
+		};
+		const showState = () => {
+			toggle.textContent = video.paused ? 'Play' : 'Pause';
+			toggle.setAttribute('aria-label', label.replace('Play', toggle.textContent));
+		};
+		const update = () => {
+			if (!wanted || !canBeSeen()) video.pause();
+			// Refused in some browsers' power-saving modes: the button then says "Play".
+			else if (video.paused) video.play().catch(showState);
+		};
+
+		video.addEventListener('playing', () => video.setAttribute('data-started', ''), { once: true });
+		video.addEventListener('play', showState);
+		video.addEventListener('pause', showState);
+		toggle.addEventListener('click', () => {
+			wanted = video.paused;
+			update();
+		});
+		toggle.hidden = false;
+
+		const observer = new IntersectionObserver(update, { threshold: STEPS });
+		observer.observe(video);
+		if (next) observer.observe(next);
+		return () => observer.disconnect();
+	}
+
+	// Tabbing back to a scene that others have slid over: the browser believes it's in view and doesn't
+	// scroll, so the focus would be hidden. Scroll to where that scene is on top.
+	function keepFocusInView(reel: HTMLElement) {
+		const scenes = [...reel.querySelectorAll<HTMLElement>('[data-scene]')];
+		reel.addEventListener('focusin', (event) => {
+			const target = event.target as HTMLElement;
+			const index = scenes.findIndex((scene) => scene.contains(target));
+			if (index < 0 || !target.matches(':focus-visible')) return;
+			const { position, top } = getComputedStyle(scenes[index]);
+			if (position !== 'sticky') return;
+			const above = scenes.slice(0, index).reduce((sum, scene) => sum + scene.offsetHeight, 0);
+			window.scrollTo({ top: reel.getBoundingClientRect().top + window.scrollY + above - parseFloat(top) });
+		});
+	}
+
+	// ClientRouter swaps the page without rerunning this script: set up each new home page's scenes.
+	document.addEventListener('astro:page-load', () => {
+		for (const reel of document.querySelectorAll<HTMLElement>('[data-reel]')) keepFocusInView(reel);
+		const cleanUps = [...document.querySelectorAll<HTMLVideoElement>('[data-trailer]')].map(setUpTrailer);
+		document.addEventListener('astro:before-swap', () => cleanUps.forEach((cleanUp) => cleanUp()), { once: true });
+	});
+</script>

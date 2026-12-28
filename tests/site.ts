@@ -46,6 +46,11 @@ export const emailMe = (page: Page) => hero(page).getByRole('link', { name: 'Ema
 
 export const aboutSection = (page: Page) => page.getByRole('region', { name: 'About me' });
 
+export const projectsSection = (page: Page) => page.getByRole('region', { name: 'Projects' });
+
+// One project's scene.
+export const scene = (page: Page, title: string) => projectsSection(page).getByRole('article', { name: title, exact: true });
+
 export const latestPosts = (page: Page) => page.getByRole('region', { name: 'Latest posts' });
 
 export const postEntry = (scope: Page | Locator, title: string) => scope.getByRole('article', { name: title, exact: true });

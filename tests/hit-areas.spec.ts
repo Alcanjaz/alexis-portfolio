@@ -14,7 +14,10 @@ const reachableControls = (scope: Page | Locator) =>
 // grid of points across its own visible box (a neighbour's hit area must never cover the control).
 async function missedPoints(control: Locator): Promise<string[]> {
 	return control.evaluate((el, size) => {
-		el.scrollIntoView({ block: 'center', inline: 'center' });
+		// Centred, a button in a project scene that sticks would already be under the next one.
+		const scene = el.closest('[data-scene]');
+		const sticks = !!scene && getComputedStyle(scene).position === 'sticky';
+		el.scrollIntoView({ block: sticks ? 'nearest' : 'center', inline: 'center' });
 		const box = el.getBoundingClientRect();
 		const [cx, cy] = [box.left + box.width / 2, box.top + box.height / 2];
 		// Just inside each edge: a point exactly on a far edge belongs to the next pixel.
