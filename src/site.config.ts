@@ -123,12 +123,12 @@ export const GITHUB = { label: 'GitHub', href: 'https://github.com/alcanjaz' };
 
 export const SOCIAL_LINKS = [GITHUB];
 
-// The link preview card: a static PNG in public/, rendered from the dev-only page at `devPath` by
+// The link preview card: a static JPEG in public/, rendered from the dev-only page at `devPath` by
 // `pnpm og-card` (scripts/render-og-card.ts). Re-render it when the portrait, the postcard's heading
 // or the domain changes.
 export const OG_CARD = {
   domain: 'alexisch.dev',
-  href: '/og-card.png',
+  href: '/og-card.jpg',
   width: 1200,
   height: 630,
   alt: `A postcard on a sunset sky with a taped photo of ${SITE.title}, an arch stamp and “${ABOUT_CONTACT.heading}” from Córdoba, addressed to alexisch.dev.`,

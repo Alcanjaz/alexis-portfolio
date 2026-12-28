@@ -4,9 +4,10 @@ import { defineConfig, fontProviders } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 
 import { remarkReadingTime } from './src/lib/remark-reading-time.mjs';
-import { OG_CARD } from './src/site.config.ts';
+import { BLOG_ENABLED, OG_CARD } from './src/site.config.ts';
 
 const fontsource = fontProviders.fontsource();
 
@@ -37,11 +38,18 @@ const ogCardPage = {
   }
 };
 
+/**
+ * With the blog off, /blog is only a redirect home, so the sitemap leaves it out. The integration
+ * itself skips /404.
+ * @param {string} page
+ */
+const inSitemap = (page) => BLOG_ENABLED || !/^\/blog(\/|$)/.test(new URL(page).pathname);
+
 export default defineConfig({
-  // Makes og URLs absolute (Layout.astro).
+  // Makes og URLs absolute (Layout.astro) and the sitemap's too. public/robots.txt repeats the domain.
   site: 'https://alexisch.dev',
 
-  integrations: [mdx(), ogCardPage],
+  integrations: [mdx(), sitemap({ filter: inSitemap }), ogCardPage],
 
   // Downloaded from Fontsource at build time and self-hosted under /_astro/fonts, with metric-matched
   // fallbacks. Layout.astro preloads only Trocchi's latin subset.

@@ -1,0 +1,21 @@
+---
+// Built to dist/404.html. Cloudflare serves it, with a 404 status, for every unknown path
+// (`not_found_handling` in wrangler.jsonc).
+import Layout from '../layouts/Layout.astro';
+import Stamp from '../components/Stamp.astro';
+import { SITE } from '../site.config';
+---
+
+<Layout title={`Page not found — ${SITE.title}`} description="There is no page at this address.">
+	<meta slot="head" name="robots" content="noindex" />
+	<section class="content-width pt-20 pb-24 max-md:pt-12 max-md:pb-16" aria-labelledby="not-found-title">
+		{/* Postmarked, like mail that came back. The margin makes room for the ring, which hangs off the stamp's left. */}
+		<Stamp class="ml-7" postmark />
+		<p class="text-label mt-8 mb-0">404</p>
+		<h1 id="not-found-title" class="text-h1 mt-3 mb-0">Page not found</h1>
+		<p class="text-body mt-4 mb-0">There’s nothing at this address. The link may be old, or have a typo in it.</p>
+		<p class="text-body mt-6 mb-0">
+			<a class="hit-area text-primary underline decoration-secondary decoration-1 underline-offset-[0.2em] hover-fine:decoration-current" href="/">Back to the home page</a>
+		</p>
+	</section>
+</Layout>
