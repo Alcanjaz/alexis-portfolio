@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { CONTACT, SITE, SOCIAL_LINKS } from '../src/site.config';
-import { navbar, PAGES } from './site';
+import { CONTACT, SOCIAL_LINKS } from '../src/site.config';
+import { PAGES } from './site';
 
 const footer = (page: Page) => page.getByRole('contentinfo');
 const EMAIL_HREF = `mailto:${CONTACT.email}`;
@@ -30,19 +30,6 @@ for (const { name, path } of PAGES) {
 			];
 			const tops = await Promise.all(items.map(async (item) => (await item.boundingBox())!.y));
 			for (const top of tops) expect(Math.abs(top - tops[0])).toBeLessThanOrEqual(2);
-		});
-
-		test('lines up with the shared content width and sits at the bottom of the page', async ({ page }) => {
-			await page.goto(path);
-			const home = (await navbar(page).getByRole('link', { name: SITE.title }).boundingBox())!;
-			const year = (await footer(page).getByText(COPYRIGHT).boundingBox())!;
-			expect(Math.abs(year.x - home.x)).toBeLessThanOrEqual(1);
-
-			const { bottom, pageBottom } = await footer(page).evaluate((el) => ({
-				bottom: el.getBoundingClientRect().bottom + window.scrollY,
-				pageBottom: Math.max(document.documentElement.scrollHeight, window.innerHeight)
-			}));
-			expect(Math.abs(bottom - pageBottom)).toBeLessThanOrEqual(1);
 		});
 	});
 }

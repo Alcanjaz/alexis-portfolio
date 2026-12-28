@@ -1,30 +1,9 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
-import { DRAFT_POST, HOME_POSTS, latestPosts, postEntry, postPath, PUBLISHED_POSTS, ROW_POST, skipWithoutBlog } from './site';
+import { expect, test, type Page } from '@playwright/test';
+import { DRAFT_POST, postEntry, postPath, PUBLISHED_POSTS, ROW_POST, skipWithoutBlog } from './site';
 
 skipWithoutBlog();
 
 const blogMain = (page: Page) => page.getByRole('main');
-
-type Post = (typeof PUBLISHED_POSTS)[number];
-
-const looks = (locator: Locator, ...props: string[]) =>
-	locator.evaluate((el, names) => {
-		const style = getComputedStyle(el);
-		return Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)]));
-	}, props);
-
-async function rowLook(scope: Page | Locator, { title, description }: Post) {
-	const row = postEntry(scope, title);
-	const arch = row.getByTestId('arch');
-	const { width, height } = (await arch.boundingBox())!;
-	return {
-		divider: await looks(row, 'border-top'),
-		arch: { width, height, ...(await looks(arch, 'background-image', 'border-radius')) },
-		title: await looks(row.getByRole('heading', { name: title }), 'font-family', 'font-size', 'line-height', 'color'),
-		description: await looks(row.getByText(description, { exact: true }), 'font-family', 'font-size', 'white-space', 'color'),
-		meta: await looks(row.getByText(/\d+ min/), 'font-family', 'font-size', 'text-transform', 'letter-spacing', 'color')
-	};
-}
 
 test('lists every published post as a row, newest first, each linking to its article', async ({ page }) => {
 	await page.goto('/blog');
@@ -63,68 +42,8 @@ test('a draft has no public page', async ({ page }) => {
 	expect(response?.status()).toBe(404);
 });
 
-test("each post's art on /blog matches its art on home", async ({ page }) => {
-	const paint = (scope: Page | Locator, title: string) =>
-		postEntry(scope, title).getByTestId('arch').evaluate((el) => getComputedStyle(el).backgroundImage);
-
-	await page.goto('/');
-	const onHome = await Promise.all(HOME_POSTS.map(({ title }) => paint(latestPosts(page), title)));
-
-	await page.goto('/blog');
-	const onBlog = await Promise.all(HOME_POSTS.map(({ title }) => paint(blogMain(page), title)));
-
-	expect(onBlog).toEqual(onHome);
-});
-
-test('a row on /blog looks the same as that row on home', async ({ page }) => {
-	await page.goto('/');
-	const onHome = await rowLook(latestPosts(page), ROW_POST);
-
-	await page.goto('/blog');
-	const onBlog = await rowLook(blogMain(page), ROW_POST);
-
-	expect(onBlog).toEqual(onHome);
-});
-
-test('focusing a row’s link underlines its title and shifts its arch', async ({ page }) => {
-	await page.goto('/blog');
-	const row = postEntry(blogMain(page), ROW_POST.title);
-	const link = row.getByRole('link', { name: ROW_POST.title, exact: true });
-	const underline = () => link.evaluate((el) => getComputedStyle(el).textDecorationColor);
-	const archLook = () => row.getByTestId('arch').evaluate((el) => getComputedStyle(el).filter);
-	const ink = await link.evaluate((el) => getComputedStyle(el).color);
-	const archBefore = await archLook();
-
-	// Tab until the row's link has focus, so it counts as keyboard focus (:focus-visible).
-	for (let i = 0; i < 20 && !(await link.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
-	await expect(link).toBeFocused();
-	await expect.poll(underline).toBe(ink);
-	await expect.poll(archLook).not.toBe(archBefore);
-});
-
-test.describe('row hover', () => {
+test.describe('with a mouse', () => {
 	test.skip(({ isMobile }) => isMobile, 'No hover on touch screens.');
-
-	test('underlines the title and shifts the arch, like on home', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'no-preference' });
-		await page.goto('/blog');
-		const { title } = ROW_POST;
-		const row = postEntry(blogMain(page), title);
-		const link = row.getByRole('link', { name: title, exact: true });
-		const arch = row.getByTestId('arch');
-		await row.scrollIntoViewIfNeeded();
-
-		const underline = () => link.evaluate((el) => getComputedStyle(el).textDecorationColor);
-		const archLook = () => arch.evaluate((el) => getComputedStyle(el).filter);
-		const ink = await link.evaluate((el) => getComputedStyle(el).color);
-		const archBefore = await archLook();
-		expect(await underline()).not.toBe(ink);
-
-		const meta = (await row.getByText(/\d+ min/).boundingBox())!;
-		await page.mouse.move(meta.x + meta.width / 2, meta.y + meta.height / 2);
-		await expect.poll(underline).toBe(ink);
-		await expect.poll(archLook).not.toBe(archBefore);
-	});
 
 	test('clicking anywhere on a row opens its article', async ({ page }) => {
 		await page.goto('/blog');

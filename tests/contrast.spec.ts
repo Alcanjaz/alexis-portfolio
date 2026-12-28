@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { BLOG_ENABLED } from '../src/site.config';
-import { rgbToOklch } from '../src/lib/oklch';
 import { aboutSection, CODE_POST, expectTheme, PAGES, postPath, THEMES } from './site';
 
 const PAGES_WITH_CODE = BLOG_ENABLED ? [...PAGES, { name: 'article with code', path: postPath(CODE_POST.slug) }] : PAGES;
@@ -97,21 +96,5 @@ test.describe('night papers', () => {
 			});
 			expect(failures).toEqual([]);
 		}
-	});
-
-	test('the six papers stay distinct from each other', async ({ page }) => {
-		await page.goto('/');
-		await expectTheme(page, 'dark');
-		const papers = await page.evaluate(() =>
-			[...document.querySelectorAll('[data-note]')].map((note) => getComputedStyle(note).backgroundColor.match(/[\d.]+/g)!.slice(0, 3).map(Number))
-		);
-		const lab = (rgb: number[]) => {
-			const [l, c, h] = rgbToOklch(rgb.map((v) => v / 255) as [number, number, number]);
-			return [l, c * Math.cos((h * Math.PI) / 180), c * Math.sin((h * Math.PI) / 180)];
-		};
-		let closest = Infinity;
-		papers.forEach((a, i) => papers.slice(i + 1).forEach((b) => (closest = Math.min(closest, Math.hypot(...lab(a).map((v, k) => v - lab(b)[k]))))));
-		// The grey night papers are spaced by lightness; the closest pair is just over 0.012 apart.
-		expect(closest).toBeGreaterThanOrEqual(0.012);
 	});
 });

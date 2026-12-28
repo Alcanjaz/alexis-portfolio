@@ -69,57 +69,11 @@ export const PAGES = [
 
 export const skipWithoutBlog = () => test.skip(!BLOG_ENABLED, 'The blog is disabled in site.config.');
 
-export const SCREENSHOT_DIR = 'tests/screenshots';
-
 export async function expectTheme(page: Page, theme: Theme) {
 	const html = page.locator('html');
 	if (theme === 'dark') await expect(html).toHaveAttribute('data-theme', 'dark');
 	else await expect(html).not.toHaveAttribute('data-theme', 'dark');
 }
 
-// The colour a token resolves to, next to the control (tokens are redefined per section and theme).
-export const tokenColour = (control: Locator, token: string) =>
-	control.evaluate((el, token) => {
-		const probe = document.createElement('span');
-		probe.style.color = `var(${token})`;
-		el.parentElement!.append(probe);
-		const colour = getComputedStyle(probe).color;
-		probe.remove();
-		return colour;
-	}, token);
-
 // Astro's Fonts API names each family with a hash suffix ("Trocchi-5d57146c5063bc3a"); compare on the plain name.
 export const plainFamily = (family: string) => family.replaceAll(/["']/g, '').trim().replace(/-[0-9a-f]{16}$/, '');
-
-export const primaryFontOf = async (locator: Locator) =>
-	plainFamily(await locator.evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0]));
-
-type Box = { x: number; y: number; width: number; height: number };
-
-// Average brightness jump between neighbouring pixels: ~0 on flat paper or a smooth gradient, clearly higher with grain.
-export async function texture(page: Page, box: Box): Promise<number> {
-	// Boxes come from boundingBox() (viewport coordinates); shoot the full page so they may reach below the fold.
-	const scrollY = await page.evaluate(() => window.scrollY);
-	const png = await page.screenshot({ clip: { ...box, y: box.y + scrollY }, fullPage: true, animations: 'disabled' });
-	return page.evaluate(async (src) => {
-		const img = new Image();
-		img.src = src;
-		await img.decode();
-		const canvas = document.createElement('canvas');
-		[canvas.width, canvas.height] = [img.width, img.height];
-		const ctx = canvas.getContext('2d')!;
-		ctx.drawImage(img, 0, 0);
-		const { data, width, height } = ctx.getImageData(0, 0, img.width, img.height);
-		const lum = (i: number) => 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-		let sum = 0;
-		let count = 0;
-		for (let y = 0; y < height; y++) {
-			for (let x = 1; x < width; x++) {
-				const i = (y * width + x) * 4;
-				sum += Math.abs(lum(i) - lum(i - 4));
-				count++;
-			}
-		}
-		return sum / count;
-	}, `data:image/png;base64,${png.toString('base64')}`);
-}

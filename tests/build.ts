@@ -22,16 +22,6 @@ const COPY_PARENT = join(ROOT, 'node_modules', '.cache', 'site-copies');
 
 const pageIn = (outDir: string, path: string) => readFileSync(join(outDir, path, 'index.html'), 'utf8');
 
-export function buildPage(path: string): string {
-	const outDir = tempDir('site-build-');
-	try {
-		astroBuild(ROOT, outDir);
-		return pageIn(outDir, path);
-	} finally {
-		rmSync(outDir, { recursive: true, force: true });
-	}
-}
-
 export function buildPageWithoutPublishedPosts(path: string, draft: string): string {
 	const root = tempDir('site-copy-', COPY_PARENT);
 	try {
