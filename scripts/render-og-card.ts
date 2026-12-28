@@ -1,4 +1,4 @@
-// Renders the link preview card to public/og-card.png: starts `astro dev`, which alone serves the card
+// Renders the link preview card to public/og-card.jpg: starts `astro dev`, which alone serves the card
 // page, screenshots it at 1200×630 with Playwright's Chromium, and stops the server.
 // Run it with `pnpm og-card` whenever the portrait, the postcard's heading or the domain changes.
 import { fileURLToPath } from 'node:url';
@@ -38,7 +38,8 @@ try {
 	// The portrait print's images are lazy: make them load now and wait until every one has decoded.
 	await page.evaluate(() => document.querySelectorAll('img').forEach((img) => (img.loading = 'eager')));
 	await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
-	await page.screenshot({ path: out, animations: 'disabled' });
+	// JPEG, not PNG: the grain over the sky doesn't compress losslessly (the PNG was 989 KB).
+	await page.screenshot({ path: out, type: 'jpeg', quality: 85, animations: 'disabled' });
 	console.log(`Wrote ${out}`);
 } finally {
 	await browser.close();

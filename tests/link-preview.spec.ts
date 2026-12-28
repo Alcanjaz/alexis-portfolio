@@ -6,10 +6,6 @@ const content = (page: Page, key: string) => meta(page, key).getAttribute('conte
 
 const isAbsolute = (url: string | null) => url !== null && /^https:\/\/[^/]+\//.test(url);
 
-// Width and height from the PNG's IHDR chunk, after the 8-byte signature and the chunk's length and type.
-const pngSize = (png: Buffer) => ({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) });
-const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
 test.describe('link preview', () => {
 	test('og and twitter meta repeat the page title and description, with absolute URLs', async ({ page }) => {
 		await page.goto('/');
@@ -40,17 +36,22 @@ test.describe('link preview', () => {
 		expect(isAbsolute(person.image), `image ${person.image}`).toBe(true);
 	});
 
-	test('the og image is a 1200×630 PNG', async ({ page }) => {
+	test('the og image is a 1200×630 JPEG under 200 KB', async ({ page }) => {
 		await page.goto('/');
 		// The tag points at the live site; ask this server for the same path.
 		const image = new URL((await content(page, 'og:image'))!);
 		const response = await page.request.get(image.pathname);
 
 		expect(response.status()).toBe(200);
-		expect(response.headers()['content-type']).toContain('image/png');
-		const png = await response.body();
-		expect(png.subarray(0, 8).equals(PNG_SIGNATURE)).toBe(true);
-		expect(pngSize(png)).toEqual({ width: 1200, height: 630 });
+		expect(response.headers()['content-type']).toContain('image/jpeg');
+		expect((await response.body()).length).toBeLessThan(200_000);
+		const size = await page.evaluate(async (src) => {
+			const img = new Image();
+			img.src = src;
+			await img.decode();
+			return { width: img.naturalWidth, height: img.naturalHeight };
+		}, image.pathname);
+		expect(size).toEqual({ width: 1200, height: 630 });
 	});
 
 	test('theme-color is the top of the sky (light; theme.spec covers dark)', async ({ page }) => {
