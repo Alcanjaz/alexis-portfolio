@@ -14,6 +14,15 @@ for (const { name, path } of PAGES) {
 			await expectTheme(page, theme);
 			await expect(page.getByRole('main')).toBeVisible();
 			await page.evaluate(() => document.fonts.ready);
+			// Images further down load lazily, and a full-page screenshot doesn't scroll to them.
+			await page.evaluate(() =>
+				Promise.all(
+					[...document.images].map((image) => {
+						image.loading = 'eager';
+						return image.decode();
+					})
+				)
+			);
 
 			await expect(page).toHaveScreenshot(`${name}-${theme}.png`, {
 				fullPage: true,

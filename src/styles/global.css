@@ -17,6 +17,13 @@
 /* Any media query on its own: `fine:` for a mouse or trackpad, `retina:` for sharp screens. */
 @custom-variant fine (@media (hover: hover) and (pointer: fine));
 @custom-variant retina (@media (min-resolution: 2dppx));
+/* Room for a whole project scene on one screen, so scenes stick and slide over each other. No phone is
+   this tall: there, a browser toolbar that comes and goes would switch the layout in mid-scroll. */
+@custom-variant pinned {
+	@media (width >= 64rem) and (height >= 45rem), (height >= 60rem) {
+		@slot;
+	}
+}
 
 /*
  * The type scale. Every font size on the site is one of these; components use the token, never a
@@ -572,7 +579,7 @@
 	pointer-events: none;
 
 	& .grain {
-		opacity: 0.22;
+		opacity: var(--paper-grain, 0.22);
 	}
 }
 
@@ -625,7 +632,7 @@
 }
 
 /* Papers. The three full-width papers stop at 56 rem and sit in the middle, like the narrow ones, so
-   the pile reads as one group. Neighbouring papers hang their labels from opposite edges, so the labels
+   the pile reads as one group (--paper-width lets a project scene's fill the page). Neighbouring papers hang their labels from opposite edges, so the labels
    of the notes right above and below each other never overlap, and each gets its own 44 px of room. */
 
 /* Faint ruled lines every 32 px. */
@@ -633,7 +640,7 @@
 	--paper: var(--sheet);
 	--tilt: -0.4deg;
 	--tab-x: 6%;
-	width: min(100%, 56rem);
+	width: min(100%, var(--paper-width, 56rem));
 	justify-self: center;
 	background-image: repeating-linear-gradient(to bottom, transparent 0 31px, var(--sheet-rule) 31px 32px);
 }
@@ -665,6 +672,12 @@
 	}
 }
 
+/* The card's other side: only the faint blue rules. */
+@utility paper-card-back {
+	--paper: var(--card);
+	background-image: repeating-linear-gradient(to bottom, transparent 0 29px, var(--card-rule) 29px 30px);
+}
+
 /* Clipped by its zig-zag edges (Note.astro), so a shadow would be cut off. */
 @utility paper-receipt {
 	--paper: var(--receipt);
@@ -685,7 +698,7 @@
 	--paper: var(--graph);
 	--tilt: 0.3deg;
 	--tab-x: 46%;
-	width: min(100%, 56rem);
+	width: min(100%, var(--paper-width, 56rem));
 	justify-self: center;
 	background-image:
 		linear-gradient(to bottom, var(--graph-grid) 1px, transparent 1px),
@@ -775,5 +788,61 @@
 	@media (width < 48rem) {
 		right: -1.1rem;
 		bottom: 0.4rem;
+	}
+}
+
+/* A torn edge along the top. --tear and --tear-phone are its shapes, from src/lib/tear.ts: squeezed into
+   a phone's width, the wide one turns into spikes. */
+@utility torn-edge {
+	clip-path: var(--tear-phone);
+
+	@media (width >= 64rem) {
+		clip-path: var(--tear);
+	}
+}
+
+/* The big stamp on a project's sunset, tucked into the tear below it. The drop shadow is on the parent
+   of the perforated paper, so it follows the bites. */
+@utility scene-stamp {
+	--stamp-perf: 0.6rem;
+	position: absolute;
+	right: 2.25rem;
+	bottom: -0.9rem;
+	width: 8.5rem;
+	aspect-ratio: 4 / 5;
+	color: var(--on-sky);
+	transform: rotate(3deg);
+	filter: drop-shadow(0 1px 1px rgb(14 17 56 / 0.4)) drop-shadow(0 14px 22px rgb(14 17 56 / 0.35));
+
+	[data-scene]:nth-child(odd) & {
+		transform: rotate(-2.5deg);
+	}
+
+	@media (width >= 64rem) {
+		--stamp-perf: 0.95rem;
+		right: max(4rem, (100% - var(--content-width)) / 2 + 5.5rem);
+		bottom: -1.9rem;
+		width: min(17rem, 34svh);
+	}
+}
+
+/* The postmark on it: a double ring with the place and year, and four waves, half off the stamp. */
+@utility scene-postmark {
+	position: absolute;
+	left: -34%;
+	top: 9%;
+	width: 88%;
+	overflow: visible;
+	transform: rotate(-11deg);
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	opacity: 0.78;
+
+	& text {
+		fill: currentColor;
+		stroke: none;
+		font-family: var(--font-mono);
+		font-weight: 500;
 	}
 }

@@ -1,0 +1,42 @@
+---
+// A project's words, set like a page of screenplay: the scene heading, what it is, and the credits.
+import type { Project } from '../../site.config';
+
+interface Props {
+	project: Project;
+	number: number;
+	headingId: string;
+}
+
+const { project, number, headingId } = Astro.props;
+const credits = [['Genre', project.kind], ['Written in', project.stack.join(', ')], ...project.credits];
+
+const button =
+	'inline-flex min-h-[44px] touch-manipulation items-center gap-[0.7em] border px-[1.15rem] no-underline motion-safe:[transition:background-color_150ms_ease,border-color_150ms_ease,transform_100ms_ease-out] motion-safe:active:[transform:scale(0.97)]';
+const filled = 'border-ink bg-ink text-paper hover-fine:bg-[color-mix(in_oklch,var(--ink),var(--paper)_18%)]';
+const outlined = 'border-muted text-ink hover-fine:border-ink';
+---
+
+<div class="content-width grid gap-3 pt-8 pb-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-x-18 lg:gap-y-[1.1rem] lg:pt-10 lg:pb-9">
+	<p class="col-span-full m-0 grid grid-cols-[2.5rem_minmax(0,1fr)_auto] font-mono fs-label leading-[1.4] tracking-[0.14em] text-muted uppercase tabular-nums">
+		<span>{number}</span><span>{project.scene}</span><span aria-hidden="true">{number}</span>
+	</p>
+	<div>
+		<h3 id={headingId} class="text-featured-title m-0 text-balance [overflow-wrap:break-word]">{project.title}</h3>
+		<p class="m-0 mt-[0.4rem] fs-body leading-[1.35] text-balance text-accent italic lg:mt-3 lg:fs-lead lg:leading-[1.4]">{project.line}</p>
+		<p class="m-0 mt-2 max-w-xl fs-md leading-normal text-pretty lg:mt-3 lg:leading-[1.6]">{project.detail}</p>
+		<p class="m-0 mt-4 flex flex-wrap gap-3 font-mono fs-sm tracking-[0.1em] uppercase lg:mt-6">
+			{project.links.map(({ label, href }, i) => (
+				<a class:list={[button, i === 0 ? filled : outlined]} href={href} aria-label={`${label}: ${project.title}`}>{label}<span aria-hidden="true">{label === 'Code' ? '↗' : '→'}</span></a>
+			))}
+		</p>
+	</div>
+	<dl class="m-0 self-start fs-sm leading-[1.4] lg:fs-md">
+		{credits.map(([role, name]) => (
+			<div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-t-2 border-dotted border-rule-strong py-[0.28rem] first:border-t-0 lg:grid-cols-[8.5rem_minmax(0,1fr)] lg:py-[0.45rem]">
+				<dt class="text-muted italic">{role}</dt>
+				<dd class="m-0">{name}</dd>
+			</div>
+		))}
+	</dl>
+</div>

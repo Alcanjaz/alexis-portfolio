@@ -1,0 +1,61 @@
+---
+// What fills the top of a project's scene: its trailer over a still, or a sunset drawn from its id, with
+// a postmarked stamp. The `scene-stamp` and `scene-postmark` utilities are in global.css.
+import type { ImageMetadata } from 'astro';
+import Grain from '../Grain.astro';
+import { artFor, HERO_SKY, toBackground } from '../../lib/arch-art';
+import type { Project } from '../../site.config';
+import pipeCrashers from '../../assets/projects/pipe-crashers.jpg';
+
+interface Props {
+	project: Project;
+}
+
+// A trailer's still, by project id: site.config.ts can't import images (plain Node reads it too).
+const STILLS: Record<string, ImageMetadata> = { 'pipe-crashers': pipeCrashers };
+
+const { id, title, year, trailer, heroSky } = Astro.props.project;
+const still = STILLS[id];
+if (trailer && !still) throw new Error(`Project "${id}" has a trailer but no still in Picture.astro.`);
+---
+
+<div class="relative -mb-5 min-h-60 flex-1 overflow-hidden pinned:min-h-0">
+	{trailer ? (
+		<>
+			<img class="absolute inset-0 size-full max-w-none object-cover" style={{ objectPosition: trailer.focus }} src={still.src} width={still.width} height={still.height} alt={trailer.alt} loading="lazy" decoding="async" />
+			{/* Shown once it has a frame to show; until then the still is there. */}
+			<video class="invisible absolute inset-0 size-full object-cover data-started:visible" style={{ objectPosition: trailer.focus }} src={trailer.src} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-trailer />
+		</>
+	) : (
+		<div class="absolute inset-0" style={{ background: toBackground(heroSky ? HERO_SKY : artFor(id)) }} />
+	)}
+	<Grain />
+	{!trailer && (
+		<div class="scene-stamp" aria-hidden="true">
+			<div class="stamp-paper">
+				<div class="flex h-full flex-col p-[0.3rem] pb-0 lg:p-[0.55rem] lg:pb-0">
+					<div class="relative grid flex-1 items-end justify-items-center overflow-hidden bg-g-deep">
+						<span class="aspect-[3/4] h-[82%] rounded-t-full" style={{ background: toBackground(artFor(`${id}/stamp`)) }} />
+						<Grain />
+					</div>
+					{/* On stamp paper, which is cream by day and by night. */}
+					<p class="m-0 flex justify-between px-[0.1rem] py-[0.2rem] font-mono fs-label leading-[1.3] text-[#5d5347] lg:pt-[0.45rem] lg:pb-[0.4rem] lg:tracking-[0.06em]"><span class="max-lg:hidden">Córdoba</span><span>{year}</span></p>
+				</div>
+			</div>
+			<svg class="scene-postmark" viewBox="0 0 190 100">
+				<defs><path id={`postmark-${id}`} d="M50 50m-34 0a34 34 0 1 1 68 0a34 34 0 1 1 -68 0" /></defs>
+				<circle cx="50" cy="50" r="46" /><circle cx="50" cy="50" r="28" />
+				<path d="M100 26q11-8 22 0t22 0t22 0t22 0M104 42q11-8 22 0t22 0t22 0t18 0M104 58q11-8 22 0t22 0t22 0t18 0M100 74q11-8 22 0t22 0t22 0t22 0" />
+				<text font-size="11.5"><textPath href={`#postmark-${id}`} textLength="205">CÓRDOBA · ARGENTINA ·</textPath></text>
+				<text x="50" y="55" font-size="17" text-anchor="middle">{year}</text>
+			</svg>
+		</div>
+	)}
+</div>
+
+{/* Shown by the script: without it the trailer never plays. */}
+{trailer && (
+	<div class="content-width pointer-events-none absolute inset-x-0 top-4 z-3 flex justify-end lg:top-6">
+		<button type="button" class="pointer-events-auto min-h-[44px] min-w-22 cursor-pointer touch-manipulation border-0 bg-[color-mix(in_srgb,var(--g-deep)_72%,transparent)] px-4 font-mono fs-sm tracking-[0.04em] text-on-sky focus-visible:outline-on-sky hover-fine:bg-g-deep" aria-label={`Play the ${title} trailer`} data-trailer-toggle hidden>Play</button>
+	</div>
+)}

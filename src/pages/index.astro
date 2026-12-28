@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Sky from '../components/Sky.astro';
 import About from '../components/About.astro';
+import Projects from '../components/Projects.astro';
 import PostEntry from '../components/PostEntry.astro';
 import { getPublishedPosts } from '../lib/posts';
 import { BLOG_ENABLED, CONTACT, GITHUB, RESUME, SITE } from '../site.config';
@@ -96,6 +97,8 @@ const underlined = 'underline decoration-transparent decoration-1 underline-offs
 	</section>
 
 	<About />
+
+	<Projects />
 
 	{
 		BLOG_ENABLED && (

@@ -104,6 +104,103 @@ export const ABOUT_CONTACT = {
   lines: ['Córdoba, Argentina · remote', 'Spanish (native) · English (advanced)']
 };
 
+// The home page's "Projects" section: one full-screen scene each, in this order, written like a film's
+// script and credits.
+export interface Project {
+  /** Seeds the sunset and the stamp drawn for the project, so changing it changes them. */
+  id: string;
+  title: string;
+  year: string;
+  /** The scene heading, as in a screenplay. */
+  scene: string;
+  /** Shown as "Genre". */
+  kind: string;
+  /** One line that says what it is. */
+  line: string;
+  /** Two or three sentences. */
+  detail: string;
+  /** Shown as "Written in". */
+  stack: string[];
+  /** The rest of the credits: [role, name]. */
+  credits: [string, string][];
+  /** The first is the main button. */
+  links: { label: string; href: string }[];
+  /** A short, silent loop in public/, instead of the sunset. Its still is in src/assets/projects/. */
+  trailer?: { src: string; alt: string; focus: string };
+  /** Use the hero's own sky as the sunset. */
+  heroSky?: boolean;
+}
+
+export const PROJECTS: Project[] = [
+  {
+    id: 'pipe-crashers',
+    title: 'Pipe Crashers',
+    year: '2026',
+    scene: 'Int. CI pipeline, night',
+    kind: '3D browser game',
+    line: 'A hack and slash set inside a CI pipeline that is losing.',
+    detail: 'Swap between three heroes and smash waves of errors before the 45-second CI clock runs out. There are no model or sound files: simple shapes and arithmetic make all of it.',
+    stack: ['Blood', 'WebAssembly', 'WebGL2'],
+    credits: [
+      ['Starring', 'Lin, Enforce and Looker'],
+      ['Running time', '45 seconds a wave'],
+      ['Trailer', 'Path-traced, nine hours to render']
+    ],
+    links: [
+      { label: 'Play it', href: 'https://pipecrashers.alexisch.dev' },
+      { label: 'Code', href: 'https://github.com/Alcanjaz/pipeline-crashers' }
+    ],
+    trailer: {
+      src: '/projects/pipe-crashers.mp4',
+      alt: 'Three robot heroes, Looker, Lin and Enforce, in a neon city in the rain',
+      focus: '46% 45%'
+    }
+  },
+  {
+    id: 'effect-api-template',
+    title: 'effect-api-template',
+    year: '2026',
+    scene: 'Int. server, always on',
+    kind: 'API template',
+    line: 'The parts most APIs need before they do anything interesting.',
+    detail: 'It began in 2018 as a course exercise that crashed when you ordered a product that didn’t exist. I rewrote it from nothing, and each of those bugs now has a test.',
+    stack: ['Effect', 'Postgres', 'TypeScript'],
+    credits: [
+      ['Based on', 'a 2018 course exercise'],
+      ['Running time', 'Until you stop it, plus 20 seconds']
+    ],
+    links: [{ label: 'Code', href: 'https://github.com/Alcanjaz/effect-api-template' }]
+  },
+  {
+    id: 'alexis-portfolio',
+    title: 'This site',
+    year: '2026',
+    scene: 'Ext. Córdoba, sunset',
+    kind: 'Portfolio',
+    line: 'You’re already inside it.',
+    detail: 'Paper, stamps and a sunset, all drawn in CSS from one palette file with a day and a night.',
+    stack: ['Astro', 'Tailwind', 'Playwright'],
+    credits: [
+      ['Shot in', 'Córdoba'],
+      ['Running time', 'As long as you scroll']
+    ],
+    links: [{ label: 'Code', href: 'https://github.com/Alcanjaz/alexis-portfolio' }],
+    heroSky: true
+  },
+  {
+    id: 'lyrics-challenge',
+    title: 'Lyrics Challenge',
+    year: '2025',
+    scene: 'Int. record shop, afternoon',
+    kind: 'Take-home',
+    line: 'A small music browser with a grown-up monorepo.',
+    detail: 'Browse bands and albums, with search and genre filters. It comes with its own component library, a Storybook and end-to-end tests.',
+    stack: ['Next.js', 'Nx', 'Storybook', 'Playwright'],
+    credits: [['Running time', 'One take-home']],
+    links: [{ label: 'Code', href: 'https://github.com/Alcanjaz/lyrics-challenge' }]
+  }
+];
+
 // Off until there is real content: hides the navbar link and home's latest posts, and skips building /blog.
 export const BLOG_ENABLED = false;
 
