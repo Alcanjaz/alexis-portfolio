@@ -55,7 +55,8 @@ const declaredFaces = (page: Page) =>
 		return faces;
 	}).then((faces) => faces.map((face) => ({ ...face, family: plainFamily(face.family) })));
 
-const isLatin = (unicodeRange: string) => /U\+0+-0*FF\b/i.test(unicodeRange);
+// The face with the basic Latin letters: a font's latin file declares U+0000-00FF, or U+0020-007E and more pieces.
+const isLatin = (unicodeRange: string) => /U\+0*(0-0*FF|20-0*7E)\b/i.test(unicodeRange);
 
 test.describe('font loading', () => {
 	test("the head preloads Trocchi's latin woff2 and no other font", async ({ page }) => {

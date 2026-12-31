@@ -19,7 +19,7 @@ Specs, tickets and decisions live at ~/Documents/vaults/engineering/projects/ale
 
 Before a PR, run `pnpm typecheck` and `pnpm test`. Agents need `ASTRO_PREVIEW_BACKGROUND=1 pnpm test`: otherwise Astro moves the preview server to the background and Playwright stops.
 
-CI (`.github/workflows/ci.yml`) runs the typecheck and the tests on every PR, on Linux, and `main` only takes PRs where both pass. It skips the screenshot comparisons, so after a visual change run `pnpm test screenshots` on a Mac.
+CI (`.github/workflows/ci.yml`) runs the typecheck and the tests on every PR, and `main` only takes PRs where both pass. It skips the screenshot comparisons, so after a visual change run `pnpm test screenshots` on the owner's Mac.
 
 ## Where things are
 

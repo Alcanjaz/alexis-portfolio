@@ -6,8 +6,8 @@ import { expectTheme, PAGES, THEMES } from './site';
 // shapes and grain. After a change you mean to make, run `pnpm test:screenshots` to rewrite the images
 // and look at them in the diff before committing.
 
-// Text renders differently on each system, and the committed images are from macOS. CI runs on Linux.
-test.skip(process.platform !== 'darwin', 'The baselines are macOS only.');
+// Text renders slightly differently on each machine, and the committed images are from the owner's Mac.
+test.skip(!!process.env.CI || process.platform !== 'darwin', "The baselines are from the owner's Mac.");
 
 for (const { name, path } of PAGES) {
 	for (const theme of THEMES) {

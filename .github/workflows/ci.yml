@@ -33,7 +33,9 @@ jobs:
 
   test:
     name: test
-    runs-on: ubuntu-latest
+    # The layout-shift limits in fonts.spec.ts need Times New Roman and Courier New, which the site's
+    # fallback fonts are matched to. Linux runners don't have them.
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -45,8 +47,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      # Builds the site first. The screenshot comparisons skip themselves here: their baselines are macOS only.
+      - run: pnpm exec playwright install chromium
+      # Builds the site first. The screenshot comparisons skip themselves here: their baselines are from the owner's Mac.
       - run: pnpm test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
