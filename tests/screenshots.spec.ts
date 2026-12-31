@@ -5,6 +5,10 @@ import { expectTheme, PAGES, THEMES } from './site';
 // committed images in screenshots.spec.ts-snapshots/. These stand in for exact checks on colours, sizes,
 // shapes and grain. After a change you mean to make, run `pnpm test:screenshots` to rewrite the images
 // and look at them in the diff before committing.
+
+// Text renders slightly differently on each machine, and the committed images are from the owner's Mac.
+test.skip(!!process.env.CI || process.platform !== 'darwin', "The baselines are from the owner's Mac.");
+
 for (const { name, path } of PAGES) {
 	for (const theme of THEMES) {
 		test(`${name} looks as before (${theme})`, async ({ page }) => {

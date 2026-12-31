@@ -19,6 +19,8 @@ Specs, tickets and decisions live at ~/Documents/vaults/engineering/projects/ale
 
 Before a PR, run `pnpm typecheck` and `pnpm test`. Agents need `ASTRO_PREVIEW_BACKGROUND=1 pnpm test`: otherwise Astro moves the preview server to the background and Playwright stops.
 
+CI (`.github/workflows/ci.yml`) runs the typecheck and the tests on every PR, and `main` only takes PRs where both pass. It skips the screenshot comparisons, so after a visual change run `pnpm test screenshots` on the owner's Mac.
+
 ## Where things are
 
 - `src/site.config.ts`: the site's text, links and settings. `BLOG_ENABLED` is `false` until there is real content: it hides the blog's links and home's latest posts, skips the articles, sends `/blog` home and keeps the blog out of the sitemap. Tests read it too.
